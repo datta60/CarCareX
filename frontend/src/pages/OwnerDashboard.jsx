@@ -12,7 +12,6 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
   const [vehicles, setVehicles] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [alerts, setAlerts] = useState([]);
-  const [trackedAppointmentId, setTrackedAppointmentId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
   const [modalType, setModalType] = useState(null);
@@ -479,117 +478,14 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
         }
       />
 
-      {/* Live Tracking Steppers for Active Orders & Selected History Orders */}
-      {(() => {
-        // If owner explicitly clicked to track a specific appointment
-        if (trackedAppointmentId) {
-          const targeted = appointments.find((a) => String(a._id) === String(trackedAppointmentId));
-          if (targeted) {
-            return (
-              <div style={{ marginBottom: '8px' }}>
-                <StatusTracker
-                  appointment={targeted}
-                  vehicles={vehicles}
-                  onClose={() => setTrackedAppointmentId(null)}
-                />
-              </div>
-            );
-          }
-        }
-
-        // Active appointments live tracking
-        if (activeAppts.length > 0) {
-          return (
-            <div style={{ marginBottom: '8px' }}>
-              {activeAppts.map((appt) => (
-                <StatusTracker key={appt._id} appointment={appt} vehicles={vehicles} />
-              ))}
-            </div>
-          );
-        }
-
-        // If no active orders, but appointments exist (completed history)
-        if (appointments.length > 0) {
-          const latestAppt = appointments[0];
-          return (
-            <div
-              className="glass-card"
-              style={{
-                marginBottom: '20px',
-                padding: '16px 20px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px',
-                borderLeft: '3px solid var(--color-gold)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <i className="fa-solid fa-satellite-dish" style={{ color: 'var(--color-gold)', fontSize: '1.3rem' }}></i>
-                <div>
-                  <div style={{ fontWeight: 600, color: 'var(--color-charcoal)', fontSize: '0.9rem' }}>
-                    Live Workshop Status Tracker
-                  </div>
-                  <div style={{ color: 'var(--color-muted)', fontSize: '0.8rem' }}>
-                    No ongoing active repairs. Latest service:{' '}
-                    <strong>{latestAppt.serviceName || latestAppt.serviceType || 'General Service'}</strong> ({latestAppt.status})
-                  </div>
-                </div>
-              </div>
-              <button
-                className="btn btn-secondary btn-sm"
-                onClick={() => setTrackedAppointmentId(latestAppt._id)}
-                style={{ fontSize: '0.78rem' }}
-              >
-                <i className="fa-solid fa-clock-rotate-left" style={{ marginRight: '5px' }}></i> View Stepper for Latest Service
-              </button>
-            </div>
-          );
-        }
-
-        // Zero appointments in system yet
-        return (
-          <div
-            className="glass-card"
-            style={{
-              marginBottom: '20px',
-              padding: '18px 22px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px',
-              borderLeft: '3px solid var(--color-gold)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <i className="fa-solid fa-satellite-dish" style={{ color: 'var(--color-gold)', fontSize: '1.4rem' }}></i>
-              <div>
-                <div style={{ fontWeight: 600, color: 'var(--color-charcoal)', fontSize: '0.92rem' }}>
-                  Live Telemetry & Service Tracking
-                </div>
-                <div style={{ color: 'var(--color-muted)', fontSize: '0.8rem' }}>
-                  Live progress tracking from check-in to inspection and vehicle handover will automatically appear here once you book a service.
-                </div>
-              </div>
-            </div>
-            <button
-              className="btn btn-primary btn-sm"
-              onClick={() => {
-                if (vehicles.length > 0) {
-                  setSelectedVehicleId(String(vehicles[0]._id));
-                  setBookingVehicleCategory(vehicles[0].category || 'Sedan / Hatchback');
-                }
-                setModalType('book-appointment');
-              }}
-              style={{ fontSize: '0.8rem' }}
-            >
-              <i className="fa-solid fa-calendar-check" style={{ marginRight: '5px' }}></i> Book Your First Service
-            </button>
-          </div>
-        );
-      })()}
+      {/* Live Tracking Steppers for Active Orders */}
+      {activeAppts.length > 0 && (
+        <div style={{ marginBottom: '8px' }}>
+          {activeAppts.map((appt) => (
+            <StatusTracker key={appt._id} appointment={appt} />
+          ))}
+        </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid-stats">
@@ -724,73 +620,50 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
                       <th>Est. Price</th>
                       <th>Scheduled</th>
                       <th>Status</th>
-                      <th>Track</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {appointments.map((a) => {
-                      const vObj = (a.vehicle && typeof a.vehicle === 'object')
-                        ? a.vehicle
-                        : (vehicles.find((v) => String(v._id) === String(a.vehicle)) || null);
-
-                      return (
-                        <tr key={a._id}>
-                          <td>
-                            <strong>
-                              {vObj ? `${vObj.year ? vObj.year + ' ' : ''}${vObj.make} ${vObj.model}` : (a.vehicleCategory || 'Service Vehicle')}
-                            </strong>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
-                              {vObj?.licensePlate || 'N/A'}
-                            </div>
-                          </td>
-                          <td>
-                            <div style={{ fontWeight: 600 }}>{a.serviceName || a.serviceType}</div>
-                            {a.serviceCategory && a.serviceCategory !== (a.serviceName || a.serviceType) && (
-                              <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>{a.serviceCategory}</div>
-                            )}
-                          </td>
-                          <td style={{ maxWidth: '240px', fontSize: '0.85rem' }}>
-                            {a.problemDescription || a.reportedProblem || 'General inspection'}
-                          </td>
-                          <td>
-                            <div style={{ fontWeight: 700, color: 'var(--color-charcoal)', fontSize: '0.85rem' }}>
-                              {a.estimatedPriceDisplay || (a.estimatedCost ? `৳${a.estimatedCost.toLocaleString()}` : 'Inspection Required')}
-                            </div>
-                            {a.partsIncluded ? (
-                              <span style={{ fontSize: '0.7rem', color: 'var(--color-success)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                <i className="fa-solid fa-circle-check"></i> Parts incl.
-                              </span>
-                            ) : (
-                              <span style={{ fontSize: '0.7rem', color: 'var(--color-muted)' }}>
-                                Labor only
-                              </span>
-                            )}
-                          </td>
-                          <td style={{ fontSize: '0.82rem', color: 'var(--color-muted)' }}>
-                            {a.scheduledDate ? new Date(a.scheduledDate).toLocaleDateString() : 'Immediate Queue'}
-                          </td>
-                          <td>
-                            <span className={`badge badge-${(a.status || 'Requested').toLowerCase().replace(/\s+/g, '-')}`}>
-                              {a.status}
+                    {appointments.map((a) => (
+                      <tr key={a._id}>
+                        <td>
+                          <strong>{a.vehicle?.make} {a.vehicle?.model}</strong>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
+                            {a.vehicle?.licensePlate || 'N/A'}
+                          </div>
+                        </td>
+                        <td>
+                          <div style={{ fontWeight: 600 }}>{a.serviceName || a.serviceType}</div>
+                          {a.serviceCategory && a.serviceCategory !== (a.serviceName || a.serviceType) && (
+                            <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>{a.serviceCategory}</div>
+                          )}
+                        </td>
+                        <td style={{ maxWidth: '240px', fontSize: '0.85rem' }}>
+                          {a.problemDescription}
+                        </td>
+                        <td>
+                          <div style={{ fontWeight: 700, color: 'var(--color-charcoal)', fontSize: '0.85rem' }}>
+                            {a.estimatedPriceDisplay || (a.estimatedCost ? `৳${a.estimatedCost.toLocaleString()}` : 'Inspection Required')}
+                          </div>
+                          {a.partsIncluded ? (
+                            <span style={{ fontSize: '0.7rem', color: 'var(--color-success)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                              <i className="fa-solid fa-circle-check"></i> Parts incl.
                             </span>
-                          </td>
-                          <td>
-                            <button
-                              className="btn btn-secondary btn-sm"
-                              style={{ padding: '4px 9px', fontSize: '0.74rem', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                              onClick={() => {
-                                setTrackedAppointmentId(a._id);
-                                window.scrollTo({ top: 380, behavior: 'smooth' });
-                              }}
-                              title="Open live tracking stepper"
-                            >
-                              <i className="fa-solid fa-satellite-dish" style={{ color: 'var(--color-gold)' }}></i>
-                              Track
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                          ) : (
+                            <span style={{ fontSize: '0.7rem', color: 'var(--color-muted)' }}>
+                              Labor only
+                            </span>
+                          )}
+                        </td>
+                        <td style={{ fontSize: '0.82rem', color: 'var(--color-muted)' }}>
+                          {a.scheduledDate ? new Date(a.scheduledDate).toLocaleDateString() : 'Immediate Queue'}
+                        </td>
+                        <td>
+                          <span className={`badge badge-${(a.status || 'Requested').toLowerCase().replace(/\s+/g, '-')}`}>
+                            {a.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -827,21 +700,16 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
               <h2 className="section-title">
                 <i className="fa-solid fa-clipboard-user" style={{ color: 'var(--color-gold)' }}></i> Workshop Technician Notes
               </h2>
-              {appointments.filter(a => a.technicianNotes).map(a => {
-                const v = (a.vehicle && typeof a.vehicle === 'object')
-                  ? a.vehicle
-                  : (vehicles.find(v => String(v._id) === String(a.vehicle)) || {});
-                return (
-                  <div key={a._id} className="tracker-tech-note-box" style={{ margin: '8px 0' }}>
-                    <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#F2B84B', marginBottom: '4px' }}>
-                      {v.year ? `${v.year} ` : ''}{v.make || ''} {v.model || 'Vehicle'} <span style={{ opacity: 0.8, fontSize: '0.75rem', color: '#E2E8F0' }}>({v.licensePlate || 'Service Vehicle'})</span>
-                    </div>
-                    <div style={{ fontSize: '0.84rem', color: '#F5F7FA', lineHeight: 1.45 }}>
-                      {a.technicianNotes}
-                    </div>
+              {appointments.filter(a => a.technicianNotes).map(a => (
+                <div key={a._id} className="tracker-tech-note-box" style={{ margin: '8px 0' }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#F2B84B', marginBottom: '4px' }}>
+                    {a.vehicle?.year} {a.vehicle?.make} {a.vehicle?.model} <span style={{ opacity: 0.8, fontSize: '0.75rem', color: '#E2E8F0' }}>({a.vehicle?.licensePlate})</span>
                   </div>
-                );
-              })}
+                  <div style={{ fontSize: '0.84rem', color: '#F5F7FA', lineHeight: 1.45 }}>
+                    {a.technicianNotes}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

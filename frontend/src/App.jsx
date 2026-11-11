@@ -53,7 +53,7 @@ function AppContent() {
   };
 
   // Route normalization: safely fallback unknown routes to '/'
-  const KNOWN_ROUTES = ['/', '/services', '/messages', '/auth'];
+  const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/messages', '/auth'];
   const normalizedPath = KNOWN_ROUTES.includes(currentPath) ? currentPath : '/';
 
   // Enforce auth route guard
@@ -75,24 +75,29 @@ function AppContent() {
       <main className={`main-container ${activeRoute === '/auth' ? 'auth-main-container' : ''}`} id="app-view">
         {activeRoute === '/auth' && (
           <AuthPage
-            onAuthSuccess={() => navigateTo('/')}
+            onAuthSuccess={(authUser) => {
+              const target = authUser?.role === 'admin' ? '/admin' : authUser?.role === 'center' ? '/center' : '/owner';
+              navigateTo(target);
+            }}
             showToast={showToast}
           />
         )}
 
-        {activeRoute === '/' && isAuthenticated && (
-          user?.role === 'center' ? (
-            <CenterDashboard onNavigate={navigateTo} showToast={showToast} />
-          ) : user?.role === 'admin' ? (
-            <AdminDashboard showToast={showToast} />
-          ) : (
-            <OwnerDashboard
-              onNavigate={navigateTo}
-              showToast={showToast}
-              preselectedBooking={preselectedBooking}
-              onClearPreselectedBooking={() => setPreselectedBooking(null)}
-            />
-          )
+        {isAuthenticated && (activeRoute === '/admin' || (activeRoute === '/' && user?.role === 'admin')) && (
+          <AdminDashboard showToast={showToast} />
+        )}
+
+        {isAuthenticated && (activeRoute === '/center' || activeRoute === '/workshop' || (activeRoute === '/' && user?.role === 'center')) && (
+          <CenterDashboard onNavigate={navigateTo} showToast={showToast} />
+        )}
+
+        {isAuthenticated && (activeRoute === '/owner' || (activeRoute === '/' && (!user?.role || user?.role === 'owner'))) && (
+          <OwnerDashboard
+            onNavigate={navigateTo}
+            showToast={showToast}
+            preselectedBooking={preselectedBooking}
+            onClearPreselectedBooking={() => setPreselectedBooking(null)}
+          />
         )}
 
         {activeRoute === '/services' && isAuthenticated && (

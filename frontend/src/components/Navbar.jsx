@@ -10,22 +10,30 @@ export const Navbar = ({ currentPath, onNavigate }) => {
 
   const navLinks = {
     owner: [
-      { path: '/',         icon: 'fa-gauge-high',  label: 'Dashboard' },
-      { path: '/services', icon: 'fa-tags',        label: 'Services & Pricing' },
-      { path: '/messages', icon: 'fa-comments',    label: 'Messages'  },
+      { path: '/owner',    icon: 'fa-gauge-high',     label: 'Dashboard' },
+      { path: '/services', icon: 'fa-tags',           label: 'Services & Pricing' },
+      { path: '/messages', icon: 'fa-comments',       label: 'Messages'  },
     ],
     center: [
-      { path: '/',         icon: 'fa-clipboard-list', label: 'Workshop Queue' },
+      { path: '/center',   icon: 'fa-clipboard-list', label: 'Workshop Queue' },
       { path: '/services', icon: 'fa-tags',           label: 'Service Menu'   },
       { path: '/messages', icon: 'fa-comments',       label: 'Messages'       },
     ],
     admin: [
-      { path: '/',         icon: 'fa-chart-line', label: 'Control Room' },
-      { path: '/services', icon: 'fa-tags',       label: 'Service Menu' },
+      { path: '/admin',    icon: 'fa-chart-line',     label: 'Control Room' },
+      { path: '/services', icon: 'fa-tags',           label: 'Service Menu' },
     ],
   };
 
   const links = user ? (navLinks[user.role] || navLinks.owner) : [];
+
+  const isLinkActive = (targetPath) => {
+    if (currentPath === targetPath) return true;
+    if (targetPath === '/owner' && currentPath === '/') return true;
+    if (targetPath === '/center' && (currentPath === '/' || currentPath === '/workshop')) return true;
+    if (targetPath === '/admin' && currentPath === '/') return true;
+    return false;
+  };
 
   const getRoleDisplay = (role) => {
     if (role === 'center') return 'Service Technician';
@@ -85,7 +93,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
                 {links.map((l) => (
                   <button
                     key={l.path}
-                    className={`nav-link ${currentPath === l.path ? 'active' : ''}`}
+                    className={`nav-link ${isLinkActive(l.path) ? 'active' : ''}`}
                     onClick={() => go(l.path)}
                   >
                     <i className={`fa-solid ${l.icon}`}></i>
