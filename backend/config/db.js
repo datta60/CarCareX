@@ -8,12 +8,18 @@ if (!process.env.MONGODB_URI) {
 }
 
 const connectDB = async () => {
+  const isProduction = process.env.NODE_ENV === 'production';
+
   if (!process.env.MONGODB_URI) {
-    console.log('MongoDB URI not provided. Skipping database connection.');
+    if (isProduction) {
+      console.error('CRITICAL: MONGODB_URI is not defined in production environment variables.');
+      process.exit(1);
+    }
+    console.log('MongoDB URI not provided. Skipping database connection in development.');
     return;
   }
 
-  // First attempt: Primary configured URI (e.g. MongoDB Atlas)
+  // Primary configured URI (e.g. MongoDB Atlas)
   try {
     const conn = await mongoose.connect(process.env.MONGODB_URI, {
       serverSelectionTimeoutMS: 5000,
@@ -21,14 +27,24 @@ const connectDB = async () => {
     console.log(`MongoDB connected successfully (${conn.connection.host})`);
     return;
   } catch (error) {
-    console.warn('\n--- Primary MongoDB (Atlas) Connection Warning ---');
+    // In production: Strictly fail startup with clear, safe error — NEVER fall back to localhost
+    if (isProduction) {
+      console.error('\n--- CRITICAL: Production MongoDB Connection Error ---');
+      console.error(`Failed to connect to primary cloud database: ${error.message}`);
+      console.error('Notice: Localhost fallback is disabled in production.');
+      console.error('Action: Ensure Render outbound CIDRs (74.220.52.0/24, 74.220.60.0/24) are active in MongoDB Atlas Network Access.');
+      console.error('-----------------------------------------------------\n');
+      process.exit(1);
+    }
+
+    // In development ONLY: Resilient fallback to local MongoDB instance
+    console.warn('\n--- Primary MongoDB (Atlas) Connection Warning (Development) ---');
     console.warn(`Reason: ${error.message}`);
     if (error.reason && error.reason.servers) {
       console.warn('Note: If using MongoDB Atlas, check if your current external IP is whitelisted.');
     }
-    console.warn('--------------------------------------------------\n');
+    console.warn('----------------------------------------------------------------\n');
 
-    // Resilient Fallback: Local MongoDB instance for local development
     try {
       console.log('Attempting local MongoDB connection (mongodb://127.0.0.1:27017/carcarex)...');
       const localConn = await mongoose.connect('mongodb://127.0.0.1:27017/carcarex', {
