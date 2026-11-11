@@ -29,6 +29,30 @@ router.get('/', protect, async (req, res) => {
   }
 });
 
+// @desc    Get single appointment by ID
+// @route   GET /api/appointments/:id
+// @access  Private
+router.get('/:id', protect, async (req, res) => {
+  try {
+    const appointment = await Appointment.findById(req.params.id)
+      .populate('owner', 'name phone email')
+      .populate('vehicle');
+
+    if (!appointment) {
+      return res.status(404).json({ message: 'Appointment not found' });
+    }
+
+    // Role check: owners can only access their own appointments
+    if (req.user.role === 'owner' && String(appointment.owner?._id || appointment.owner) !== String(req.user._id)) {
+      return res.status(403).json({ message: 'Not authorized to access this appointment' });
+    }
+
+    res.json(appointment);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 // @desc    Create service request with research-based pricing snapshot
 // @route   POST /api/appointments
 // @access  Private (owner only)

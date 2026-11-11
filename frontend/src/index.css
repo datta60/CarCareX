@@ -659,6 +659,10 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 }
 
 /* Status-specific badge colors */
+.badge-requested       { background: rgba(59, 130, 246, 0.15); color: #60A5FA; border: 1px solid rgba(96, 165, 250, 0.35); }
+.badge-accepted        { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(52, 211, 153, 0.35); }
+.badge-inspection      { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(251, 191, 36, 0.35); }
+.badge-in-progress     { background: rgba(217, 164, 65, 0.18); color: #F2B84B; border: 1px solid rgba(242, 184, 75, 0.45); }
 .badge-booked          { background: var(--color-info-bg);    color: var(--color-info);    }
 .badge-confirmed       { background: var(--color-gold-bg);    color: var(--color-gold);    }
 .badge-vehicle-received{ background: #EDE9FE;                  color: #5B21B6;              }
@@ -2660,10 +2664,17 @@ body.has-dashboard-video .status-step.active .step-bubble {
   box-shadow: 0 0 18px rgba(242, 184, 75, 0.75);
 }
 
+body.has-dashboard-video .step-title,
 body.has-dashboard-video .step-label {
-  color: #AAB2C0;
+  color: #CBD5E1;
 }
 
+body.has-dashboard-video .status-step.completed .step-title,
+body.has-dashboard-video .status-step.completed .step-label {
+  color: #F2B84B;
+}
+
+body.has-dashboard-video .status-step.active .step-title,
 body.has-dashboard-video .status-step.active .step-label {
   color: #FFFFFF;
   font-weight: 700;
