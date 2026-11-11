@@ -182,11 +182,14 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
     }
   };
 
-  const pendingCount = appointments.filter((a) => a.status === 'Requested').length;
-  const inProgressCount = appointments.filter((a) => ['Accepted', 'Inspection', 'In Progress'].includes(a.status)).length;
-  const readyCount = appointments.filter((a) => a.status === 'Ready for Pickup').length;
-  const completedCount = appointments.filter((a) => a.status === 'Completed').length;
-  const openAlertsCount = alerts.filter(a => a.status === 'open').length;
+  const safeAppointments = Array.isArray(appointments) ? appointments : [];
+  const safeAlerts = Array.isArray(alerts) ? alerts : [];
+
+  const pendingCount = safeAppointments.filter((a) => a.status === 'Requested').length;
+  const inProgressCount = safeAppointments.filter((a) => ['Accepted', 'Inspection', 'In Progress'].includes(a.status)).length;
+  const readyCount = safeAppointments.filter((a) => a.status === 'Ready for Pickup').length;
+  const completedCount = safeAppointments.filter((a) => a.status === 'Completed').length;
+  const openAlertsCount = safeAlerts.filter(a => a.status === 'open').length;
 
   if (loading) {
     return (
@@ -241,17 +244,17 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
               </tr>
             </thead>
             <tbody>
-              {appointments.length === 0 ? (
+              {safeAppointments.length === 0 ? (
                 <tr>
                   <td colSpan="5" style={{ textAlign: 'center', padding: '28px', color: 'var(--color-muted)' }}>
                     No service requests in the queue.
                   </td>
                 </tr>
               ) : (
-                appointments.map((a) => {
+                safeAppointments.map((a) => {
                   const next = getNextStage(a.status);
-                  const ownerInfo = a.owner || {};
-                  const vehicleInfo = a.vehicle || {};
+                  const ownerInfo = typeof a.owner === 'object' && a.owner !== null ? a.owner : {};
+                  const vehicleInfo = typeof a.vehicle === 'object' && a.vehicle !== null ? a.vehicle : {};
                   return (
                     <tr key={a._id}>
                       <td>
@@ -261,9 +264,9 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                         </div>
                       </td>
                       <td>
-                        <strong>{vehicleInfo.year} {vehicleInfo.make} {vehicleInfo.model}</strong>
+                        <strong>{vehicleInfo.year ? `${vehicleInfo.year} ` : ''}{vehicleInfo.make || 'Vehicle'} {vehicleInfo.model || ''}</strong>
                         <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
-                          {vehicleInfo.licensePlate}
+                          {vehicleInfo.licensePlate || 'N/A'}
                         </div>
                       </td>
                       <td>
@@ -355,7 +358,7 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
         </div>
 
         <div style={{ overflowX: 'auto', marginTop: '16px' }}>
-          {alerts.length === 0 ? (
+          {safeAlerts.length === 0 ? (
             <p style={{ color: 'var(--color-muted)', fontSize: '0.86rem', textAlign: 'center', padding: '20px' }}>
               No urgent alerts issued yet. Use "Send Alert" on any active service job above if a critical condition is discovered.
             </p>
@@ -372,14 +375,16 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                 </tr>
               </thead>
               <tbody>
-                {alerts.map((al) => {
+                {safeAlerts.map((al) => {
                   const isOpenAlert = al.status === 'open';
+                  const vInfo = typeof al.vehicle === 'object' && al.vehicle !== null ? al.vehicle : {};
+                  const oInfo = typeof al.owner === 'object' && al.owner !== null ? al.owner : {};
                   return (
                     <tr key={al._id}>
                       <td>
-                        <strong>{al.vehicle?.make} {al.vehicle?.model}</strong>
+                        <strong>{vInfo.make || 'Vehicle'} {vInfo.model || ''}</strong>
                         <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
-                          {al.vehicle?.licensePlate} · {al.owner?.name}
+                          {vInfo.licensePlate || 'N/A'} · {oInfo.name || 'Owner'}
                         </div>
                       </td>
                       <td>

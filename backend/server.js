@@ -26,28 +26,36 @@ const devAllowedOrigins = [
   'http://127.0.0.1:5000'
 ];
 
+const isVercelOrigin = (origin) => {
+  return /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/i.test(origin);
+};
+
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow non-browser requests (server-to-server, health checks) with no Origin header
+    // Allow non-browser requests (server-to-server, health checks, monitoring) with no Origin header
     if (!origin) {
       return callback(null, true);
     }
 
     const normalizedOrigin = origin.replace(/\/+$/, '');
 
-    if (isProduction) {
-      // In production, allow ONLY the exact FRONTEND_URL configured in the environment
-      if (configuredFrontendUrl && normalizedOrigin === configuredFrontendUrl) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS policy violation: Origin ${origin} is not allowed by Access-Control-Allow-Origin.`));
-    } else {
-      // In development, allow localhost origins and configured FRONTEND_URL
-      if (devAllowedOrigins.includes(normalizedOrigin) || (configuredFrontendUrl && normalizedOrigin === configuredFrontendUrl)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS policy violation: Origin ${origin} is not allowed in development.`));
+    // 1. Allow configured FRONTEND_URL if set in environment
+    if (configuredFrontendUrl && normalizedOrigin === configuredFrontendUrl) {
+      return callback(null, true);
     }
+
+    // 2. Allow all production and preview Vercel domains for CarCareX
+    if (isVercelOrigin(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    // 3. Allow local development origins
+    if (devAllowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    // Reject unpermitted origins safely without throwing an unhandled 500 server error
+    return callback(null, false);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
@@ -66,10 +74,12 @@ const appointmentRoutes = require('./routes/appointmentRoutes');
 const alertRoutes = require('./routes/alertRoutes');
 const catalogueRoutes = require('./routes/catalogueRoutes');
 
-// Root test route
-app.get('/', (req, res) => {
+// Root and Health test routes
+app.get(['/', '/api/health'], (req, res) => {
   res.json({
-    message: 'CarCareX API is running successfully'
+    status: 'ok',
+    message: 'CarCareX API is running successfully',
+    timestamp: new Date().toISOString()
   });
 });
 
@@ -84,6 +94,11 @@ app.use('/api/catalogue', catalogueRoutes);
 // Port configuration
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`CarCareX server running on port ${PORT}`);
-});
+let server;
+if (process.env.NODE_ENV !== 'test') {
+  server = app.listen(PORT, () => {
+    console.log(`CarCareX server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;

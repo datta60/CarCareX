@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import Navbar from './components/Navbar';
 import Chatbot from './components/Chatbot';
 import Toast from './components/Toast';
@@ -51,8 +52,12 @@ function AppContent() {
     setCurrentPath(path);
   };
 
+  // Route normalization: safely fallback unknown routes to '/'
+  const KNOWN_ROUTES = ['/', '/services', '/messages', '/auth'];
+  const normalizedPath = KNOWN_ROUTES.includes(currentPath) ? currentPath : '/';
+
   // Enforce auth route guard
-  const activeRoute = !isAuthenticated ? '/auth' : currentPath === '/auth' ? '/' : currentPath;
+  const activeRoute = !isAuthenticated ? '/auth' : normalizedPath === '/auth' ? '/' : normalizedPath;
 
   return (
     <>
@@ -76,22 +81,18 @@ function AppContent() {
         )}
 
         {activeRoute === '/' && isAuthenticated && (
-          <>
-            {user?.role === 'center' && (
-              <CenterDashboard onNavigate={navigateTo} showToast={showToast} />
-            )}
-            {user?.role === 'admin' && (
-              <AdminDashboard showToast={showToast} />
-            )}
-            {(!user?.role || user?.role === 'owner') && (
-              <OwnerDashboard
-                onNavigate={navigateTo}
-                showToast={showToast}
-                preselectedBooking={preselectedBooking}
-                onClearPreselectedBooking={() => setPreselectedBooking(null)}
-              />
-            )}
-          </>
+          user?.role === 'center' ? (
+            <CenterDashboard onNavigate={navigateTo} showToast={showToast} />
+          ) : user?.role === 'admin' ? (
+            <AdminDashboard showToast={showToast} />
+          ) : (
+            <OwnerDashboard
+              onNavigate={navigateTo}
+              showToast={showToast}
+              preselectedBooking={preselectedBooking}
+              onClearPreselectedBooking={() => setPreselectedBooking(null)}
+            />
+          )
         )}
 
         {activeRoute === '/services' && isAuthenticated && (
@@ -121,8 +122,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

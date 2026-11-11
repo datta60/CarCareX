@@ -2,12 +2,29 @@
    CarCareX API Client Adapter
    ========================================================================== */
 
-// Determine API base URL: Use VITE_API_URL in production if configured,
-// otherwise default to '/api' to leverage Vite's local dev proxy.
-const rawApiUrl = import.meta.env.VITE_API_URL;
-const API_BASE = rawApiUrl
-  ? `${rawApiUrl.replace(/\/+$/, '')}/api`
-  : '/api';
+// Determine API base URL: Use VITE_API_URL if configured.
+// When running in production on Vercel or any non-localhost host without VITE_API_URL set,
+// automatically fall back to the live Render backend URL so requests don't hit Vercel's SPA HTML rewrite.
+const PRODUCTION_BACKEND_URL = 'https://carcarex-backend.onrender.com';
+
+const resolveApiBase = () => {
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (envUrl && typeof envUrl === 'string' && envUrl.trim() !== '') {
+    return `${envUrl.replace(/\/+$/, '')}/api`;
+  }
+
+  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
+    const host = window.location.hostname;
+    const isLocalhost = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0';
+    if (!isLocalhost) {
+      return `${PRODUCTION_BACKEND_URL}/api`;
+    }
+  }
+
+  return '/api';
+};
+
+const API_BASE = resolveApiBase();
 
 export const API = {
   // Save credentials
@@ -59,14 +76,29 @@ export const API = {
 
     try {
       const response = await fetch(`${API_BASE}${endpoint}`, config);
-      const resData = await response.json().catch(() => ({}));
+      const contentType = response.headers.get('content-type') || '';
+
+      let resData;
+      if (contentType.includes('application/json')) {
+        resData = await response.json().catch(() => ({}));
+      } else {
+        const text = await response.text().catch(() => '');
+        try {
+          resData = JSON.parse(text);
+        } catch {
+          resData = { message: text || `HTTP ${response.status}` };
+          if (contentType.includes('text/html') || text.trim().startsWith('<')) {
+            throw new Error(`Endpoint ${endpoint} returned HTML instead of JSON. Ensure backend API connection.`);
+          }
+        }
+      }
 
       if (!response.ok) {
         if (response.status === 401) {
           API.clearSession();
           window.dispatchEvent(new CustomEvent('auth-expired'));
         }
-        throw new Error(resData.message || `Request failed with status ${response.status}`);
+        throw new Error(resData?.message || `Request failed with status ${response.status}`);
       }
 
       return resData;

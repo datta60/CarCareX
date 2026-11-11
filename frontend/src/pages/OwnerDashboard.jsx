@@ -827,16 +827,21 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
               <h2 className="section-title">
                 <i className="fa-solid fa-clipboard-user" style={{ color: 'var(--color-gold)' }}></i> Workshop Technician Notes
               </h2>
-              {appointments.filter(a => a.technicianNotes).map(a => (
-                <div key={a._id} className="tracker-tech-note-box" style={{ margin: '8px 0' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#F2B84B', marginBottom: '4px' }}>
-                    {a.vehicle?.year} {a.vehicle?.make} {a.vehicle?.model} <span style={{ opacity: 0.8, fontSize: '0.75rem', color: '#E2E8F0' }}>({a.vehicle?.licensePlate})</span>
+              {appointments.filter(a => a.technicianNotes).map(a => {
+                const v = (a.vehicle && typeof a.vehicle === 'object')
+                  ? a.vehicle
+                  : (vehicles.find(v => String(v._id) === String(a.vehicle)) || {});
+                return (
+                  <div key={a._id} className="tracker-tech-note-box" style={{ margin: '8px 0' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#F2B84B', marginBottom: '4px' }}>
+                      {v.year ? `${v.year} ` : ''}{v.make || ''} {v.model || 'Vehicle'} <span style={{ opacity: 0.8, fontSize: '0.75rem', color: '#E2E8F0' }}>({v.licensePlate || 'Service Vehicle'})</span>
+                    </div>
+                    <div style={{ fontSize: '0.84rem', color: '#F5F7FA', lineHeight: 1.45 }}>
+                      {a.technicianNotes}
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.84rem', color: '#F5F7FA', lineHeight: 1.45 }}>
-                    {a.technicianNotes}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

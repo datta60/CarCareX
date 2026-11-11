@@ -72,7 +72,8 @@ export const AdminDashboard = ({ showToast }) => {
     }
   };
 
-  const filteredUsers = filterRole === 'all' ? users : users.filter((u) => u.role === filterRole);
+  const safeUsers = Array.isArray(users) ? users : [];
+  const filteredUsers = filterRole === 'all' ? safeUsers : safeUsers.filter((u) => u.role === filterRole);
 
   const displayDate = (dateStr) => {
     if (!dateStr) return 'Not recorded';
@@ -95,7 +96,7 @@ export const AdminDashboard = ({ showToast }) => {
     });
   };
 
-  const adminUsersCount = users.filter(u => u.role === 'admin').length;
+  const adminUsersCount = safeUsers.filter(u => u.role === 'admin').length;
 
   return (
     <div className="main-container container">
@@ -148,19 +149,19 @@ export const AdminDashboard = ({ showToast }) => {
               className={`btn btn-sm ${filterRole === 'all' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setFilterRole('all')}
             >
-              All ({users.length})
+              All ({safeUsers.length})
             </button>
             <button
               className={`btn btn-sm ${filterRole === 'owner' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setFilterRole('owner')}
             >
-              Owners ({users.filter((u) => u.role === 'owner').length})
+              Owners ({safeUsers.filter((u) => u.role === 'owner').length})
             </button>
             <button
               className={`btn btn-sm ${filterRole === 'center' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setFilterRole('center')}
             >
-              Service Technicians ({users.filter((u) => u.role === 'center').length})
+              Service Technicians ({safeUsers.filter((u) => u.role === 'center').length})
             </button>
           </div>
         </div>
