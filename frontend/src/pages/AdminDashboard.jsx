@@ -179,7 +179,7 @@ export const AdminDashboard = ({ showToast }) => {
                 <th>Last Login</th>
                 <th>Last Seen</th>
                 <th>Account</th>
-                <th>Action</th>
+                <th style={{ textAlign: 'center', minWidth: '100px' }}>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -231,7 +231,7 @@ export const AdminDashboard = ({ showToast }) => {
                           {u.status === 'disabled' ? 'Disabled' : 'Active'}
                         </span>
                       </td>
-                      <td>
+                      <td style={{ textAlign: 'center', minWidth: '100px' }}>
                         {isCurrent ? (
                           <span style={{ fontSize: '0.78rem', color: 'var(--color-muted)', fontStyle: 'italic' }}>
                             (Current User)

@@ -2142,6 +2142,8 @@ body.has-dashboard-video .main-container,
 body.has-dashboard-video #app-view {
   position: relative;
   z-index: 2;
+  width: 95%;
+  max-width: 1440px;
 }
 
 /* Frosted Dark Navbar when Dashboard Video Active */
@@ -2617,6 +2619,7 @@ body.has-dashboard-video .data-table {
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
+  min-width: 980px;
 }
 
 body.has-dashboard-video .data-table thead tr th {
@@ -2626,6 +2629,8 @@ body.has-dashboard-video .data-table thead tr th {
   text-transform: uppercase;
   font-size: 0.74rem;
   letter-spacing: 0.06em;
+  white-space: nowrap;
+  padding: 12px 14px;
 }
 
 body.has-dashboard-video .data-table tbody tr {
@@ -2636,6 +2641,9 @@ body.has-dashboard-video .data-table tbody tr {
 body.has-dashboard-video .data-table tbody tr td {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   color: #F5F7FA;
+  white-space: nowrap;
+  padding: 12px 14px;
+  vertical-align: middle;
 }
 
 body.has-dashboard-video .data-table tbody tr td strong {
