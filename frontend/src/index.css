@@ -2519,14 +2519,14 @@ body.has-dashboard-video .glass-card {
   background: rgba(16, 24, 39, 0.84);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(217, 164, 65, 0.28);
+  border: 1px solid rgba(217, 164, 65, 0.42);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   color: #F5F7FA;
   transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 body.has-dashboard-video .glass-card:hover {
-  border-color: rgba(217, 164, 65, 0.6);
+  border-color: rgba(217, 164, 65, 0.62);
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55), 0 0 20px rgba(217, 164, 65, 0.24);
 }
 
@@ -2546,14 +2546,14 @@ body.has-dashboard-video .stat-card {
   background: rgba(23, 27, 37, 0.86);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(217, 164, 65, 0.28);
+  border: 1px solid rgba(217, 164, 65, 0.42);
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 body.has-dashboard-video .stat-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(217, 164, 65, 0.7);
+  border-color: rgba(217, 164, 65, 0.65);
   box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), 0 0 20px rgba(217, 164, 65, 0.3);
 }
 
@@ -2575,7 +2575,7 @@ body.has-dashboard-video .vehicle-card {
   background: rgba(23, 27, 37, 0.86);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(217, 164, 65, 0.25);
+  border: 1px solid rgba(217, 164, 65, 0.42);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
@@ -2608,7 +2608,7 @@ body.has-dashboard-video .data-table {
 body.has-dashboard-video .data-table thead tr th {
   background: rgba(255, 255, 255, 0.08);
   color: #F2B84B;
-  border-bottom: 1.5px solid rgba(217, 164, 65, 0.35);
+  border-bottom: 1.5px solid rgba(217, 164, 65, 0.42);
   text-transform: uppercase;
   font-size: 0.74rem;
   letter-spacing: 0.06em;
@@ -2636,7 +2636,7 @@ body.has-dashboard-video .status-tracker-container {
   background: rgba(16, 24, 39, 0.88);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(217, 164, 65, 0.38);
+  border: 1px solid rgba(217, 164, 65, 0.45);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
 }
 
