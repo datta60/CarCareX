@@ -99,7 +99,7 @@ export const AdminDashboard = ({ showToast }) => {
   const adminUsersCount = safeUsers.filter(u => u.role === 'admin').length;
 
   return (
-    <div className="main-container container">
+    <div className="container" style={{ paddingBottom: '60px' }}>
       {/* Automotive Cinematic Video Hero */}
       <AutomotiveHero
         videoSrc="/videos/admin-workshop.mp4"
@@ -198,8 +198,16 @@ export const AdminDashboard = ({ showToast }) => {
 
                   return (
                     <tr key={u._id}>
-                      <td><strong>{u.name}</strong></td>
-                      <td className="col-email text-muted" title={u.email}>{u.email}</td>
+                      <td>
+                        <span className="col-name-span" title={u.name}>
+                          <strong>{u.name}</strong>
+                        </span>
+                      </td>
+                      <td className="text-muted">
+                        <span className="col-email-span" title={u.email}>
+                          {u.email}
+                        </span>
+                      </td>
                       <td>{u.phone || 'N/A'}</td>
                       <td>
                         <span className={`user-role-pill role-${u.role}`}>

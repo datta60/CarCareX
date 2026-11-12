@@ -2137,14 +2137,18 @@ body.has-dashboard-video {
   color: #F5F7FA;
 }
 
-body.has-dashboard-video .container,
-body.has-dashboard-video .main-container,
-body.has-dashboard-video #app-view {
+body.has-dashboard-video .container {
   position: relative;
   z-index: 2;
   width: 90%;
   max-width: 1200px;
   margin: 0 auto;
+}
+
+body.has-dashboard-video .main-container,
+body.has-dashboard-video #app-view {
+  position: relative;
+  z-index: 2;
 }
 
 /* Frosted Dark Navbar when Dashboard Video Active */
@@ -2655,31 +2659,44 @@ body.has-dashboard-video .data-table tbody tr:hover td {
   background: rgba(217, 164, 65, 0.18);
 }
 
-/* Admin Users Table: Fits perfectly inside 1200px box from Name to Delete */
+/* Admin Users Table: Fits cleanly inside 1200px box from Name to Delete */
+body.has-dashboard-video .admin-users-table {
+  width: 100%;
+}
+
 body.has-dashboard-video .admin-users-table thead tr th,
 body.has-dashboard-video .admin-users-table tbody tr td {
-  padding: 10px 8px;
+  padding: 8px 6px;
+  font-size: 0.74rem;
 }
 
 body.has-dashboard-video .admin-users-table thead tr th {
-  font-size: 0.68rem;
+  font-size: 0.67rem;
+  letter-spacing: 0.04em;
 }
 
-body.has-dashboard-video .admin-users-table tbody tr td {
-  font-size: 0.78rem;
-}
-
-body.has-dashboard-video .admin-users-table .col-email {
-  max-width: 165px;
+body.has-dashboard-video .admin-users-table .col-name-span {
+  display: inline-block;
+  max-width: 125px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  vertical-align: middle;
+}
+
+body.has-dashboard-video .admin-users-table .col-email-span {
+  display: inline-block;
+  max-width: 145px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 body.has-dashboard-video .admin-users-table .col-action {
   text-align: center;
-  width: 80px;
-  min-width: 80px;
+  width: 76px;
+  min-width: 76px;
 }
 
 /* Status Tracker & Steppers */
