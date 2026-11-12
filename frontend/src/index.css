@@ -2126,12 +2126,12 @@ body.has-dashboard-video {
   --color-success:     #22C55E;
   --color-danger:      #EF4444;
 
-  --color-surface:     rgba(23, 27, 37, 0.82);
-  --color-card:        rgba(16, 24, 39, 0.84);
-  --color-bg:          rgba(16, 24, 39, 0.65);
+  --color-surface:     rgba(23, 27, 37, 0.94);
+  --color-card:        rgba(16, 24, 39, 0.94);
+  --color-bg:          rgba(16, 24, 39, 0.85);
   --color-text:        #F5F7FA;
-  --color-border:      rgba(217, 164, 65, 0.28);
-  --color-border-gold: rgba(217, 164, 65, 0.55);
+  --color-border:      rgba(217, 164, 65, 0.45);
+  --color-border-gold: rgba(217, 164, 65, 0.60);
 
   background-color: #0d121f !important;
   color: #F5F7FA;
@@ -2516,17 +2516,22 @@ body.has-dashboard-video .carcarex-brand-logo span:first-child {
 
 /* ── 26. PREMIUM GLASSMORPHIC DASHBOARD CARDS & TABLES ────────────────── */
 body.has-dashboard-video .glass-card {
-  background: rgba(16, 24, 39, 0.84);
+  background: rgba(16, 24, 39, 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(217, 164, 65, 0.42);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: #F5F7FA;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 body.has-dashboard-video .glass-card:hover {
-  border-color: rgba(217, 164, 65, 0.62);
+  border-color: rgba(217, 164, 65, 0.65);
+  transform: translateY(-2px) translateZ(0);
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55), 0 0 20px rgba(217, 164, 65, 0.24);
 }
 
@@ -2543,17 +2548,21 @@ body.has-dashboard-video .section-title i {
 
 /* Stat Cards */
 body.has-dashboard-video .stat-card {
-  background: rgba(23, 27, 37, 0.86);
+  background: rgba(23, 27, 37, 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(217, 164, 65, 0.42);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 body.has-dashboard-video .stat-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(217, 164, 65, 0.65);
+  transform: translateY(-4px) translateZ(0);
+  border-color: rgba(217, 164, 65, 0.70);
   box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), 0 0 20px rgba(217, 164, 65, 0.3);
 }
 
@@ -2572,16 +2581,20 @@ body.has-dashboard-video .stat-icon {
 
 /* Vehicle Cards */
 body.has-dashboard-video .vehicle-card {
-  background: rgba(23, 27, 37, 0.86);
+  background: rgba(23, 27, 37, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(217, 164, 65, 0.42);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 body.has-dashboard-video .vehicle-card:hover {
-  border-color: rgba(217, 164, 65, 0.65);
-  transform: translateY(-3px);
+  border-color: rgba(217, 164, 65, 0.70);
+  transform: translateY(-3px) translateZ(0);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 18px rgba(217, 164, 65, 0.25);
 }
 
@@ -2603,18 +2616,20 @@ body.has-dashboard-video .vehicle-spec i {
 body.has-dashboard-video .data-table {
   border-collapse: separate;
   border-spacing: 0;
+  width: 100%;
 }
 
 body.has-dashboard-video .data-table thead tr th {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 27, 37, 0.95);
   color: #F2B84B;
-  border-bottom: 1.5px solid rgba(217, 164, 65, 0.42);
+  border-bottom: 1.5px solid rgba(217, 164, 65, 0.45);
   text-transform: uppercase;
   font-size: 0.74rem;
   letter-spacing: 0.06em;
 }
 
 body.has-dashboard-video .data-table tbody tr {
+  background: rgba(16, 24, 39, 0.85);
   transition: background 0.18s ease;
 }
 
@@ -2628,16 +2643,20 @@ body.has-dashboard-video .data-table tbody tr td strong {
 }
 
 body.has-dashboard-video .data-table tbody tr:hover td {
-  background: rgba(217, 164, 65, 0.15);
+  background: rgba(217, 164, 65, 0.18);
 }
 
 /* Status Tracker & Steppers */
 body.has-dashboard-video .status-tracker-container {
-  background: rgba(16, 24, 39, 0.88);
+  background: rgba(16, 24, 39, 0.94);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(217, 164, 65, 0.45);
+  border: 1px solid rgba(217, 164, 65, 0.48);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 body.has-dashboard-video .tracker-title {
