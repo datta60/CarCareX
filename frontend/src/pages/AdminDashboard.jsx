@@ -166,8 +166,8 @@ export const AdminDashboard = ({ showToast }) => {
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto', marginTop: '16px' }}>
-          <table className="data-table">
+        <div style={{ width: '100%', overflowX: 'auto', marginTop: '16px' }}>
+          <table className="data-table admin-users-table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -179,7 +179,7 @@ export const AdminDashboard = ({ showToast }) => {
                 <th>Last Login</th>
                 <th>Last Seen</th>
                 <th>Account</th>
-                <th style={{ textAlign: 'center', minWidth: '100px' }}>Action</th>
+                <th className="col-action">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -199,14 +199,14 @@ export const AdminDashboard = ({ showToast }) => {
                   return (
                     <tr key={u._id}>
                       <td><strong>{u.name}</strong></td>
-                      <td className="text-muted">{u.email}</td>
+                      <td className="col-email text-muted" title={u.email}>{u.email}</td>
                       <td>{u.phone || 'N/A'}</td>
                       <td>
                         <span className={`user-role-pill role-${u.role}`}>
-                          {u.role === 'center' ? 'Service Technician' : u.role === 'admin' ? 'System Admin' : 'Vehicle Owner'}
+                          {u.role === 'center' ? 'Service Tech' : u.role === 'admin' ? 'Admin' : 'Owner'}
                         </span>
                       </td>
-                      <td className="text-muted" style={{ fontSize: '0.82rem' }}>
+                      <td className="text-muted" style={{ fontSize: '0.78rem' }}>
                         {displayDate(u.createdAt)}
                       </td>
                       <td>
@@ -220,10 +220,10 @@ export const AdminDashboard = ({ showToast }) => {
                           </span>
                         )}
                       </td>
-                      <td className="text-muted" style={{ fontSize: '0.82rem' }}>
+                      <td className="text-muted" style={{ fontSize: '0.78rem' }}>
                         {displayDateTime(u.lastLoginAt)}
                       </td>
-                      <td className="text-muted" style={{ fontSize: '0.82rem' }}>
+                      <td className="text-muted" style={{ fontSize: '0.78rem' }}>
                         {displayDateTime(u.lastSeenAt)}
                       </td>
                       <td>
@@ -231,14 +231,15 @@ export const AdminDashboard = ({ showToast }) => {
                           {u.status === 'disabled' ? 'Disabled' : 'Active'}
                         </span>
                       </td>
-                      <td style={{ textAlign: 'center', minWidth: '100px' }}>
+                      <td className="col-action">
                         {isCurrent ? (
-                          <span style={{ fontSize: '0.78rem', color: 'var(--color-muted)', fontStyle: 'italic' }}>
+                          <span style={{ fontSize: '0.76rem', color: 'var(--color-muted)', fontStyle: 'italic' }}>
                             (Current User)
                           </span>
                         ) : (
                           <button
                             className="btn btn-sm btn-danger"
+                            style={{ padding: '4px 8px', fontSize: '0.74rem', gap: '4px' }}
                             onClick={() => setUserToDelete(u)}
                             disabled={isSoleAdmin}
                             title={isSoleAdmin ? 'Cannot delete the last remaining administrator' : 'Delete user'}
