@@ -5,6 +5,7 @@ const Vehicle = require('../models/Vehicle');
 const Appointment = require('../models/Appointment');
 const UrgentAlert = require('../models/UrgentAlert');
 const { protect, admin } = require('../middleware/authMiddleware');
+const { isDesignatedAdminEmail } = require('../config/adminConfig');
 
 const ONLINE_TIMEOUT_MS = 90 * 1000; // 90 seconds timeout
 
@@ -30,6 +31,8 @@ router.get('/', protect, admin, async (req, res) => {
         phone: u.phone,
         role: u.role,
         status: u.status || 'active',
+        emailVerified: u.emailVerified !== false,
+        accountStatus: u.accountStatus || 'active',
         isOnline: isActuallyOnline,
         lastLoginAt: u.lastLoginAt || null,
         lastSeenAt: u.lastSeenAt || null,
@@ -59,12 +62,9 @@ router.delete('/:id', protect, admin, async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    // 2. Cannot delete the last administrator
-    if (user.role === 'admin') {
-      const adminCount = await User.countDocuments({ role: 'admin' });
-      if (adminCount <= 1) {
-        return res.status(400).json({ message: 'Cannot delete the last remaining administrator account' });
-      }
+    // 2. Protect the designated System Admin account from deletion
+    if (user.role === 'admin' || isDesignatedAdminEmail(user.email)) {
+      return res.status(403).json({ message: 'The designated System Administrator account is protected and cannot be deleted.' });
     }
 
     // Clean up dependent records safely
@@ -77,6 +77,15 @@ router.delete('/:id', protect, admin, async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
+});
+
+// @desc    Reject any attempt to promote/change role to admin
+// @route   PUT/PATCH /api/users/:id/role
+// @access  Private/Admin
+router.all('/:id/role', protect, admin, (req, res) => {
+  return res.status(403).json({
+    message: 'Role modification and Admin promotion are disabled by Single System Admin security policy.',
+  });
 });
 
 // @desc    Get dashboard stats

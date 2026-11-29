@@ -1,0 +1,576 @@
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'test_jwt_secret_for_local_suite';
+process.env.ADMIN_EMAIL = 'carcarex60@gmail.com';
+process.env.INITIAL_ADMIN_PASSWORD = 'TestAdminSecurePass!2026';
+
+const assert = require('assert');
+const http = require('http');
+const mongoose = require('mongoose');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+
+const app = require('../server');
+const User = require('../models/User');
+const EmailOtp = require('../models/EmailOtp');
+const Appointment = require('../models/Appointment');
+const { setTestEmailTransport } = require('../services/emailService');
+const { bootstrapDesignatedAdmin } = require('../config/adminConfig');
+
+let mongod;
+let server;
+let baseUrl;
+let sentEmails = [];
+let shouldFailEmail = false;
+
+async function req(method, path, body = null, token = null) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+
+function extractOtp(emailObj) {
+  const match = String(emailObj?.text || '').match(/\b(\d{6})\b/);
+  return match ? match[1] : null;
+}
+
+async function runTests() {
+  const results = [];
+  const test = async (name, fn) => {
+    try {
+      await fn();
+      results.push({ name, passed: true });
+      console.log(`PASS: ${name}`);
+    } catch (err) {
+      results.push({ name, passed: false, error: err.message });
+      console.error(`FAIL: ${name} -> ${err.message}`);
+    }
+  };
+
+  mongod = await MongoMemoryServer.create();
+  await mongoose.connect(mongod.getUri());
+
+  setTestEmailTransport(async (mail) => {
+    if (shouldFailEmail) {
+      throw new Error('Simulated Resend API outage');
+    }
+    sentEmails.push(mail);
+    return { id: `mock_${sentEmails.length}`, provider: 'test-transport' };
+  });
+
+  await new Promise((resolve) => {
+    server = http.createServer(app);
+    server.listen(0, '127.0.0.1', () => {
+      baseUrl = `http://127.0.0.1:${server.address().port}`;
+      resolve();
+    });
+  });
+
+  let ownerToken = '';
+  let techToken = '';
+  let adminToken = '';
+  let ownerUserId = '';
+  let techUserId = '';
+  let vehicleId = '';
+  let bookingId1 = '';
+  let bookingId2 = '';
+
+  // ── A. EMAIL VERIFICATION TESTS ──────────────────────────
+  await test('A1. Reject invalid email format on registration', async () => {
+    const res = await req('POST', '/api/auth/register', {
+      name: 'Invalid User',
+      email: 'not-an-email',
+      phone: '01711111111',
+      password: 'Password123!',
+      role: 'owner',
+    });
+    assert.strictEqual(res.status, 400);
+  });
+
+  await test('A2. Register valid Owner -> unverified + sends 6-digit hashed OTP', async () => {
+    sentEmails = [];
+    const res = await req('POST', '/api/auth/register', {
+      name: 'Test Owner',
+      email: 'owner1@example.com',
+      phone: '01711111111',
+      password: 'Password123!',
+      role: 'owner',
+    });
+    assert.strictEqual(res.status, 201);
+    assert.strictEqual(res.data.requiresVerification, true);
+    assert.strictEqual(res.data.token, undefined);
+    assert.strictEqual(sentEmails.length, 1);
+    const otp = extractOtp(sentEmails[0]);
+    assert.ok(/^\d{6}$/.test(otp), 'Expected 6-digit OTP in email');
+
+    const dbUser = await User.findOne({ email: 'owner1@example.com' });
+    assert.strictEqual(dbUser.emailVerified, false);
+    assert.strictEqual(dbUser.accountStatus, 'pending_verification');
+    ownerUserId = String(dbUser._id);
+
+    const otpDoc = await EmailOtp.findOne({ userId: dbUser._id });
+    assert.ok(otpDoc.otpHash && otpDoc.otpHash !== otp, 'OTP must be hashed, not plain text');
+  });
+
+  await test('A3. Reject duplicate email registration', async () => {
+    const res = await req('POST', '/api/auth/register', {
+      name: 'Dup Owner',
+      email: 'owner1@example.com',
+      phone: '01711111112',
+      password: 'Password123!',
+      role: 'owner',
+    });
+    assert.strictEqual(res.status, 400);
+  });
+
+  await test('A4. Block login before email verification', async () => {
+    const res = await req('POST', '/api/auth/login', {
+      email: 'owner1@example.com',
+      password: 'Password123!',
+    });
+    assert.strictEqual(res.status, 403);
+    assert.strictEqual(res.data.requiresVerification, true);
+  });
+
+  await test('A5. Reject incorrect OTP and decrement remaining attempts', async () => {
+    const res = await req('POST', '/api/auth/verify-otp', {
+      email: 'owner1@example.com',
+      otp: '000000',
+    });
+    assert.strictEqual(res.status, 400);
+    assert.ok(res.data.message.includes('attempt'));
+  });
+
+  await test('A6. Enforce resend OTP cooldown (60s)', async () => {
+    const res = await req('POST', '/api/auth/resend-otp', {
+      email: 'owner1@example.com',
+    });
+    assert.strictEqual(res.status, 429);
+  });
+
+  await test('A7. Resend OTP after cooldown invalidates old OTP and issues new OTP', async () => {
+    const oldOtp = extractOtp(sentEmails[sentEmails.length - 1]);
+    await EmailOtp.updateMany({ email: 'owner1@example.com' }, { $set: { lastSentAt: new Date(Date.now() - 65000) } });
+
+    const resendRes = await req('POST', '/api/auth/resend-otp', {
+      email: 'owner1@example.com',
+    });
+    assert.strictEqual(resendRes.status, 200);
+    const newOtp = extractOtp(sentEmails[sentEmails.length - 1]);
+    assert.ok(/^\d{6}$/.test(newOtp));
+
+    // Old OTP must no longer work (unless random collision)
+    if (oldOtp !== newOtp) {
+      const oldVerify = await req('POST', '/api/auth/verify-otp', {
+        email: 'owner1@example.com',
+        otp: oldOtp,
+      });
+      assert.strictEqual(oldVerify.status, 400);
+    }
+  });
+
+  await test('A8. Reject expired OTP', async () => {
+    const activeOtp = extractOtp(sentEmails[sentEmails.length - 1]);
+    await EmailOtp.updateMany({ email: 'owner1@example.com', consumedAt: null }, { $set: { expiresAt: new Date(Date.now() - 1000) } });
+    const res = await req('POST', '/api/auth/verify-otp', {
+      email: 'owner1@example.com',
+      otp: activeOtp,
+    });
+    assert.strictEqual(res.status, 400);
+    assert.ok(res.data.message.toLowerCase().includes('expired'));
+  });
+
+  await test('A9. Verify with valid fresh OTP -> activates account & prevents OTP reuse', async () => {
+    await EmailOtp.updateMany({ email: 'owner1@example.com' }, { $set: { lastSentAt: new Date(Date.now() - 65000) } });
+    const resendRes = await req('POST', '/api/auth/resend-otp', { email: 'owner1@example.com' });
+    assert.strictEqual(resendRes.status, 200);
+    const validOtp = extractOtp(sentEmails[sentEmails.length - 1]);
+
+    const verifyRes = await req('POST', '/api/auth/verify-otp', {
+      email: 'owner1@example.com',
+      otp: validOtp,
+    });
+    assert.strictEqual(verifyRes.status, 200);
+    assert.ok(verifyRes.data.token);
+    assert.strictEqual(verifyRes.data.user.emailVerified, true);
+
+    const reuseRes = await req('POST', '/api/auth/verify-otp', {
+      email: 'owner1@example.com',
+      otp: validOtp,
+    });
+    assert.strictEqual(reuseRes.status, 400);
+  });
+
+  await test('A10. Login succeeds after email verification', async () => {
+    const res = await req('POST', '/api/auth/login', {
+      email: 'owner1@example.com',
+      password: 'Password123!',
+    });
+    assert.strictEqual(res.status, 200);
+    assert.ok(res.data.token);
+    ownerToken = res.data.token;
+  });
+
+  // ── B. BOOKING ACCEPTANCE EMAIL TESTS ────────────────────
+  await test('B1. Register & verify Service Technician + Owner creates vehicle & booking', async () => {
+    const regTech = await req('POST', '/api/auth/register', {
+      name: 'Reza Technician',
+      email: 'tech1@example.com',
+      phone: '01811111111',
+      password: 'Password123!',
+      role: 'center',
+    });
+    assert.strictEqual(regTech.status, 201);
+    const techOtp = extractOtp(sentEmails[sentEmails.length - 1]);
+    const verTech = await req('POST', '/api/auth/verify-otp', {
+      email: 'tech1@example.com',
+      otp: techOtp,
+    });
+    assert.strictEqual(verTech.status, 200);
+    techToken = verTech.data.token;
+    techUserId = String(verTech.data.user._id);
+
+    const vehRes = await req('POST', '/api/vehicles', {
+      make: 'Honda',
+      model: 'Vezel',
+      year: 2023,
+      licensePlate: 'DHK-GHA-2231',
+      vehicleCategory: 'SUV / Crossover',
+    }, ownerToken);
+    assert.strictEqual(vehRes.status, 201);
+    vehicleId = vehRes.data._id;
+
+    const bookRes = await req('POST', '/api/appointments', {
+      vehicleId,
+      serviceCategoryId: 'ac',
+      serviceId: 'ac_master_service',
+      problemDescription: 'AC not cooling properly',
+      scheduledDate: '2026-12-05',
+    }, ownerToken);
+    assert.strictEqual(bookRes.status, 201);
+    assert.strictEqual(bookRes.data.status, 'Requested');
+    bookingId1 = bookRes.data._id;
+  });
+
+  await test('B2. Technician sees pending booking and accepts -> saves tech identity & sends branded email', async () => {
+    const qRes = await req('GET', '/api/appointments', null, techToken);
+    assert.strictEqual(qRes.status, 200);
+    assert.ok(qRes.data.some((a) => a._id === bookingId1));
+
+    const beforeEmails = sentEmails.length;
+    const accRes = await req('PUT', `/api/appointments/${bookingId1}/status`, {
+      status: 'Accepted',
+      technicianNotes: 'Bay 2 assigned',
+      // Attempt spoofing technician name from frontend — must be ignored!
+      acceptedByTechnicianName: 'Fake Tech',
+    }, techToken);
+
+    assert.strictEqual(accRes.status, 200);
+    assert.strictEqual(accRes.data.status, 'Accepted');
+    assert.strictEqual(String(accRes.data.acceptedByTechnicianId), techUserId);
+    assert.strictEqual(accRes.data.acceptedByTechnicianName, 'Reza Technician');
+    assert.ok(accRes.data.acceptedAt);
+    assert.strictEqual(accRes.data.acceptanceEmailStatus, 'sent');
+    assert.ok(accRes.data.acceptanceEmailSentAt);
+
+    assert.strictEqual(sentEmails.length, beforeEmails + 1);
+    const mail = sentEmails[sentEmails.length - 1];
+    assert.strictEqual(mail.to, 'owner1@example.com');
+    assert.strictEqual(mail.subject, 'CarCareX – Your Service Booking Has Been Accepted!');
+    assert.ok(mail.text.includes('Reza Technician'));
+    assert.ok(mail.text.includes(bookingId1));
+    assert.ok(mail.text.includes('DHK-GHA-2231'));
+    assert.ok(mail.text.includes('Status: ACCEPTED'));
+  });
+
+  await test('B3. Repeated acceptance is rejected (409) and sends no duplicate email', async () => {
+    const beforeEmails = sentEmails.length;
+    const dupRes = await req('PUT', `/api/appointments/${bookingId1}/status`, {
+      status: 'Accepted',
+    }, techToken);
+    assert.strictEqual(dupRes.status, 409);
+    assert.strictEqual(sentEmails.length, beforeEmails);
+  });
+
+  await test('B4. Provider failure preserves Accepted status & retry succeeds without duplicates', async () => {
+    const bookRes2 = await req('POST', '/api/appointments', {
+      vehicleId,
+      serviceCategoryId: 'ac',
+      serviceId: 'ac_master_service',
+      problemDescription: 'Second booking for retry test',
+      scheduledDate: '2026-12-06',
+    }, ownerToken);
+    assert.strictEqual(bookRes2.status, 201);
+    bookingId2 = bookRes2.data._id;
+
+    shouldFailEmail = true;
+    const accRes2 = await req('PUT', `/api/appointments/${bookingId2}/status`, {
+      status: 'Accepted',
+    }, techToken);
+    shouldFailEmail = false;
+
+    assert.strictEqual(accRes2.status, 200);
+    assert.strictEqual(accRes2.data.status, 'Accepted');
+    assert.strictEqual(accRes2.data.acceptanceEmailStatus, 'failed');
+    assert.ok(accRes2.data.acceptanceEmailError.includes('Simulated Resend API outage'));
+
+    const retryRes = await req('POST', `/api/appointments/${bookingId2}/retry-acceptance-email`, {}, techToken);
+    assert.strictEqual(retryRes.status, 200);
+    assert.strictEqual(retryRes.data.appointment.acceptanceEmailStatus, 'sent');
+
+    // Second retry must be blocked (409)
+    const retryDup = await req('POST', `/api/appointments/${bookingId2}/retry-acceptance-email`, {}, techToken);
+    assert.strictEqual(retryDup.status, 409);
+  });
+
+  // ── C. SINGLE ADMIN SECURITY TESTS ───────────────────────
+  await test('C1. Reject public registration with role=admin or designated admin email', async () => {
+    const r1 = await req('POST', '/api/auth/register', {
+      name: 'Hacker Admin',
+      email: 'hacker@example.com',
+      phone: '01900000000',
+      password: 'Password123!',
+      role: 'admin',
+    });
+    assert.strictEqual(r1.status, 403);
+
+    const r2 = await req('POST', '/api/auth/register', {
+      name: 'Fake Designated',
+      email: 'carcarex60@gmail.com',
+      phone: '01900000000',
+      password: 'Password123!',
+      role: 'owner',
+    });
+    assert.strictEqual(r2.status, 403);
+  });
+
+  await test('C2. Bootstrap designated Admin (carcarex60@gmail.com) can log in and access Admin APIs', async () => {
+    await bootstrapDesignatedAdmin();
+    const loginRes = await req('POST', '/api/auth/login', {
+      email: 'carcarex60@gmail.com',
+      password: process.env.INITIAL_ADMIN_PASSWORD,
+    });
+    assert.strictEqual(loginRes.status, 200);
+    assert.strictEqual(loginRes.data.user.role, 'admin');
+    adminToken = loginRes.data.token;
+
+    const usersRes = await req('GET', '/api/users', null, adminToken);
+    assert.strictEqual(usersRes.status, 200);
+    assert.ok(Array.isArray(usersRes.data));
+  });
+
+  await test('C3. Owner and Technician cannot access Admin APIs (403)', async () => {
+    const ownerAttempt = await req('GET', '/api/users', null, ownerToken);
+    const techAttempt = await req('GET', '/api/users/stats', null, techToken);
+    assert.strictEqual(ownerAttempt.status, 403);
+    assert.strictEqual(techAttempt.status, 403);
+  });
+
+  await test('C4. Unauthorized admin account in DB is rejected at login & admin middleware', async () => {
+    const rogue = await User.create({
+      name: 'Rogue Admin',
+      email: 'rogueadmin@example.com',
+      phone: '01911111111',
+      password: 'Password123!',
+      role: 'admin',
+      emailVerified: true,
+      accountStatus: 'active',
+    });
+    const loginAttempt = await req('POST', '/api/auth/login', {
+      email: 'rogueadmin@example.com',
+      password: 'Password123!',
+    });
+    assert.strictEqual(loginAttempt.status, 403);
+
+    // Role promotion endpoint is blocked
+    const promoAttempt = await req('PUT', `/api/users/${ownerUserId}/role`, { role: 'admin' }, adminToken);
+    assert.strictEqual(promoAttempt.status, 403);
+    await rogue.deleteOne();
+  });
+
+  await test('C5. Designated Admin cannot be deleted', async () => {
+    const adminDoc = await User.findOne({ email: 'carcarex60@gmail.com' });
+    const delSelf = await req('DELETE', `/api/users/${adminDoc._id}`, null, adminToken);
+    assert.strictEqual(delSelf.status, 400);
+  });
+
+  await test('C6. Change Password: wrong current, weak new, valid update, and login with new password', async () => {
+    const wrongCur = await req('PUT', '/api/auth/change-password', {
+      currentPassword: 'WrongCurrentPassword1',
+      newPassword: 'NewStrongPassword2026',
+      confirmPassword: 'NewStrongPassword2026',
+    }, adminToken);
+    assert.strictEqual(wrongCur.status, 401);
+
+    const weakPw = await req('PUT', '/api/auth/change-password', {
+      currentPassword: process.env.INITIAL_ADMIN_PASSWORD,
+      newPassword: 'short',
+      confirmPassword: 'short',
+    }, adminToken);
+    assert.strictEqual(weakPw.status, 400);
+
+    const updatedPassword = 'UpdatedAdminPass!2026';
+    const okChange = await req('PUT', '/api/auth/change-password', {
+      currentPassword: process.env.INITIAL_ADMIN_PASSWORD,
+      newPassword: updatedPassword,
+      confirmPassword: updatedPassword,
+    }, adminToken);
+    assert.strictEqual(okChange.status, 200);
+    assert.strictEqual(okChange.data.success, true);
+
+    const oldLogin = await req('POST', '/api/auth/login', {
+      email: 'carcarex60@gmail.com',
+      password: process.env.INITIAL_ADMIN_PASSWORD,
+    });
+    assert.strictEqual(oldLogin.status, 401);
+
+    const newLogin = await req('POST', '/api/auth/login', {
+      email: 'carcarex60@gmail.com',
+      password: updatedPassword,
+    });
+    assert.strictEqual(newLogin.status, 200);
+    assert.ok(newLogin.data.token);
+    adminToken = newLogin.data.token;
+  });
+
+  // ── D. REGRESSION TESTS ──────────────────────────────────
+  await test('D1. Existing regression endpoints (vehicles, alerts, messages, catalogue) work', async () => {
+    const vehs = await req('GET', '/api/vehicles', null, ownerToken);
+    assert.strictEqual(vehs.status, 200);
+    assert.ok(vehs.data.length >= 1);
+
+    const cat = await req('GET', '/api/catalogue/services');
+    assert.strictEqual(cat.status, 200);
+
+    const msg = await req('POST', '/api/messages', { text: 'Hello workshop' }, ownerToken);
+    assert.strictEqual(msg.status, 201);
+
+    const alert = await req('POST', '/api/alerts', {
+      appointmentId: bookingId1,
+      title: 'Low Coolant',
+      message: 'Coolant reservoir cracked',
+      recommendedAction: 'Approve replacement',
+    }, techToken);
+    assert.strictEqual(alert.status, 201);
+  });
+
+  await test('D2. Persistent MongoDB rate limiter blocks excessive failed login attempts (429)', async () => {
+    const RateLimit = require('../models/RateLimit');
+    const targetEmail = 'ratelimit_target@example.com';
+    // Trigger 10 failed login attempts
+    for (let i = 0; i < 10; i++) {
+      const r = await req('POST', '/api/auth/login', {
+        email: targetEmail,
+        password: 'WrongPassword!',
+      });
+      assert.strictEqual(r.status, 401);
+    }
+    // 11th attempt must be blocked by persistent RateLimit in MongoDB
+    const blocked = await req('POST', '/api/auth/login', {
+      email: targetEmail,
+      password: 'WrongPassword!',
+    });
+    assert.strictEqual(blocked.status, 429);
+    const rlDoc = await RateLimit.findOne({ key: new RegExp(targetEmail) });
+    assert.ok(rlDoc && rlDoc.hits >= 10, 'RateLimit record should persist in MongoDB');
+  });
+
+  await test('D3. Production fails safely (503) and creates no unverified user if email provider is unconfigured', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevProvider = process.env.EMAIL_PROVIDER;
+    const prevKey = process.env.RESEND_API_KEY;
+    setTestEmailTransport(null);
+
+    try {
+      process.env.NODE_ENV = 'production';
+      process.env.EMAIL_PROVIDER = 'resend';
+      delete process.env.RESEND_API_KEY;
+
+      const blockedEmail = 'prod_no_email@example.com';
+      const res = await req('POST', '/api/auth/register', {
+        name: 'Prod Blocked User',
+        email: blockedEmail,
+        phone: '01722222222',
+        password: 'Password123!',
+        role: 'owner',
+      });
+      assert.strictEqual(res.status, 503);
+      const userInDb = await User.findOne({ email: blockedEmail });
+      assert.strictEqual(userInDb, null, 'No unverified user should be created when production email is unconfigured');
+    } finally {
+      process.env.NODE_ENV = prevNodeEnv;
+      if (prevProvider !== undefined) process.env.EMAIL_PROVIDER = prevProvider;
+      else delete process.env.EMAIL_PROVIDER;
+      if (prevKey !== undefined) process.env.RESEND_API_KEY = prevKey;
+    }
+  });
+
+  await test('D4. Dev-only OTP mode registers without Resend, never leaks OTP in API response, and logs OTP in dev terminal', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevProvider = process.env.EMAIL_PROVIDER;
+    const prevKey = process.env.RESEND_API_KEY;
+    const origInfo = console.info;
+    let capturedDevOtp = null;
+
+    try {
+      process.env.NODE_ENV = 'development';
+      process.env.EMAIL_PROVIDER = 'dev';
+      delete process.env.RESEND_API_KEY;
+
+      console.info = (...args) => {
+        const line = args.join(' ');
+        const m = line.match(/\[DEV OTP MODE\].*?(\d{6})/);
+        if (m) capturedDevOtp = m[1];
+      };
+
+      const devEmail = 'dev_otp_user@example.com';
+      const regRes = await req('POST', '/api/auth/register', {
+        name: 'Dev User',
+        email: devEmail,
+        phone: '01733333333',
+        password: 'Password123!',
+        role: 'owner',
+      });
+      assert.strictEqual(regRes.status, 201);
+      assert.strictEqual(regRes.data.requiresVerification, true);
+      assert.strictEqual(JSON.stringify(regRes.data).includes(capturedDevOtp), false, 'OTP must never appear in API response');
+      assert.ok(/^\d{6}$/.test(capturedDevOtp), 'Dev OTP must be logged to local dev terminal');
+
+      const verifyRes = await req('POST', '/api/auth/verify-otp', {
+        email: devEmail,
+        otp: capturedDevOtp,
+      });
+      assert.strictEqual(verifyRes.status, 200);
+      assert.ok(verifyRes.data.token);
+      assert.strictEqual(verifyRes.data.user.emailVerified, true);
+    } finally {
+      console.info = origInfo;
+      process.env.NODE_ENV = prevNodeEnv;
+      if (prevProvider !== undefined) process.env.EMAIL_PROVIDER = prevProvider;
+      else delete process.env.EMAIL_PROVIDER;
+      if (prevKey !== undefined) process.env.RESEND_API_KEY = prevKey;
+    }
+  });
+
+  await new Promise((r) => server.close(r));
+  await mongoose.disconnect();
+  await mongod.stop();
+
+  const failed = results.filter((r) => !r.passed);
+  console.log(`\nSUMMARY: ${results.length - failed.length}/${results.length} tests passed.`);
+  if (failed.length > 0) {
+    process.exit(1);
+  }
+}
+
+runTests().catch(async (err) => {
+  console.error('Test runner fatal error:', err);
+  if (server) server.close();
+  await mongoose.disconnect().catch(() => {});
+  if (mongod) await mongod.stop().catch(() => {});
+  process.exit(1);
+});

@@ -1,0 +1,316 @@
+const { Resend } = require('resend');
+
+let resendClient = null;
+let customTestTransport = null;
+
+function setTestEmailTransport(fn) {
+  customTestTransport = typeof fn === 'function' ? fn : null;
+}
+
+function getResendClient() {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return null;
+  if (!resendClient) {
+    resendClient = new Resend(apiKey);
+  }
+  return resendClient;
+}
+
+function isProductionEnv() {
+  return (process.env.NODE_ENV || '').toLowerCase() === 'production';
+}
+
+function isEmailProviderConfigured() {
+  const provider = (process.env.EMAIL_PROVIDER || '').toLowerCase();
+  if (provider === 'resend') {
+    return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+  }
+  return false;
+}
+
+function isDevOtpMode() {
+  if (isProductionEnv()) return false;
+  const provider = (process.env.EMAIL_PROVIDER || 'dev').toLowerCase();
+  return provider === 'dev' || !process.env.RESEND_API_KEY;
+}
+
+function getSenderAddress() {
+  return process.env.EMAIL_FROM || 'CarCareX <onboarding@resend.dev>';
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function wrapBrandedTemplate({ title, preheader, bodyHtml }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(title)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#0b1120;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f8fafc;">
+  <span style="display:none!important;visibility:hidden;opacity:0;color:transparent;height:0;width:0;">${escapeHtml(preheader || title)}</span>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#0b1120;padding:28px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#111827;border:1px solid rgba(217,164,65,0.45);border-radius:14px;overflow:hidden;">
+          <tr>
+            <td style="padding:22px 28px;background:linear-gradient(135deg,#111827 0%,#1e293b 100%);border-bottom:1px solid rgba(217,164,65,0.35);">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td>
+                    <span style="display:inline-block;padding:6px 12px;border-radius:8px;background:rgba(217,164,65,0.16);border:1px solid rgba(217,164,65,0.5);color:#f2b84b;font-weight:800;font-size:18px;letter-spacing:0.5px;">
+                      CarCareX
+                    </span>
+                  </td>
+                  <td align="right" style="color:#94a3b8;font-size:12px;">
+                    Smart Vehicle Care Portal
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              ${bodyHtml}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 28px;background-color:#0f172a;border-top:1px solid rgba(255,255,255,0.08);color:#94a3b8;font-size:12px;text-align:center;">
+              CarCareX Central Workshop &bull; Automated Service Notification<br />
+              Please do not reply directly to this automated email.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendEmail({ to, subject, html, text }) {
+  const from = getSenderAddress();
+  const provider = (process.env.EMAIL_PROVIDER || (isProductionEnv() ? 'resend' : 'dev')).toLowerCase();
+
+  if (customTestTransport) {
+    return await customTestTransport({ from, to, subject, html, text });
+  }
+
+  if (isDevOtpMode() && provider !== 'resend') {
+    return { id: `dev_${Date.now()}`, provider: 'dev-local' };
+  }
+
+  if (provider === 'resend') {
+    const client = getResendClient();
+    if (!client) {
+      if (!isProductionEnv() && isDevOtpMode()) {
+        return { id: `dev_${Date.now()}`, provider: 'dev-local' };
+      }
+      throw new Error('Email service is not configured: RESEND_API_KEY is missing.');
+    }
+
+    const { data, error } = await client.emails.send({
+      from,
+      to: Array.isArray(to) ? to : [to],
+      subject,
+      html,
+      text,
+    });
+
+    if (error) {
+      throw new Error(error.message || 'Resend email delivery failed');
+    }
+
+    return { id: data?.id || null, provider: 'resend' };
+  }
+
+  throw new Error(`Unsupported EMAIL_PROVIDER: ${provider}`);
+}
+
+async function sendVerificationOtpEmail({ to, name, otp, expiresMinutes = 5 }) {
+  const safeName = escapeHtml(name || 'CarCareX User');
+  const safeOtp = escapeHtml(otp);
+  const subject = 'CarCareX – Verify Your Email Address (OTP)';
+
+  const bodyHtml = `
+    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Verify your email address</h2>
+    <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
+      Hello ${safeName},<br />
+      Thank you for registering with <strong>CarCareX</strong>. Use the 6-digit verification code below to activate your account:
+    </p>
+    <div style="margin:22px 0;padding:18px;text-align:center;background-color:#0f172a;border:1px solid rgba(217,164,65,0.5);border-radius:10px;">
+      <span style="font-size:32px;font-weight:800;letter-spacing:8px;color:#f2b84b;">${safeOtp}</span>
+    </div>
+    <p style="margin:0 0 10px;color:#cbd5e1;font-size:14px;line-height:1.6;">
+      This code will expire in <strong>${expiresMinutes} minutes</strong>.
+    </p>
+    <p style="margin:0;color:#94a3b8;font-size:13px;line-height:1.5;">
+      If you did not create a CarCareX account, you can safely ignore this email.
+    </p>
+  `;
+
+  const html = wrapBrandedTemplate({
+    title: subject,
+    preheader: `Your CarCareX verification code is valid for ${expiresMinutes} minutes.`,
+    bodyHtml,
+  });
+
+  const text = [
+    `Hello ${name || 'CarCareX User'},`,
+    '',
+    'Thank you for registering with CarCareX.',
+    `Your 6-digit email verification OTP is: ${otp}`,
+    `This code expires in ${expiresMinutes} minutes.`,
+    '',
+    'If you did not create a CarCareX account, please ignore this email.',
+  ].join('\n');
+
+  return await sendEmail({ to, subject, html, text });
+}
+
+async function sendBookingAcceptedEmail({
+  to,
+  ownerName,
+  bookingId,
+  vehicleModel,
+  vehicleReg,
+  serviceName,
+  bookingDate,
+  technicianName,
+  workshopName,
+  workshopContact,
+  acceptedAt,
+}) {
+  const subject = 'CarCareX – Your Service Booking Has Been Accepted!';
+  const formattedBookingDate = bookingDate
+    ? new Date(bookingDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    : 'Scheduled upon arrival';
+  const formattedAcceptedAt = acceptedAt
+    ? new Date(acceptedAt).toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : new Date().toLocaleString();
+
+  const bodyHtml = `
+    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Your Service Booking Has Been Accepted</h2>
+    <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
+      Hello ${escapeHtml(ownerName)},<br /><br />
+      Good news! Your CarCareX service booking has been accepted.<br />
+      Your assigned Service Technician is <strong style="color:#f2b84b;">${escapeHtml(technicianName)}</strong>.
+    </p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;background-color:#0f172a;border:1px solid rgba(217,164,65,0.35);border-radius:10px;">
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Booking ID</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(bookingId)}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Vehicle</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(vehicleModel)}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Registration No.</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(vehicleReg || 'N/A')}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Service</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(serviceName)}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Technician</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f2b84b;font-weight:700;font-size:13px;">${escapeHtml(technicianName)}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Workshop</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(workshopName)}${workshopContact ? ` (${escapeHtml(workshopContact)})` : ''}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Booking Date</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(formattedBookingDate)}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Accepted At</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(formattedAcceptedAt)}</td></tr>
+      <tr><td style="padding:10px 16px;color:#94a3b8;font-size:13px;">Status</td><td style="padding:10px 16px;color:#22c55e;font-weight:800;font-size:13px;">ACCEPTED</td></tr>
+    </table>
+    <p style="margin:16px 0 0;color:#cbd5e1;font-size:14px;">
+      Thank you for choosing <strong>CarCareX</strong>!
+    </p>
+  `;
+
+  const html = wrapBrandedTemplate({
+    title: subject,
+    preheader: `Your CarCareX booking (${bookingId}) was accepted by ${technicianName}.`,
+    bodyHtml,
+  });
+
+  const text = [
+    `Hello ${ownerName},`,
+    '',
+    'Good news! Your CarCareX service booking has been accepted.',
+    `Your assigned Service Technician is ${technicianName}.`,
+    '',
+    'Your booking details are listed below.',
+    `Booking ID: ${bookingId}`,
+    `Vehicle: ${vehicleModel}`,
+    `Registration No.: ${vehicleReg || 'N/A'}`,
+    `Service: ${serviceName}`,
+    `Technician: ${technicianName}`,
+    `Workshop: ${workshopName}${workshopContact ? ` (${workshopContact})` : ''}`,
+    `Booking Date: ${formattedBookingDate}`,
+    `Accepted At: ${formattedAcceptedAt}`,
+    'Status: ACCEPTED',
+    '',
+    'Thank you for choosing CarCareX!',
+  ].join('\n');
+
+  return await sendEmail({ to, subject, html, text });
+}
+
+async function sendTechnicianNewBookingEmail({
+  to,
+  technicianName,
+  bookingId,
+  ownerName,
+  vehicleModel,
+  serviceName,
+  bookingDate,
+}) {
+  const subject = 'CarCareX – New Service Booking in Pending Queue';
+  const formattedDate = bookingDate
+    ? new Date(bookingDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    : 'Flexible';
+
+  const bodyHtml = `
+    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">New Service Booking Received</h2>
+    <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
+      Hello ${escapeHtml(technicianName || 'Technician')},<br />
+      A new service booking has been submitted and is waiting in your Pending Queue:
+    </p>
+    <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.7;">
+      <strong>Booking ID:</strong> ${escapeHtml(bookingId)}<br />
+      <strong>Owner:</strong> ${escapeHtml(ownerName)}<br />
+      <strong>Vehicle:</strong> ${escapeHtml(vehicleModel)}<br />
+      <strong>Service:</strong> ${escapeHtml(serviceName)}<br />
+      <strong>Preferred Date:</strong> ${escapeHtml(formattedDate)}
+    </p>
+  `;
+
+  const html = wrapBrandedTemplate({
+    title: subject,
+    preheader: `New booking ${bookingId} from ${ownerName}`,
+    bodyHtml,
+  });
+
+  const text = [
+    `Hello ${technicianName || 'Technician'},`,
+    '',
+    'A new service booking is waiting in your Pending Queue:',
+    `Booking ID: ${bookingId}`,
+    `Owner: ${ownerName}`,
+    `Vehicle: ${vehicleModel}`,
+    `Service: ${serviceName}`,
+    `Preferred Date: ${formattedDate}`,
+  ].join('\n');
+
+  return await sendEmail({ to, subject, html, text });
+}
+
+module.exports = {
+  sendEmail,
+  sendVerificationOtpEmail,
+  sendBookingAcceptedEmail,
+  sendTechnicianNewBookingEmail,
+  setTestEmailTransport,
+  isEmailProviderConfigured,
+  isDevOtpMode,
+  isProductionEnv,
+};

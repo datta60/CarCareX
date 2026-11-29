@@ -4,11 +4,10 @@ import API from '../api/client';
 import Logo from '../components/Logo';
 import heroCar from '../assets/carcarex_hero_car.jpg';
 
-// Display label → backend role value mapping
+// Display label → backend role value mapping (public registration only allows Owner & Technician)
 const ROLE_OPTIONS = [
-  { value: 'owner',  label: 'Vehicle Owner',       icon: 'fa-car-side',           desc: 'Manage my vehicles & book services' },
-  { value: 'center', label: 'Service Technician',  icon: 'fa-screwdriver-wrench', desc: 'Operate a service workshop' },
-  { value: 'admin',  label: 'System Admin',        icon: 'fa-shield-halved',      desc: 'Platform administration' },
+  { value: 'owner',  label: 'Vehicle Owner',      icon: 'fa-car-side',           desc: 'Manage my vehicles & book services' },
+  { value: 'center', label: 'Service Technician', icon: 'fa-screwdriver-wrench', desc: 'Operate a service workshop' },
 ];
 
 export const AuthPage = ({ onAuthSuccess, showToast }) => {
@@ -66,10 +65,43 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
   const [regPass,    setRegPass]    = useState('');
   const [regConfirm, setRegConfirm] = useState('');
 
+  /* ── Email OTP Verification state ────────────────────── */
+  const [otpStep, setOtpStep]               = useState(false);
+  const [otpEmail, setOtpEmail]             = useState('');
+  const [otpCode, setOtpCode]               = useState('');
+  const [otpExpiresIn, setOtpExpiresIn]     = useState(0);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [otpSuccessMsg, setOtpSuccessMsg]   = useState('');
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
+
+  useEffect(() => {
+    if (!otpStep || otpExpiresIn <= 0) return;
+    const timer = setInterval(() => {
+      setOtpExpiresIn((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otpStep, otpExpiresIn]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
+  const formatCountdown = (sec) => {
+    const mins = Math.floor(sec / 60);
+    const rem = sec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  };
+
   /* ── Login ────────────────────────────────────────────── */
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    setOtpSuccessMsg('');
+    setUnverifiedEmail('');
     setLoading(true);
     try {
       const res = await API.post('/auth/login', { email: loginEmail, password: loginPassword });
@@ -81,6 +113,9 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
         throw new Error(res?.message || 'Invalid credentials');
       }
     } catch (err) {
+      if (err?.data?.requiresVerification && err?.data?.email) {
+        setUnverifiedEmail(err.data.email);
+      }
       setErrorMsg(err.message || 'Login failed. Check your credentials.');
       showToast?.(err.message || 'Login failed', 'error');
     } finally {
@@ -92,6 +127,7 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    setOtpSuccessMsg('');
     if (regPass !== regConfirm) {
       setErrorMsg('Passwords do not match.');
       return;
@@ -106,7 +142,15 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
         name: regName, email: regEmail, phone: regPhone,
         role: regRole, password: regPass,
       });
-      if (res?.token && res?.user) {
+      if (res?.requiresVerification) {
+        setOtpEmail(res.email || regEmail.trim().toLowerCase());
+        setOtpCode('');
+        setOtpExpiresIn(res.expiresInSeconds || 300);
+        setResendCooldown(res.resendCooldownSeconds ?? 60);
+        setOtpSuccessMsg(res.message || 'Verification code sent to your email.');
+        setOtpStep(true);
+        showToast?.(res.emailSent === false ? 'Account created — click Resend OTP' : '6-digit OTP sent to your email!', res.emailSent === false ? 'warning' : 'success');
+      } else if (res?.token && res?.user) {
         login(res.user, res.token);
         showToast?.('Account created successfully!', 'success');
         onAuthSuccess?.(res.user);
@@ -121,7 +165,67 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
     }
   };
 
-  const switchTab = (tab) => { setActiveTab(tab); setErrorMsg(''); };
+  /* ── Verify OTP ───────────────────────────────────────── */
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setOtpSuccessMsg('');
+    if (!/^\d{6}$/.test(otpCode.trim())) {
+      setErrorMsg('Please enter the 6-digit numeric OTP sent to your email.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await API.post('/auth/verify-otp', {
+        email: otpEmail,
+        otp: otpCode.trim(),
+      });
+      if (res?.token && res?.user) {
+        login(res.user, res.token);
+        showToast?.('Email verified! Welcome to CarCareX.', 'success');
+        onAuthSuccess?.(res.user);
+      } else {
+        throw new Error(res?.message || 'OTP verification failed');
+      }
+    } catch (err) {
+      setErrorMsg(err.message || 'OTP verification failed.');
+      showToast?.(err.message || 'OTP verification failed', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ── Resend OTP ───────────────────────────────────────── */
+  const handleResendOtp = async (targetEmail = otpEmail) => {
+    if (!targetEmail || resendCooldown > 0) return;
+    setErrorMsg('');
+    setOtpSuccessMsg('');
+    setLoading(true);
+    try {
+      const res = await API.post('/auth/resend-otp', { email: targetEmail });
+      setOtpEmail(res.email || targetEmail);
+      setOtpStep(true);
+      setUnverifiedEmail('');
+      setOtpCode('');
+      setOtpExpiresIn(res.expiresInSeconds || 300);
+      setResendCooldown(res.resendCooldownSeconds || 60);
+      setOtpSuccessMsg(res.message || 'A new 6-digit OTP has been sent to your email.');
+      showToast?.('New OTP sent to your email!', 'success');
+    } catch (err) {
+      setErrorMsg(err.message || 'Could not resend OTP.');
+      showToast?.(err.message || 'Could not resend OTP', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const switchTab = (tab) => {
+    setActiveTab(tab);
+    setOtpStep(false);
+    setErrorMsg('');
+    setOtpSuccessMsg('');
+    setUnverifiedEmail('');
+  };
 
   return (
     <div className="auth-fullscreen-viewport">
@@ -220,12 +324,112 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             {errorMsg && (
               <div className="form-error-banner" role="alert">
                 <i className="fa-solid fa-circle-exclamation"></i>
-                {errorMsg}
+                <span>{errorMsg}</span>
               </div>
             )}
 
-            {/* ── LOGIN FORM ──────────────────────────────────── */}
-            {activeTab === 'login' && (
+            {/* Unverified Login Shortcut */}
+            {unverifiedEmail && !otpStep && (
+              <div style={{ marginBottom: '14px', textAlign: 'center' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm btn-block"
+                  onClick={() => handleResendOtp(unverifiedEmail)}
+                  disabled={loading}
+                >
+                  <i className="fa-solid fa-envelope-open-text"></i> Verify Email &amp; Resend OTP ({unverifiedEmail})
+                </button>
+              </div>
+            )}
+
+            {/* Success Banner */}
+            {otpSuccessMsg && (
+              <div
+                style={{
+                  padding: '10px 12px',
+                  marginBottom: '14px',
+                  borderRadius: '8px',
+                  background: 'rgba(34, 197, 94, 0.14)',
+                  border: '1px solid rgba(34, 197, 94, 0.45)',
+                  color: '#86efac',
+                  fontSize: '0.84rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <i className="fa-solid fa-circle-check"></i>
+                <span>{otpSuccessMsg}</span>
+              </div>
+            )}
+
+            {/* ── EMAIL OTP VERIFICATION STEP ─────────────────── */}
+            {otpStep ? (
+              <form onSubmit={handleVerifyOtp} noValidate>
+                <div style={{ marginBottom: '14px', fontSize: '0.86rem', color: 'var(--color-muted)' }}>
+                  Enter the 6-digit verification code sent to <strong style={{ color: '#fff' }}>{otpEmail}</strong>.
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="otp-code">6-Digit Verification OTP</label>
+                  <input
+                    type="text"
+                    id="otp-code"
+                    inputMode="numeric"
+                    maxLength={6}
+                    className="form-control"
+                    placeholder="Enter 6-digit OTP"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    style={{ textAlign: 'center', fontSize: '1.25rem', letterSpacing: '0.35em', fontWeight: 700 }}
+                    required
+                  />
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', marginBottom: '14px', color: 'var(--color-muted)' }}>
+                  <span>
+                    {otpExpiresIn > 0 ? (
+                      <>Code expires in <strong style={{ color: 'var(--color-gold)' }}>{formatCountdown(otpExpiresIn)}</strong></>
+                    ) : (
+                      <span style={{ color: '#fca5a5' }}>OTP expired — please resend a new code</span>
+                    )}
+                  </span>
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-block btn-lg"
+                  disabled={loading || otpCode.length !== 6}
+                >
+                  {loading ? (
+                    <><i className="fa-solid fa-spinner fa-spin"></i> Verifying...</>
+                  ) : (
+                    <><i className="fa-solid fa-shield-check"></i> Verify Email</>
+                  )}
+                </button>
+
+                <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ flex: 1 }}
+                    onClick={() => handleResendOtp(otpEmail)}
+                    disabled={loading || resendCooldown > 0}
+                  >
+                    <i className="fa-solid fa-rotate-right"></i>{' '}
+                    {resendCooldown > 0 ? `Resend OTP (${resendCooldown}s)` : 'Resend OTP'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => switchTab('login')}
+                    disabled={loading}
+                  >
+                    Back to Sign In
+                  </button>
+                </div>
+              </form>
+            ) : activeTab === 'login' && (
               <form onSubmit={handleLoginSubmit} noValidate>
                 <div className="form-group">
                   <label htmlFor="login-email">Email Address</label>
@@ -270,11 +474,10 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
 
                 <div className="form-divider">Quick preview</div>
 
-                <div className="quick-login-grid">
+                <div className="quick-login-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
                   {[
                     { email: 'owner@carcarex.com',  label: 'Vehicle Owner', icon: 'fa-car-side' },
-                    { email: 'center@carcarex.com', label: 'Service Tech',   icon: 'fa-screwdriver-wrench' },
-                    { email: 'admin@carcarex.com',  label: 'System Admin',  icon: 'fa-shield-halved' },
+                    { email: 'center@carcarex.com', label: 'Service Tech',  icon: 'fa-screwdriver-wrench' },
                   ].map((q) => (
                     <button
                       key={q.email}
@@ -282,7 +485,6 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                       className="quick-login-card"
                       onClick={() => {
                         setLoginEmail(q.email);
-                        setLoginPassword('password123');
                       }}
                     >
                       <i className={`fa-solid ${q.icon}`}></i>
@@ -294,7 +496,7 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             )}
 
             {/* ── REGISTER FORM ───────────────────────────────── */}
-            {activeTab === 'register' && (
+            {!otpStep && activeTab === 'register' && (
               <form onSubmit={handleRegisterSubmit} noValidate>
                 {/* Account Type — role selector grid */}
                 <div className="form-group">

@@ -7,9 +7,14 @@ const dotenv = require('dotenv');
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 const connectDB = require('./config/db');
+const { bootstrapDesignatedAdmin } = require('./config/adminConfig');
 
-// Connect to MongoDB (if URI provided)
-connectDB();
+// Connect to MongoDB (if URI provided) and bootstrap designated Admin if configured
+if (process.env.NODE_ENV !== 'test') {
+  Promise.resolve(connectDB())
+    .then(() => bootstrapDesignatedAdmin())
+    .catch((err) => console.error('Startup initialization note:', err.message));
+}
 
 const app = express();
 

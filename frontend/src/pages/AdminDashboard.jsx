@@ -15,6 +15,15 @@ export const AdminDashboard = ({ showToast }) => {
   // Delete modal state
   const [userToDelete, setUserToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Change Password modal state
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+
   const pollingRef = useRef(null);
 
   useEffect(() => {
@@ -96,6 +105,50 @@ export const AdminDashboard = ({ showToast }) => {
     });
   };
 
+  const openPasswordModal = () => {
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordError('');
+    setShowPasswordModal(true);
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setPasswordError('');
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError('All password fields are required.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New password and confirmation do not match.');
+      return;
+    }
+    if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+      setPasswordError('New password must be at least 8 characters and include both letters and numbers.');
+      return;
+    }
+
+    setChangingPassword(true);
+    try {
+      const res = await API.put('/auth/change-password', {
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setShowPasswordModal(false);
+      showToast?.(res?.message || 'Admin password updated successfully!', 'success');
+    } catch (err) {
+      setPasswordError(err.message || 'Failed to update password.');
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
   const adminUsersCount = safeUsers.filter(u => u.role === 'admin').length;
 
   return (
@@ -110,6 +163,11 @@ export const AdminDashboard = ({ showToast }) => {
         title={`Command Center — ${user?.name || 'Admin'}`}
         subtitle="Live platform oversight: monitor workshop traffic, fleet records, service lifecycles, and user presence across the network."
         animationType="workshop-radar"
+        actions={
+          <button type="button" className="btn btn-secondary" onClick={openPasswordModal}>
+            <i className="fa-solid fa-key"></i> Change Password
+          </button>
+        }
       />
 
       <div className="grid-stats">
@@ -244,6 +302,10 @@ export const AdminDashboard = ({ showToast }) => {
                           <span style={{ fontSize: '0.76rem', color: 'var(--color-muted)', fontStyle: 'italic' }}>
                             (Current User)
                           </span>
+                        ) : u.role === 'admin' || String(u.email || '').toLowerCase() === 'carcarex60@gmail.com' ? (
+                          <span style={{ fontSize: '0.74rem', color: 'var(--color-gold)', fontWeight: 600 }}>
+                            Protected Admin
+                          </span>
                         ) : (
                           <button
                             className="btn btn-sm btn-danger"
@@ -283,6 +345,71 @@ export const AdminDashboard = ({ showToast }) => {
             </button>
           </div>
         </div>
+      </Modal>
+
+      <Modal
+        isOpen={showPasswordModal}
+        onClose={() => !changingPassword && setShowPasswordModal(false)}
+        title="Change System Admin Password"
+      >
+        <form onSubmit={handleChangePassword} noValidate>
+          {passwordError && (
+            <div className="form-error-banner" role="alert" style={{ marginBottom: '12px' }}>
+              <i className="fa-solid fa-circle-exclamation"></i>
+              <span>{passwordError}</span>
+            </div>
+          )}
+          <div className="form-group">
+            <label htmlFor="admin-current-pw">Current Password</label>
+            <input
+              id="admin-current-pw"
+              type="password"
+              className="form-control"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="admin-new-pw">New Password</label>
+            <input
+              id="admin-new-pw"
+              type="password"
+              className="form-control"
+              placeholder="Min 8 characters with letters and numbers"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              autoComplete="new-password"
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="admin-confirm-pw">Confirm New Password</label>
+            <input
+              id="admin-confirm-pw"
+              type="password"
+              className="form-control"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              autoComplete="new-password"
+              required
+            />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '20px' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setShowPasswordModal(false)}
+              disabled={changingPassword}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={changingPassword}>
+              {changingPassword ? 'Updating...' : 'Update Password'}
+            </button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

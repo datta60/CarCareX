@@ -98,7 +98,10 @@ export const API = {
           API.clearSession();
           window.dispatchEvent(new CustomEvent('auth-expired'));
         }
-        throw new Error(resData?.message || `Request failed with status ${response.status}`);
+        const err = new Error(resData?.message || `Request failed with status ${response.status}`);
+        err.status = response.status;
+        err.data = resData;
+        throw err;
       }
 
       return resData;

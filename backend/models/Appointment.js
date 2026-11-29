@@ -7,10 +7,10 @@ const AppointmentSchema = new mongoose.Schema({
   serviceType: { type: String },
   problemDescription: { type: String, required: true },
   scheduledDate: { type: Date },
-  status: { 
-    type: String, 
-    enum: ['Requested', 'Accepted', 'Inspection', 'In Progress', 'Ready for Pickup', 'Completed'], 
-    default: 'Requested' 
+  status: {
+    type: String,
+    enum: ['Requested', 'Accepted', 'Inspection', 'In Progress', 'Ready for Pickup', 'Completed'],
+    default: 'Requested',
   },
   estimatedCost: { type: Number },
   technicianNotes: { type: String },
@@ -22,10 +22,10 @@ const AppointmentSchema = new mongoose.Schema({
   serviceName: { type: String },
   reportedProblem: { type: String },
   vehicleCategory: { type: String },
-  pricingType: { 
-    type: String, 
-    enum: ['fixed', 'starting', 'range', 'inspection_required', 'custom'], 
-    default: 'range' 
+  pricingType: {
+    type: String,
+    enum: ['fixed', 'starting', 'range', 'inspection_required', 'custom'],
+    default: 'range',
   },
   estimatedPriceMin: { type: Number },
   estimatedPriceMax: { type: Number },
@@ -33,7 +33,19 @@ const AppointmentSchema = new mongoose.Schema({
   partsIncluded: { type: Boolean, default: false },
   priceDisclaimers: { type: String },
   priceSnapshot: { type: mongoose.Schema.Types.Mixed },
-  additionalNotes: { type: String }
+  additionalNotes: { type: String },
+
+  // Booking Acceptance & Confirmation Email Tracking
+  acceptedByTechnicianId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  acceptedByTechnicianName: { type: String, default: null },
+  acceptedAt: { type: Date, default: null },
+  acceptanceEmailStatus: {
+    type: String,
+    enum: ['not_sent', 'sent', 'failed'],
+    default: 'not_sent',
+  },
+  acceptanceEmailSentAt: { type: Date, default: null },
+  acceptanceEmailError: { type: String, default: null },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Appointment', AppointmentSchema);

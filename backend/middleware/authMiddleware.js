@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { isDesignatedAdminUser } = require('../config/adminConfig');
 
 const protect = async (req, res, next) => {
   let token;
@@ -11,9 +12,14 @@ const protect = async (req, res, next) => {
       if (!req.user) {
         return res.status(401).json({ message: 'Not authorized, user not found' });
       }
+      if (req.user.emailVerified === false || req.user.accountStatus === 'pending_verification') {
+        return res.status(403).json({ message: 'Email verification is required' });
+      }
+      if (req.user.status === 'disabled' || req.user.accountStatus === 'disabled') {
+        return res.status(403).json({ message: 'Account is disabled' });
+      }
       next();
     } catch (error) {
-      console.error(error);
       res.status(401).json({ message: 'Not authorized, token failed' });
     }
   } else {
@@ -22,10 +28,10 @@ const protect = async (req, res, next) => {
 };
 
 const admin = (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
+  if (req.user && isDesignatedAdminUser(req.user)) {
     next();
   } else {
-    res.status(403).json({ message: 'Not authorized as an admin' });
+    res.status(403).json({ message: 'Not authorized as the designated System Administrator' });
   }
 };
 

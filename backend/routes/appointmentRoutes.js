@@ -4,6 +4,7 @@ const Appointment = require('../models/Appointment');
 const Vehicle = require('../models/Vehicle');
 const { protect } = require('../middleware/authMiddleware');
 const { calculateEstimatedPrice, getServiceById } = require('../data/serviceCatalogue');
+const { sendBookingAcceptedEmail } = require('../services/emailService');
 
 const VALID_STATUSES = ['Requested', 'Accepted', 'Inspection', 'In Progress', 'Ready for Pickup', 'Completed'];
 
@@ -156,6 +157,51 @@ router.post('/', protect, async (req, res) => {
   }
 });
 
+// Helper to dispatch Owner acceptance confirmation email and persist delivery state
+async function dispatchAcceptanceEmail(appointmentDoc) {
+  const owner = appointmentDoc.owner || {};
+  const vehicle = appointmentDoc.vehicle || {};
+  const vehicleModel = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Registered Vehicle';
+  const serviceName = appointmentDoc.serviceName || appointmentDoc.serviceType || 'Vehicle Service';
+  const technicianName = appointmentDoc.acceptedByTechnicianName || 'CarCareX Service Technician';
+  const workshopName = appointmentDoc.workshop || 'CarCareX Central Workshop';
+
+  if (!owner.email) {
+    appointmentDoc.acceptanceEmailStatus = 'failed';
+    appointmentDoc.acceptanceEmailError = 'Owner email address is missing.';
+    await appointmentDoc.save();
+    return { sent: false, error: appointmentDoc.acceptanceEmailError };
+  }
+
+  try {
+    await sendBookingAcceptedEmail({
+      to: owner.email,
+      ownerName: owner.name || 'Vehicle Owner',
+      bookingId: String(appointmentDoc._id),
+      vehicleModel,
+      vehicleReg: vehicle.licensePlate || 'N/A',
+      serviceName,
+      bookingDate: appointmentDoc.scheduledDate || appointmentDoc.createdAt,
+      technicianName,
+      workshopName,
+      workshopContact: process.env.WORKSHOP_CONTACT || '',
+      acceptedAt: appointmentDoc.acceptedAt,
+    });
+
+    appointmentDoc.acceptanceEmailStatus = 'sent';
+    appointmentDoc.acceptanceEmailSentAt = new Date();
+    appointmentDoc.acceptanceEmailError = null;
+    await appointmentDoc.save();
+    return { sent: true };
+  } catch (err) {
+    console.error('Booking acceptance email delivery failed:', err.message);
+    appointmentDoc.acceptanceEmailStatus = 'failed';
+    appointmentDoc.acceptanceEmailError = err.message || 'Email delivery failed';
+    await appointmentDoc.save();
+    return { sent: false, error: appointmentDoc.acceptanceEmailError };
+  }
+}
+
 // @desc    Update appointment status (technician only)
 // @route   PUT /api/appointments/:id/status
 // @access  Private (center only)
@@ -170,6 +216,46 @@ router.put('/:id/status', protect, async (req, res) => {
 
     if (status && !VALID_STATUSES.includes(status)) {
       return res.status(400).json({ message: `Invalid status. Must be one of: ${VALID_STATUSES.join(', ')}` });
+    }
+
+    // Handle booking acceptance atomically to prevent duplicate acceptance & duplicate emails
+    if (status === 'Accepted') {
+      const now = new Date();
+      const updateSet = {
+        status: 'Accepted',
+        acceptedByTechnicianId: req.user._id,
+        acceptedByTechnicianName: req.user.name,
+        acceptedAt: now,
+      };
+      if (technicianNotes !== undefined) {
+        updateSet.technicianNotes = technicianNotes;
+      }
+
+      const acceptedDoc = await Appointment.findOneAndUpdate(
+        { _id: req.params.id, status: 'Requested' },
+        { $set: updateSet },
+        { returnDocument: 'after' }
+      )
+        .populate('owner', 'name phone email')
+        .populate('vehicle');
+
+      if (!acceptedDoc) {
+        const existing = await Appointment.findById(req.params.id);
+        if (!existing) {
+          return res.status(404).json({ message: 'Service request not found' });
+        }
+        return res.status(409).json({
+          message: `Booking cannot be accepted because its current status is "${existing.status}".`,
+        });
+      }
+
+      await dispatchAcceptanceEmail(acceptedDoc);
+
+      const updated = await Appointment.findById(acceptedDoc._id)
+        .populate('owner', 'name phone email')
+        .populate('vehicle');
+
+      return res.json(updated);
     }
 
     const appointment = await Appointment.findById(req.params.id);
@@ -187,6 +273,60 @@ router.put('/:id/status', protect, async (req, res) => {
       .populate('vehicle');
 
     res.json(updated);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// @desc    Retry failed booking acceptance email notification
+// @route   POST /api/appointments/:id/retry-acceptance-email
+// @access  Private (center only)
+router.post('/:id/retry-acceptance-email', protect, async (req, res) => {
+  try {
+    if (req.user.role !== 'center') {
+      return res.status(403).json({ message: 'Only service technicians may retry acceptance notifications' });
+    }
+
+    const appointment = await Appointment.findById(req.params.id)
+      .populate('owner', 'name phone email')
+      .populate('vehicle');
+
+    if (!appointment) {
+      return res.status(404).json({ message: 'Service request not found' });
+    }
+
+    if (appointment.status === 'Requested') {
+      return res.status(400).json({ message: 'Booking must be accepted before sending confirmation email.' });
+    }
+
+    if (appointment.acceptanceEmailStatus === 'sent') {
+      return res.status(409).json({ message: 'Acceptance confirmation email has already been sent.' });
+    }
+
+    // Ensure technician identity is recorded from DB if missing
+    if (!appointment.acceptedByTechnicianId) {
+      appointment.acceptedByTechnicianId = req.user._id;
+      appointment.acceptedByTechnicianName = req.user.name;
+      appointment.acceptedAt = appointment.acceptedAt || new Date();
+    }
+
+    const result = await dispatchAcceptanceEmail(appointment);
+
+    const updated = await Appointment.findById(appointment._id)
+      .populate('owner', 'name phone email')
+      .populate('vehicle');
+
+    if (!result.sent) {
+      return res.status(502).json({
+        message: `Email delivery retry failed: ${result.error}`,
+        appointment: updated,
+      });
+    }
+
+    res.json({
+      message: 'Booking acceptance confirmation email sent successfully.',
+      appointment: updated,
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

@@ -96,12 +96,44 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       setAppointments((prev) =>
         prev.map((a) => (a._id === appt._id ? updated : a))
       );
-      showToast?.(`Job status updated to "${newStatus}"`, 'success');
+      if (newStatus === 'Accepted') {
+        if (updated.acceptanceEmailStatus === 'sent') {
+          showToast?.('Booking accepted & confirmation email sent to owner!', 'success');
+        } else if (updated.acceptanceEmailStatus === 'failed') {
+          showToast?.('Booking accepted, but confirmation email failed. You can retry from the row.', 'warning');
+        } else {
+          showToast?.('Booking accepted!', 'success');
+        }
+      } else {
+        showToast?.(`Job status updated to "${newStatus}"`, 'success');
+      }
       setModalType(null);
       setActiveAppt(null);
       setTechNote('');
     } catch (err) {
       showToast?.(err.message || 'Failed to update status', 'error');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleRetryAcceptanceEmail = async (appt) => {
+    setUpdating(true);
+    try {
+      const res = await API.post(`/appointments/${appt._id}/retry-acceptance-email`);
+      if (res?.appointment) {
+        setAppointments((prev) =>
+          prev.map((a) => (a._id === appt._id ? res.appointment : a))
+        );
+      }
+      showToast?.(res?.message || 'Confirmation email sent!', 'success');
+    } catch (err) {
+      if (err?.data?.appointment) {
+        setAppointments((prev) =>
+          prev.map((a) => (a._id === appt._id ? err.data.appointment : a))
+        );
+      }
+      showToast?.(err.message || 'Failed to retry confirmation email', 'error');
     } finally {
       setUpdating(false);
     }
@@ -260,7 +292,15 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                       <td>
                         <strong>{ownerInfo.name || 'Customer'}</strong>
                         <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
-                          {ownerInfo.phone || ownerInfo.email || 'N/A'}
+                          {ownerInfo.email || ownerInfo.phone || 'N/A'}
+                        </div>
+                        {ownerInfo.phone && ownerInfo.email && (
+                          <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>
+                            {ownerInfo.phone}
+                          </div>
+                        )}
+                        <div style={{ fontSize: '0.68rem', color: 'var(--color-gold)', marginTop: '2px' }}>
+                          ID: {String(a._id).slice(-8).toUpperCase()}
                         </div>
                       </td>
                       <td>
@@ -290,6 +330,30 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                         {a.technicianNotes && (
                           <div style={{ fontSize: '0.7rem', color: 'var(--color-muted)', marginTop: '4px', maxWidth: '140px' }}>
                             {a.technicianNotes.slice(0, 60)}{a.technicianNotes.length > 60 ? '…' : ''}
+                          </div>
+                        )}
+                        {a.acceptedByTechnicianName && (
+                          <div style={{ fontSize: '0.7rem', color: 'var(--color-muted)', marginTop: '3px' }}>
+                            Tech: {a.acceptedByTechnicianName}
+                          </div>
+                        )}
+                        {a.status !== 'Requested' && a.acceptanceEmailStatus === 'sent' && (
+                          <div style={{ fontSize: '0.68rem', color: 'var(--color-success)', marginTop: '3px' }}>
+                            <i className="fa-solid fa-envelope-circle-check"></i> Owner Notified
+                          </div>
+                        )}
+                        {a.status !== 'Requested' && a.acceptanceEmailStatus === 'failed' && (
+                          <div style={{ marginTop: '4px' }}>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-secondary"
+                              style={{ padding: '2px 7px', fontSize: '0.68rem', borderColor: 'var(--color-danger)', color: 'var(--color-danger)' }}
+                              onClick={() => handleRetryAcceptanceEmail(a)}
+                              disabled={updating}
+                              title={a.acceptanceEmailError || 'Retry sending acceptance email'}
+                            >
+                              <i className="fa-solid fa-rotate-right"></i> Retry Email
+                            </button>
                           </div>
                         )}
                       </td>
