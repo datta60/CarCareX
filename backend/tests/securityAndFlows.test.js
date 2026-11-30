@@ -1003,6 +1003,74 @@ async function runTests() {
     }
   });
 
+  await test('F4. Google Apps Script HTTPS relay sends OTP & Booking Confirmation without SMTP ports and redacts secrets', async () => {
+    const EmailLog = require('../models/EmailLog');
+    const RateLimit = require('../models/RateLimit');
+    await RateLimit.deleteMany({ key: /^reg:/ });
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevMode = process.env.OTP_DELIVERY_MODE;
+    const prevUrl = process.env.GMAIL_APPS_SCRIPT_URL;
+    const prevSecret = process.env.GMAIL_APPS_SCRIPT_SECRET;
+    const origFetch = global.fetch;
+    const calls = [];
+
+    try {
+      setTestEmailTransport(null);
+      process.env.NODE_ENV = 'production';
+      process.env.OTP_DELIVERY_MODE = 'gmail';
+      process.env.GMAIL_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbTestDeploy123/exec';
+      process.env.GMAIL_APPS_SCRIPT_SECRET = 'apps_script_super_secret_xyz';
+
+      global.fetch = async (url, opts) => {
+        if (!String(url).startsWith('https://script.google.com/')) {
+          return origFetch(url, opts);
+        }
+        calls.push({ url: String(url), body: JSON.parse(opts.body) });
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ ok: true, messageId: 'gas-msg-001' }),
+        };
+      };
+
+      const regRes = await req('POST', '/api/auth/register', {
+        name: 'Apps Script User',
+        email: 'gas_user@example.com',
+        phone: '01799999991',
+        password: 'Password123!',
+        role: 'owner',
+      });
+      assert.strictEqual(regRes.status, 201);
+      assert.strictEqual(regRes.data.emailSent, true);
+      assert.strictEqual(calls.length, 1);
+      assert.strictEqual(calls[0].url, 'https://script.google.com/macros/s/AKfycbTestDeploy123/exec');
+      assert.strictEqual(calls[0].body.secret, 'apps_script_super_secret_xyz');
+      assert.strictEqual(calls[0].body.to, 'gas_user@example.com');
+      assert.ok(/\b\d{6}\b/.test(calls[0].body.textBody), 'Apps Script payload must contain 6-digit OTP');
+
+      const logDoc = await EmailLog.findOne({ recipientEmail: 'gas_user@example.com', emailType: 'Registration OTP' }).sort({ createdAt: -1 });
+      assert.ok(logDoc);
+      assert.strictEqual(logDoc.provider, 'gmail-apps-script');
+      assert.strictEqual(logDoc.status, 'Sent');
+
+      // Error redaction check
+      const { sanitizeEmailError } = require('../services/emailService');
+      const sanitized = sanitizeEmailError('Failed at https://script.google.com/macros/s/AKfycbTestDeploy123/exec with apps_script_super_secret_xyz');
+      assert.strictEqual(sanitized.includes('AKfycbTestDeploy123'), false);
+      assert.strictEqual(sanitized.includes('apps_script_super_secret_xyz'), false);
+    } finally {
+      global.fetch = origFetch;
+      setTestEmailTransport(null);
+      process.env.NODE_ENV = prevNodeEnv;
+      if (prevMode !== undefined) process.env.OTP_DELIVERY_MODE = prevMode;
+      else delete process.env.OTP_DELIVERY_MODE;
+      if (prevUrl !== undefined) process.env.GMAIL_APPS_SCRIPT_URL = prevUrl;
+      else delete process.env.GMAIL_APPS_SCRIPT_URL;
+      if (prevSecret !== undefined) process.env.GMAIL_APPS_SCRIPT_SECRET = prevSecret;
+      else delete process.env.GMAIL_APPS_SCRIPT_SECRET;
+    }
+  });
+
   await new Promise((r) => server.close(r));
   await mongoose.disconnect();
   await mongod.stop();

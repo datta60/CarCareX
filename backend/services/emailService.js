@@ -5,11 +5,16 @@ const EmailLog = require('../models/EmailLog');
 let customTestTransport = null;
 
 function sanitizeEmailError(msg) {
-  return String(msg || 'Email delivery failed')
+  let cleaned = String(msg || 'Email delivery failed')
     .replace(/xkeysib-[A-Za-z0-9_-]+/gi, '[REDACTED_KEY]')
     .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
-    .replace(/\b\d{6}\b/g, '[REDACTED_CODE]')
-    .slice(0, 240);
+    .replace(/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+/gi, 'script.google.com/macros/s/[REDACTED]')
+    .replace(/\b\d{6}\b/g, '[REDACTED_CODE]');
+  const appScriptSecret = (process.env.GMAIL_APPS_SCRIPT_SECRET || '').trim();
+  if (appScriptSecret) {
+    cleaned = cleaned.split(appScriptSecret).join('[REDACTED_SECRET]');
+  }
+  return cleaned.slice(0, 240);
 }
 
 async function recordEmailLog({
@@ -53,7 +58,12 @@ function isGmailOtpMode() {
   return (process.env.OTP_DELIVERY_MODE || '').trim().toLowerCase() === 'gmail';
 }
 
+function isGmailAppsScriptConfigured() {
+  return Boolean((process.env.GMAIL_APPS_SCRIPT_URL || '').trim() && (process.env.GMAIL_APPS_SCRIPT_SECRET || '').trim());
+}
+
 function isGmailConfigured() {
+  if (isGmailAppsScriptConfigured()) return true;
   return Boolean((process.env.GMAIL_USER || '').trim() && (process.env.GMAIL_APP_PASSWORD || '').trim());
 }
 
@@ -187,7 +197,63 @@ async function sendViaBrevo({ to, toName, subject, html, text }) {
   return { id: messageId, provider: 'brevo' };
 }
 
+async function sendViaGmailAppsScript({ to, subject, html, text }) {
+  const scriptUrl = (process.env.GMAIL_APPS_SCRIPT_URL || '').trim();
+  const scriptSecret = (process.env.GMAIL_APPS_SCRIPT_SECRET || '').trim();
+  if (!scriptUrl || !scriptSecret) {
+    throw new Error('Gmail Apps Script is not configured: GMAIL_APPS_SCRIPT_URL or GMAIL_APPS_SCRIPT_SECRET is missing.');
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(scriptUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      redirect: 'follow',
+      signal: controller.signal,
+      body: JSON.stringify({
+        secret: scriptSecret,
+        to: String(to || '').trim(),
+        subject: String(subject || ''),
+        htmlBody: String(html || ''),
+        textBody: String(text || ''),
+        senderName: 'CarCareX',
+      }),
+    });
+
+    const rawText = await response.text();
+    let parsed = null;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch {
+      parsed = null;
+    }
+
+    if (!response.ok || !parsed || parsed.ok !== true) {
+      throw new Error(parsed?.error || `Gmail Apps Script error (${response.status})`);
+    }
+
+    const messageId = parsed.messageId || `apps_script_${Date.now()}`;
+    if ((process.env.NODE_ENV || '').toLowerCase() !== 'test') {
+      console.info(`[Email] Gmail Apps Script email sent (subject: "${subject}", messageId: ${messageId})`);
+    }
+    return { id: messageId, provider: 'gmail-apps-script' };
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Gmail Apps Script request timed out');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function sendViaGmail({ to, subject, html, text }) {
+  if (isGmailAppsScriptConfigured()) {
+    return await sendViaGmailAppsScript({ to, subject, html, text });
+  }
+
   const gmailUser = (process.env.GMAIL_USER || '').trim();
   const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
   if (!gmailUser || !gmailPass) {
@@ -563,20 +629,21 @@ async function sendBookingConfirmationViaGmail({
     }
 
     const messageId = info?.messageId || info?.id || null;
+    const usedProvider = info?.provider || (isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp');
     await recordEmailLog({
       recipientEmail: to,
       emailType: 'Booking Notification',
       status: 'Sent',
-      provider: 'gmail-smtp',
+      provider: usedProvider,
       providerMessageId: messageId,
     });
-    return { id: messageId, provider: 'gmail-smtp' };
+    return { id: messageId, provider: usedProvider };
   } catch (err) {
     await recordEmailLog({
       recipientEmail: to,
       emailType: 'Booking Notification',
       status: 'Failed',
-      provider: 'gmail-smtp',
+      provider: isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp',
       errorMessage: err.message,
     });
     throw err;
@@ -595,6 +662,7 @@ module.exports = {
   isConsoleOtpMode,
   isGmailOtpMode,
   isGmailConfigured,
+  isGmailAppsScriptConfigured,
   isProductionEnv,
   getBrevoSender,
   sanitizeEmailError,
