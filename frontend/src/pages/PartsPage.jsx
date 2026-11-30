@@ -8,6 +8,20 @@ const PARTS_BG_MEDIA = [
 
 const PARTS_DARK_OVERLAY = 'linear-gradient(180deg, rgba(5, 8, 16, 0.72) 0%, rgba(7, 11, 22, 0.76) 50%, rgba(4, 7, 14, 0.86) 100%)';
 
+const LEFT_SIDE_VIDEOS = [
+  { videoSrc: '/videos/parts-card-1.mp4', posterSrc: '/posters/parts-card-1.jpg' },
+  { videoSrc: '/videos/services-bg-1.mp4', posterSrc: '/posters/services-bg-1.jpg' },
+  { videoSrc: '/videos/parts-card-3.mp4', posterSrc: '/posters/parts-card-3.jpg' },
+  { videoSrc: '/videos/pin-bg-3.mp4', posterSrc: '/posters/pin-bg-3.jpg' },
+];
+
+const RIGHT_SIDE_VIDEOS = [
+  { videoSrc: '/videos/parts-card-5.mp4', posterSrc: '/posters/parts-card-5.jpg' },
+  { videoSrc: '/videos/parts-card-6.mp4', posterSrc: '/posters/parts-card-6.jpg' },
+  { videoSrc: '/videos/parts-card-7.mp4', posterSrc: '/posters/parts-card-7.jpg' },
+  { videoSrc: '/videos/parts-card-8.mp4', posterSrc: '/posters/parts-card-8.jpg' },
+];
+
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
 const PARTS_CATALOGUE = [
@@ -103,8 +117,43 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
   });
 
   return (
-    <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
+    <div className="container parts-page-with-rails" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={PARTS_BG_MEDIA} overlayBackground={PARTS_DARK_OVERLAY} />
+
+      {/* Left Side 4 HD Looping Video Cards */}
+      <aside className="parts-side-video-rail left-rail" aria-hidden="true">
+        {LEFT_SIDE_VIDEOS.map((vid) => (
+          <div key={vid.videoSrc} className="parts-side-video-card">
+            <video
+              src={vid.videoSrc}
+              poster={vid.posterSrc}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+            />
+          </div>
+        ))}
+      </aside>
+
+      {/* Right Side 4 HD Looping Video Cards */}
+      <aside className="parts-side-video-rail right-rail" aria-hidden="true">
+        {RIGHT_SIDE_VIDEOS.map((vid) => (
+          <div key={vid.videoSrc} className="parts-side-video-card">
+            <video
+              src={vid.videoSrc}
+              poster={vid.posterSrc}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+            />
+          </div>
+        ))}
+      </aside>
+
       {/* Header Banner */}
       <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '20px', padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
