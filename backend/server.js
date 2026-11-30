@@ -78,6 +78,7 @@ const vehicleRoutes = require('./routes/vehicleRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const alertRoutes = require('./routes/alertRoutes');
 const catalogueRoutes = require('./routes/catalogueRoutes');
+const emailMonitoringRoutes = require('./routes/emailMonitoringRoutes');
 
 // Root and Health test routes
 app.get(['/', '/api/health'], (req, res) => {
@@ -95,6 +96,7 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/alerts', alertRoutes);
 app.use('/api/catalogue', catalogueRoutes);
+app.use('/api/admin/email-monitoring', emailMonitoringRoutes);
 
 // Port configuration
 const PORT = process.env.PORT || 5000;

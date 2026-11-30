@@ -1,4 +1,40 @@
+const mongoose = require('mongoose');
+const EmailLog = require('../models/EmailLog');
+
 let customTestTransport = null;
+
+function sanitizeEmailError(msg) {
+  return String(msg || 'Email delivery failed')
+    .replace(/xkeysib-[A-Za-z0-9_-]+/gi, '[REDACTED_KEY]')
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+    .replace(/\b\d{6}\b/g, '[REDACTED_CODE]')
+    .slice(0, 240);
+}
+
+async function recordEmailLog({
+  recipientEmail,
+  emailType,
+  status,
+  provider = 'brevo',
+  providerMessageId = null,
+  errorMessage = null,
+}) {
+  try {
+    if (mongoose.connection.readyState !== 1) return null;
+    return await EmailLog.create({
+      recipientEmail: String(recipientEmail || '').trim().toLowerCase(),
+      emailType,
+      status,
+      provider,
+      providerMessageId: providerMessageId ? String(providerMessageId).trim().replace(/^<|>$/g, '') : null,
+      errorMessage: errorMessage ? sanitizeEmailError(errorMessage) : null,
+      sentAt: new Date(),
+    });
+  } catch (logErr) {
+    console.error('[EmailLog] Failed to persist email log:', logErr.message);
+    return null;
+  }
+}
 
 function setTestEmailTransport(fn) {
   customTestTransport = typeof fn === 'function' ? fn : null;
@@ -6,6 +42,10 @@ function setTestEmailTransport(fn) {
 
 function isProductionEnv() {
   return (process.env.NODE_ENV || '').toLowerCase() === 'production';
+}
+
+function isConsoleOtpMode() {
+  return (process.env.OTP_DELIVERY_MODE || '').trim().toLowerCase() === 'console';
 }
 
 function getBrevoSender() {
@@ -189,7 +229,26 @@ async function sendVerificationOtpEmail({ to, name, otp, expiresMinutes = 5 }) {
     'If you did not create a CarCareX account, please ignore this email.',
   ].join('\n');
 
-  return await sendEmail({ to, toName: name, subject, html, text });
+  try {
+    const result = await sendEmail({ to, toName: name, subject, html, text });
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Registration OTP',
+      status: result?.provider === 'dev-local' ? 'Unknown' : 'Sent',
+      provider: result?.provider || 'brevo',
+      providerMessageId: result?.id || null,
+    });
+    return result;
+  } catch (err) {
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Registration OTP',
+      status: 'Failed',
+      provider: 'brevo',
+      errorMessage: err.message,
+    });
+    throw err;
+  }
 }
 
 async function sendBookingAcceptedEmail({
@@ -280,7 +339,26 @@ async function sendBookingAcceptedEmail({
     'Thank you for choosing CarCareX!',
   ].join('\n');
 
-  return await sendEmail({ to, toName: ownerName, subject, html, text });
+  try {
+    const result = await sendEmail({ to, toName: ownerName, subject, html, text });
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Booking Notification',
+      status: result?.provider === 'dev-local' ? 'Unknown' : 'Sent',
+      provider: result?.provider || 'brevo',
+      providerMessageId: result?.id || null,
+    });
+    return result;
+  } catch (err) {
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Booking Notification',
+      status: 'Failed',
+      provider: 'brevo',
+      errorMessage: err.message,
+    });
+    throw err;
+  }
 }
 
 async function sendTechnicianNewBookingEmail({
@@ -340,6 +418,9 @@ module.exports = {
   setTestEmailTransport,
   isEmailProviderConfigured,
   isDevOtpMode,
+  isConsoleOtpMode,
   isProductionEnv,
   getBrevoSender,
+  sanitizeEmailError,
+  recordEmailLog,
 };

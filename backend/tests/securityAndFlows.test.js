@@ -1,4 +1,5 @@
 process.env.NODE_ENV = 'test';
+process.env.OTP_DELIVERY_MODE = 'email';
 process.env.JWT_SECRET = 'test_jwt_secret_for_local_suite';
 process.env.ADMIN_EMAIL = 'carcarex60@gmail.com';
 process.env.INITIAL_ADMIN_PASSWORD = 'TestAdminSecurePass!2026';
@@ -600,6 +601,225 @@ async function runTests() {
       assert.ok(brevoCalls[0].body.textContent.includes('Status: IN PROGRESS'));
     } finally {
       global.fetch = origFetch;
+      if (prevProvider !== undefined) process.env.EMAIL_PROVIDER = prevProvider;
+      else delete process.env.EMAIL_PROVIDER;
+      if (prevKey !== undefined) process.env.BREVO_API_KEY = prevKey;
+      else delete process.env.BREVO_API_KEY;
+    }
+  });
+
+  await test('E1. Email & OTP Monitoring: logs Sent/Failed without OTPs, enforces Admin-only, filters, paginates, and handles Brevo webhooks', async () => {
+    const EmailLog = require('../models/EmailLog');
+    const prevWebhookSecret = process.env.BREVO_WEBHOOK_SECRET;
+    process.env.BREVO_WEBHOOK_SECRET = 'test_brevo_webhook_secret_2026';
+
+    try {
+      // 1. Create a failed OTP log scenario via simulated failure
+      setTestEmailTransport(async () => {
+        throw new Error('Brevo error with secret xkeysib-secret123 and code 999888');
+      });
+      const failEmail = 'failed_otp_log@example.com';
+      const failReg = await req('POST', '/api/auth/register', {
+        name: 'Fail Log User',
+        email: failEmail,
+        phone: '01744444444',
+        password: 'Password123!',
+        role: 'owner',
+      });
+      assert.strictEqual(failReg.status, 201);
+
+      // 2. Create a successful OTP log via Brevo mock with explicit messageId
+      const successEmail = 'webhook_otp_log@example.com';
+      setTestEmailTransport(async () => ({ id: '<msg-webhook-001@brevo.com>', provider: 'brevo' }));
+      const okReg = await req('POST', '/api/auth/register', {
+        name: 'Webhook Log User',
+        email: successEmail,
+        phone: '01755555555',
+        password: 'Password123!',
+        role: 'owner',
+      });
+      assert.strictEqual(okReg.status, 201);
+
+      // 3. Normal users (Owner & Technician) must be denied access (403)
+      const ownerStats = await req('GET', '/api/admin/email-monitoring/stats', null, ownerToken);
+      const techLogs = await req('GET', '/api/admin/email-monitoring/logs', null, techToken);
+      assert.strictEqual(ownerStats.status, 403);
+      assert.strictEqual(techLogs.status, 403);
+
+      // 4. Designated Admin can fetch stats and paginated/filtered logs
+      const statsRes = await req('GET', '/api/admin/email-monitoring/stats', null, adminToken);
+      assert.strictEqual(statsRes.status, 200);
+      assert.ok(statsRes.data.totalOtpEmailsSent >= 2);
+      assert.ok(statsRes.data.failedEmails >= 1);
+      assert.ok(typeof statsRes.data.verifiedAccounts === 'number');
+      assert.ok(typeof statsRes.data.pendingVerification === 'number');
+
+      const failedLogsRes = await req('GET', '/api/admin/email-monitoring/logs?status=Failed&emailType=Registration%20OTP&page=1&limit=5', null, adminToken);
+      assert.strictEqual(failedLogsRes.status, 200);
+      assert.ok(failedLogsRes.data.logs.some((l) => l.recipientEmail === failEmail));
+      const serialized = JSON.stringify(failedLogsRes.data);
+      assert.strictEqual(serialized.includes('xkeysib-secret123'), false, 'API key must be redacted in logs');
+      assert.strictEqual(serialized.includes('999888'), false, 'OTP/6-digit code must never appear in logs');
+
+      // Pagination check
+      const pageRes = await req('GET', '/api/admin/email-monitoring/logs?page=1&limit=2', null, adminToken);
+      assert.strictEqual(pageRes.status, 200);
+      assert.ok(pageRes.data.logs.length <= 2);
+      assert.ok(pageRes.data.totalPages >= 1);
+
+      // 5. Brevo Webhook security & deduplication
+      const unauthWebhook = await req('POST', '/api/admin/email-monitoring/brevo-webhook', {
+        event: 'delivered',
+        'message-id': 'msg-webhook-001@brevo.com',
+      });
+      assert.strictEqual(unauthWebhook.status, 401);
+
+      const whRes1 = await fetch(`${baseUrl}/api/admin/email-monitoring/brevo-webhook`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer test_brevo_webhook_secret_2026',
+        },
+        body: JSON.stringify({
+          event: 'delivered',
+          'message-id': '<msg-webhook-001@brevo.com>',
+          ts_event: 1796000000,
+        }),
+      });
+      const whData1 = await whRes1.json();
+      assert.strictEqual(whRes1.status, 200);
+      assert.strictEqual(whData1.status, 'Delivered');
+
+      // Duplicate webhook event must be deduplicated cleanly
+      const whRes2 = await fetch(`${baseUrl}/api/admin/email-monitoring/brevo-webhook`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer test_brevo_webhook_secret_2026',
+        },
+        body: JSON.stringify({
+          event: 'delivered',
+          'message-id': '<msg-webhook-001@brevo.com>',
+          ts_event: 1796000000,
+        }),
+      });
+      const whData2 = await whRes2.json();
+      assert.strictEqual(whRes2.status, 200);
+      assert.strictEqual(whData2.duplicate, true);
+
+      const matchingLogs = await EmailLog.find({ recipientEmail: successEmail });
+      assert.strictEqual(matchingLogs.length, 1);
+      assert.strictEqual(matchingLogs[0].status, 'Delivered');
+    } finally {
+      if (prevWebhookSecret !== undefined) process.env.BREVO_WEBHOOK_SECRET = prevWebhookSecret;
+      else delete process.env.BREVO_WEBHOOK_SECRET;
+    }
+  });
+
+  await test('F1. Console OTP mode (OTP_DELIVERY_MODE=console): logs to terminal only, never stores OTP in EmailLog, never counts as Delivered', async () => {
+    const EmailLog = require('../models/EmailLog');
+    const prevMode = process.env.OTP_DELIVERY_MODE;
+    const prevKey = process.env.BREVO_API_KEY;
+    const origInfo = console.info;
+    let demoOtp = null;
+
+    try {
+      process.env.OTP_DELIVERY_MODE = 'console';
+      delete process.env.BREVO_API_KEY;
+      setTestEmailTransport(async () => {
+        throw new Error('Brevo should NOT be called for registration OTP when OTP_DELIVERY_MODE=console');
+      });
+
+      console.info = (...args) => {
+        const line = args.join(' ');
+        const m = line.match(/\[CarCareX DEMO OTP\] Recipient: ([^|]+) \| OTP: (\d{6}) \| Expires in: 5 minutes/);
+        if (m) demoOtp = m[2];
+      };
+
+      const beforeStats = await req('GET', '/api/admin/email-monitoring/stats', null, adminToken);
+      const demoEmail = 'console_demo_student@example.com';
+      const regRes = await req('POST', '/api/auth/register', {
+        name: 'Console Demo User',
+        email: demoEmail,
+        phone: '01766666666',
+        password: 'Password123!',
+        role: 'owner',
+      });
+      assert.strictEqual(regRes.status, 201);
+      assert.strictEqual(regRes.data.requiresVerification, true);
+      assert.ok(/^\d{6}$/.test(demoOtp), 'Expected 6-digit OTP in [CarCareX DEMO OTP] terminal output');
+      assert.strictEqual(JSON.stringify(regRes.data).includes(demoOtp), false, 'OTP must never appear in API response');
+
+      // Verify EmailLog records Console Demo OTP without OTP value and without counting as Sent/Delivered
+      const logDoc = await EmailLog.findOne({ recipientEmail: demoEmail });
+      assert.ok(logDoc);
+      assert.strictEqual(logDoc.emailType, 'Console Demo OTP');
+      assert.strictEqual(logDoc.status, 'Unknown');
+      assert.strictEqual(JSON.stringify(logDoc.toObject()).includes(demoOtp), false, 'OTP must never be stored in EmailLog');
+
+      const afterStats = await req('GET', '/api/admin/email-monitoring/stats', null, adminToken);
+      assert.strictEqual(afterStats.data.deliveredEmails, beforeStats.data.deliveredEmails, 'Console OTP must not count as delivered');
+      assert.strictEqual(afterStats.data.successfullySent, beforeStats.data.successfullySent, 'Console OTP must not count as sent email');
+
+      // Unverified user cannot access protected routes
+      const unauthLogin = await req('POST', '/api/auth/login', {
+        email: demoEmail,
+        password: 'Password123!',
+      });
+      assert.strictEqual(unauthLogin.status, 403);
+
+      // Wrong OTP rejected, correct OTP verifies, reuse rejected
+      const wrongVerify = await req('POST', '/api/auth/verify-otp', { email: demoEmail, otp: '000000' });
+      assert.strictEqual(wrongVerify.status, 400);
+
+      const okVerify = await req('POST', '/api/auth/verify-otp', { email: demoEmail, otp: demoOtp });
+      assert.strictEqual(okVerify.status, 200);
+      assert.ok(okVerify.data.token);
+
+      const reuseVerify = await req('POST', '/api/auth/verify-otp', { email: demoEmail, otp: demoOtp });
+      assert.strictEqual(reuseVerify.status, 400);
+    } finally {
+      console.info = origInfo;
+      if (prevMode !== undefined) process.env.OTP_DELIVERY_MODE = prevMode;
+      else delete process.env.OTP_DELIVERY_MODE;
+      if (prevKey !== undefined) process.env.BREVO_API_KEY = prevKey;
+    }
+  });
+
+  await test('F2. No silent fallback to console OTP in production when Brevo fails or is unconfigured', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevMode = process.env.OTP_DELIVERY_MODE;
+    const prevProvider = process.env.EMAIL_PROVIDER;
+    const prevKey = process.env.BREVO_API_KEY;
+    const origInfo = console.info;
+    let demoLogPrinted = false;
+
+    try {
+      process.env.NODE_ENV = 'production';
+      delete process.env.OTP_DELIVERY_MODE;
+      process.env.EMAIL_PROVIDER = 'brevo';
+      process.env.BREVO_API_KEY = 'xkeysib-fake-for-failure-test';
+      setTestEmailTransport(async () => {
+        throw new Error('Brevo outage');
+      });
+      console.info = (...args) => {
+        if (args.join(' ').includes('[CarCareX DEMO OTP]')) demoLogPrinted = true;
+      };
+
+      const res = await req('POST', '/api/auth/register', {
+        name: 'No Fallback User',
+        email: 'no_silent_fallback@example.com',
+        phone: '01777777777',
+        password: 'Password123!',
+        role: 'owner',
+      });
+      assert.strictEqual(res.status, 502);
+      assert.strictEqual(demoLogPrinted, false, 'Must NEVER silently fall back to console OTP');
+    } finally {
+      console.info = origInfo;
+      process.env.NODE_ENV = prevNodeEnv;
+      if (prevMode !== undefined) process.env.OTP_DELIVERY_MODE = prevMode;
+      else delete process.env.OTP_DELIVERY_MODE;
       if (prevProvider !== undefined) process.env.EMAIL_PROVIDER = prevProvider;
       else delete process.env.EMAIL_PROVIDER;
       if (prevKey !== undefined) process.env.BREVO_API_KEY = prevKey;

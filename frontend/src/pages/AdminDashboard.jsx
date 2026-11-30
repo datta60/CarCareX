@@ -16,6 +16,27 @@ export const AdminDashboard = ({ showToast }) => {
   const [userToDelete, setUserToDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Admin Sidebar Tab ('users' | 'email-monitoring')
+  const [activeSection, setActiveSection] = useState('users');
+
+  // Email & OTP Monitoring state
+  const [emailStats, setEmailStats] = useState({
+    totalOtpEmailsSent: 0,
+    successfullySent: 0,
+    deliveredEmails: 0,
+    failedEmails: 0,
+    verifiedAccounts: 0,
+    pendingVerification: 0,
+  });
+  const [emailLogs, setEmailLogs] = useState([]);
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [emailSearch, setEmailSearch] = useState('');
+  const [emailStatusFilter, setEmailStatusFilter] = useState('all');
+  const [emailTypeFilter, setEmailTypeFilter] = useState('all');
+  const [emailPage, setEmailPage] = useState(1);
+  const [emailTotalPages, setEmailTotalPages] = useState(1);
+  const [emailTotal, setEmailTotal] = useState(0);
+
   // Change Password modal state
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -62,6 +83,44 @@ export const AdminDashboard = ({ showToast }) => {
       if (isInitial) setLoading(false);
     }
   };
+
+  const fetchEmailMonitoring = async (pageOverride = emailPage) => {
+    setEmailLoading(true);
+    try {
+      const params = new URLSearchParams({
+        page: String(pageOverride),
+        limit: '10',
+      });
+      if (emailSearch.trim()) params.set('search', emailSearch.trim());
+      if (emailStatusFilter !== 'all') params.set('status', emailStatusFilter);
+      if (emailTypeFilter !== 'all') params.set('emailType', emailTypeFilter);
+
+      const [statsRes, logsRes] = await Promise.allSettled([
+        API.get('/admin/email-monitoring/stats'),
+        API.get(`/admin/email-monitoring/logs?${params.toString()}`),
+      ]);
+
+      if (statsRes.status === 'fulfilled' && statsRes.value) {
+        setEmailStats(statsRes.value);
+      }
+      if (logsRes.status === 'fulfilled' && logsRes.value) {
+        setEmailLogs(Array.isArray(logsRes.value.logs) ? logsRes.value.logs : []);
+        setEmailPage(logsRes.value.page || 1);
+        setEmailTotalPages(logsRes.value.totalPages || 1);
+        setEmailTotal(logsRes.value.total || 0);
+      }
+    } catch (err) {
+      showToast?.(err.message || 'Failed to load email monitoring data', 'error');
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeSection === 'email-monitoring') {
+      fetchEmailMonitoring(emailPage);
+    }
+  }, [activeSection, emailPage, emailStatusFilter, emailTypeFilter]);
 
   const handleDeleteUser = async () => {
     if (!userToDelete) return;
@@ -197,11 +256,205 @@ export const AdminDashboard = ({ showToast }) => {
         />
       </div>
 
-      <div className="glass-card" style={{ marginTop: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <h2 className="section-title" style={{ margin: 0 }}>
-            <i className="fa-solid fa-users-gear"></i> User Accounts & Presence Management
-          </h2>
+      <div className="admin-workspace-grid" style={{ marginTop: '24px' }}>
+        <aside className="glass-card admin-sidebar" aria-label="Admin Sections">
+          <div className="admin-sidebar-title">Admin Navigation</div>
+          <button
+            type="button"
+            className={`admin-sidebar-btn ${activeSection === 'users' ? 'active' : ''}`}
+            onClick={() => setActiveSection('users')}
+          >
+            <i className="fa-solid fa-users-gear"></i>
+            <span>Users &amp; Presence</span>
+          </button>
+          <button
+            type="button"
+            className={`admin-sidebar-btn ${activeSection === 'email-monitoring' ? 'active' : ''}`}
+            onClick={() => setActiveSection('email-monitoring')}
+          >
+            <i className="fa-solid fa-envelope-circle-check"></i>
+            <span>Email &amp; OTP Monitoring</span>
+          </button>
+        </aside>
+
+        <div style={{ minWidth: 0 }}>
+          {activeSection === 'email-monitoring' ? (
+            <div>
+              <div className="admin-monitoring-stats">
+                <StatCard
+                  icon="fa-paper-plane"
+                  number={emailStats.totalOtpEmailsSent || 0}
+                  label="Total OTP Emails Sent"
+                  accentColor="#318CE7"
+                />
+                <StatCard
+                  icon="fa-envelope-circle-check"
+                  number={emailStats.successfullySent || 0}
+                  label="Successfully Sent"
+                  accentColor="var(--color-success)"
+                />
+                <StatCard
+                  icon="fa-triangle-exclamation"
+                  number={emailStats.failedEmails || 0}
+                  label="Failed Emails"
+                  accentColor="var(--color-danger)"
+                />
+                <StatCard
+                  icon="fa-user-check"
+                  number={emailStats.verifiedAccounts || 0}
+                  label="Verified Accounts"
+                  accentColor="var(--color-gold)"
+                />
+                <StatCard
+                  icon="fa-user-clock"
+                  number={emailStats.pendingVerification || 0}
+                  label="Pending Verification"
+                  accentColor="var(--color-warning)"
+                />
+              </div>
+
+              <div className="glass-card" style={{ marginTop: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                  <h2 className="section-title" style={{ margin: 0 }}>
+                    <i className="fa-solid fa-envelope-open-text"></i> Email Activity &amp; Delivery Logs
+                  </h2>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-secondary"
+                    onClick={() => fetchEmailMonitoring(emailPage)}
+                    disabled={emailLoading}
+                  >
+                    <i className={`fa-solid fa-rotate-right ${emailLoading ? 'fa-spin' : ''}`}></i> Refresh
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '14px' }}>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setEmailPage(1);
+                      fetchEmailMonitoring(1);
+                    }}
+                    style={{ display: 'flex', gap: '8px', flex: '1 1 240px' }}
+                  >
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Search by recipient email..."
+                      value={emailSearch}
+                      onChange={(e) => setEmailSearch(e.target.value)}
+                    />
+                    <button type="submit" className="btn btn-sm btn-primary">Search</button>
+                  </form>
+
+                  <select
+                    className="form-control"
+                    style={{ width: 'auto', minWidth: '150px' }}
+                    value={emailStatusFilter}
+                    onChange={(e) => {
+                      setEmailPage(1);
+                      setEmailStatusFilter(e.target.value);
+                    }}
+                    aria-label="Filter by delivery status"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="Sent">Sent</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Failed">Failed</option>
+                    <option value="Unknown">Unknown</option>
+                  </select>
+
+                  <select
+                    className="form-control"
+                    style={{ width: 'auto', minWidth: '180px' }}
+                    value={emailTypeFilter}
+                    onChange={(e) => {
+                      setEmailPage(1);
+                      setEmailTypeFilter(e.target.value);
+                    }}
+                    aria-label="Filter by email type"
+                  >
+                    <option value="all">All Email Types</option>
+                    <option value="Registration OTP">Registration OTP</option>
+                    <option value="Booking Notification">Booking Notification</option>
+                    <option value="Console Demo OTP">Console Demo OTP</option>
+                  </select>
+                </div>
+
+                <div style={{ width: '100%', overflowX: 'auto', marginTop: '16px' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>User Email</th>
+                        <th>Email Type</th>
+                        <th>Sent Date &amp; Time</th>
+                        <th>Delivery Status</th>
+                        <th>Error Message</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {emailLoading ? (
+                        <tr>
+                          <td colSpan="5" style={{ textAlign: 'center', padding: '24px' }}>Loading email logs...</td>
+                        </tr>
+                      ) : emailLogs.length === 0 ? (
+                        <tr>
+                          <td colSpan="5" style={{ textAlign: 'center', padding: '24px', color: 'var(--color-muted)' }}>
+                            No email activity logs found.
+                          </td>
+                        </tr>
+                      ) : (
+                        emailLogs.map((log) => (
+                          <tr key={log._id}>
+                            <td><strong>{log.recipientEmail}</strong></td>
+                            <td>{log.emailType}</td>
+                            <td className="text-muted" style={{ fontSize: '0.8rem' }}>{displayDateTime(log.sentAt)}</td>
+                            <td>
+                              <span className={`email-status-badge email-status-${String(log.status || 'Unknown').toLowerCase()}`}>
+                                {log.status || 'Unknown'}
+                              </span>
+                            </td>
+                            <td className="text-muted" style={{ fontSize: '0.78rem', maxWidth: '240px', whiteSpace: 'normal' }}>
+                              {log.errorMessage || '—'}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '14px', flexWrap: 'wrap', gap: '10px' }}>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--color-muted)' }}>
+                    Showing page {emailPage} of {emailTotalPages} ({emailTotal} total records)
+                  </span>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-secondary"
+                      disabled={emailPage <= 1 || emailLoading}
+                      onClick={() => setEmailPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-secondary"
+                      disabled={emailPage >= emailTotalPages || emailLoading}
+                      onClick={() => setEmailPage((p) => Math.min(emailTotalPages, p + 1))}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="glass-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                <h2 className="section-title" style={{ margin: 0 }}>
+                  <i className="fa-solid fa-users-gear"></i> User Accounts &amp; Presence Management
+                </h2>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button
               className={`btn btn-sm ${filterRole === 'all' ? 'btn-primary' : 'btn-secondary'}`}
@@ -324,6 +577,9 @@ export const AdminDashboard = ({ showToast }) => {
               )}
             </tbody>
           </table>
+        </div>
+      </div>
+          )}
         </div>
       </div>
 

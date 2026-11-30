@@ -10,7 +10,9 @@ const {
   sendVerificationOtpEmail,
   isEmailProviderConfigured,
   isDevOtpMode,
+  isConsoleOtpMode,
   isProductionEnv,
+  recordEmailLog,
 } = require('../services/emailService');
 const { isDesignatedAdminEmail, isDesignatedAdminUser } = require('../config/adminConfig');
 
@@ -93,6 +95,17 @@ async function createAndSendOtpForUser(user, existingResendCount = 0) {
     lastSentAt: now,
   });
 
+  if (isConsoleOtpMode()) {
+    console.info(`[CarCareX DEMO OTP] Recipient: ${user.email} | OTP: ${otp} | Expires in: ${OTP_EXPIRY_MINUTES} minutes`);
+    await recordEmailLog({
+      recipientEmail: user.email,
+      emailType: 'Console Demo OTP',
+      status: 'Unknown',
+      provider: 'console-demo',
+    });
+    return { expiresAt, deliveryMode: 'console' };
+  }
+
   await sendVerificationOtpEmail({
     to: user.email,
     name: user.name,
@@ -105,7 +118,7 @@ async function createAndSendOtpForUser(user, existingResendCount = 0) {
     console.info(`[DEV OTP MODE] Verification OTP for ${user.email}: ${otp} (valid for ${OTP_EXPIRY_MINUTES} minutes)`);
   }
 
-  return { expiresAt };
+  return { expiresAt, deliveryMode: 'email' };
 }
 
 function formatUserResponse(user, overrides = {}) {
@@ -170,8 +183,8 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ message: 'Invalid account type. Allowed roles: owner, center.' });
     }
 
-    // Production requires a configured real email provider; do not allow unverified registration without it
-    if (isProductionEnv() && !isEmailProviderConfigured()) {
+    // Production requires a configured real email provider unless OTP_DELIVERY_MODE=console is explicitly enabled
+    if (isProductionEnv() && !isConsoleOtpMode() && !isEmailProviderConfigured()) {
       return res.status(503).json({
         message: 'Registration is temporarily unavailable because email verification is not configured.',
       });
@@ -197,8 +210,9 @@ router.post('/register', async (req, res) => {
       lastSeenAt: null,
     });
 
+    let otpResult;
     try {
-      await createAndSendOtpForUser(user, 0);
+      otpResult = await createAndSendOtpForUser(user, 0);
     } catch (emailErr) {
       console.error('OTP email delivery failed during registration:', emailErr.message);
       if (isProductionEnv()) {
@@ -224,7 +238,9 @@ router.post('/register', async (req, res) => {
       emailSent: true,
       expiresInSeconds: OTP_EXPIRY_MINUTES * 60,
       resendCooldownSeconds: OTP_RESEND_COOLDOWN_MS / 1000,
-      message: 'Verification code sent to your email. Please enter the 6-digit OTP to activate your account.',
+      message: otpResult?.deliveryMode === 'console'
+        ? 'Verification code generated. Please enter the 6-digit OTP to activate your account.'
+        : 'Verification code sent to your email. Please enter the 6-digit OTP to activate your account.',
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -315,7 +331,7 @@ router.post('/verify-otp', async (req, res) => {
 // @access  Public
 router.post('/resend-otp', async (req, res) => {
   try {
-    if (isProductionEnv() && !isEmailProviderConfigured()) {
+    if (isProductionEnv() && !isConsoleOtpMode() && !isEmailProviderConfigured()) {
       return res.status(503).json({
         message: 'Email verification service is currently unavailable.',
       });
