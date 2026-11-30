@@ -20,12 +20,12 @@ export const Logo = ({
 }) => {
   // Preset heights (maintaining ~2.21:1 aspect ratio for Speed Auto Care transparent logo)
   const sizeConfig = {
-    xs: { height: 32, width: 71, iconSize: 28 },
-    sm: { height: 44, width: 97, iconSize: 36 },
-    md: { height: 54, width: 119, iconSize: 44 },
-    lg: { height: 68, width: 150, iconSize: 56 },
-    xl: { height: 86, width: 190, iconSize: 72 },
-  }[size] || { height: 54, width: 119, iconSize: 44 };
+    xs: { height: 38, width: 84, iconSize: 28 },
+    sm: { height: 54, width: 119, iconSize: 36 },
+    md: { height: 62, width: 137, iconSize: 44 },
+    lg: { height: 74, width: 163, iconSize: 56 },
+    xl: { height: 90, width: 199, iconSize: 72 },
+  }[size] || { height: 62, width: 137, iconSize: 44 };
 
   const logoSrc = '/speed-autocare-logo.png';
   const pngFallback = '/carcarex-logo-dark.png';
