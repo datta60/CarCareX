@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 
 const HORIZONTAL_TRIPLE_MEDIA = [
   { videoSrc: '/videos/pin-bg-1.mp4', posterSrc: '/posters/pin-bg-1.jpg' },
+  { videoSrc: '/videos/pin-bg-4.mp4', posterSrc: '/posters/pin-bg-4.jpg' },
   { videoSrc: '/videos/pin-bg-2.mp4', posterSrc: '/posters/pin-bg-2.jpg' },
-  { videoSrc: '/videos/pin-bg-3.mp4', posterSrc: '/posters/pin-bg-3.jpg' },
 ];
 
 /**
@@ -99,7 +99,7 @@ export const FullPageAutomotiveBackground = ({
                   height: '100%',
                   objectFit: 'cover',
                   display: 'block',
-                  filter: 'contrast(1.06) brightness(0.72) saturate(1.05)',
+                  filter: 'contrast(1.06) brightness(0.80) saturate(1.05)',
                 }}
               />
             ) : (
@@ -110,7 +110,7 @@ export const FullPageAutomotiveBackground = ({
                   backgroundImage: `url(${item.posterSrc})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
-                  filter: 'contrast(1.06) brightness(0.68)',
+                  filter: 'contrast(1.06) brightness(0.76)',
                 }}
               />
             )}
@@ -125,7 +125,7 @@ export const FullPageAutomotiveBackground = ({
       <div
         className="fullpage-video-bg-overlay"
         style={{
-          background: 'linear-gradient(180deg, rgba(6, 10, 19, 0.68) 0%, rgba(9, 14, 26, 0.72) 50%, rgba(5, 8, 16, 0.84) 100%)',
+          background: 'linear-gradient(180deg, rgba(6, 10, 19, 0.56) 0%, rgba(9, 14, 26, 0.60) 50%, rgba(5, 8, 16, 0.72) 100%)',
         }}
       />
 
