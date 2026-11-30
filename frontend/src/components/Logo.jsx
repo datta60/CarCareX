@@ -18,27 +18,17 @@ export const Logo = ({
   className = '',
   style = {},
 }) => {
-  // Preset heights (maintaining 1024:220 aspect ratio = ~4.65:1 for full logo)
+  // Preset heights (maintaining ~2.21:1 aspect ratio for Speed Auto Care transparent logo)
   const sizeConfig = {
-    xs: { height: 28, width: 130, iconSize: 28 },
-    sm: { height: 38, width: 177, iconSize: 36 },
-    md: { height: 46, width: 214, iconSize: 44 },
-    lg: { height: 58, width: 270, iconSize: 56 },
-    xl: { height: 74, width: 344, iconSize: 72 },
-  }[size] || { height: 46, width: 214, iconSize: 44 };
+    xs: { height: 32, width: 71, iconSize: 28 },
+    sm: { height: 44, width: 97, iconSize: 36 },
+    md: { height: 54, width: 119, iconSize: 44 },
+    lg: { height: 68, width: 150, iconSize: 56 },
+    xl: { height: 86, width: 190, iconSize: 72 },
+  }[size] || { height: 54, width: 119, iconSize: 44 };
 
-  const isLight = theme === 'light';
-  const logoSrc = iconOnly
-    ? '/carcarex-icon.svg'
-    : isLight
-    ? '/carcarex-logo-light.svg'
-    : '/carcarex-logo-dark.svg';
-
-  const pngFallback = iconOnly
-    ? '/carcarex-icon.png'
-    : isLight
-    ? '/carcarex-logo-light.png'
-    : '/carcarex-logo-dark.png';
+  const logoSrc = '/speed-autocare-logo.png';
+  const pngFallback = '/carcarex-logo-dark.png';
 
   const logoHeight = iconOnly ? sizeConfig.iconSize : sizeConfig.height;
   const logoWidth = iconOnly ? sizeConfig.iconSize : sizeConfig.width;
@@ -57,12 +47,11 @@ export const Logo = ({
       <img
         src={logoSrc}
         onError={(e) => {
-          // Fallback to transparent PNG if SVG rendering fails in legacy environment
           if (e.target.src !== pngFallback) {
             e.target.src = pngFallback;
           }
         }}
-        alt="CarCareX"
+        alt="Speed Auto Care"
         width={logoWidth}
         height={logoHeight}
         style={{
@@ -71,6 +60,7 @@ export const Logo = ({
           maxWidth: '100%',
           objectFit: 'contain',
           display: 'block',
+          filter: theme === 'dark' ? 'drop-shadow(0 0 1px rgba(255,255,255,0.45)) drop-shadow(0 2px 6px rgba(0,0,0,0.45))' : 'none',
         }}
         loading="eager"
         decoding="async"
