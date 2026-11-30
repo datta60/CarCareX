@@ -1,5 +1,12 @@
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
+
+const PARTS_BG_MEDIA = [
+  { videoSrc: '/videos/parts-bg-1.mp4', posterSrc: '/posters/parts-bg-1.jpg' },
+];
+
+const PARTS_DARK_OVERLAY = 'linear-gradient(180deg, rgba(5, 8, 16, 0.72) 0%, rgba(7, 11, 22, 0.76) 50%, rgba(4, 7, 14, 0.86) 100%)';
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
@@ -96,7 +103,8 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
   });
 
   return (
-    <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px' }}>
+    <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
+      <FullPageAutomotiveBackground mediaItems={PARTS_BG_MEDIA} overlayBackground={PARTS_DARK_OVERLAY} />
       {/* Header Banner */}
       <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '20px', padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
