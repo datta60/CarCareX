@@ -1,24 +1,24 @@
 import { useState, useEffect, useRef } from 'react';
 
+const HORIZONTAL_TRIPLE_MEDIA = [
+  { videoSrc: '/videos/pin-bg-1.mp4', posterSrc: '/posters/pin-bg-1.jpg' },
+  { videoSrc: '/videos/pin-bg-2.mp4', posterSrc: '/posters/pin-bg-2.jpg' },
+  { videoSrc: '/videos/pin-bg-3.mp4', posterSrc: '/posters/pin-bg-3.jpg' },
+];
+
 /**
  * FullPageAutomotiveBackground
  *
- * Renders a full-screen, continuous, fixed cinematic automotive video background
- * that covers the entire dashboard page behind the hero, stats, tables, tracking,
- * and all other components as the user scrolls.
- *
- * Features subtle electric blue, warm amber, and gold lighting effects.
+ * Renders 3 HD automotive videos arranged horizontally side-by-side in a full-screen,
+ * dark-tinted cinematic background behind the dashboard pages.
  */
 export const FullPageAutomotiveBackground = ({
-  videoSrc,
-  posterSrc,
   isPlaying = true,
 }) => {
-  const videoRef = useRef(null);
-  const [videoError, setVideoError] = useState(false);
+  const videoRefs = useRef([]);
+  const [failedIndices, setFailedIndices] = useState({});
   const [isReducedMotion, setIsReducedMotion] = useState(false);
 
-  // Manage body class for theme switching
   useEffect(() => {
     document.body.classList.add('has-dashboard-video');
     return () => {
@@ -26,72 +26,108 @@ export const FullPageAutomotiveBackground = ({
     };
   }, []);
 
-  // Respect prefers-reduced-motion accessibility setting
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motionQuery.matches) {
       setIsReducedMotion(true);
     }
 
-    const handleChange = (e) => {
-      setIsReducedMotion(e.matches);
-    };
-
+    const handleChange = (e) => setIsReducedMotion(e.matches);
     motionQuery.addEventListener('change', handleChange);
     return () => motionQuery.removeEventListener('change', handleChange);
   }, []);
 
-  // Sync play / pause state & ensure muted autoplay
   useEffect(() => {
-    if (!videoRef.current) return;
-    videoRef.current.defaultMuted = true;
-    videoRef.current.muted = true;
-    if (isPlaying && !isReducedMotion && !videoError) {
-      videoRef.current.play().catch(() => {});
-    } else {
-      videoRef.current.pause();
-    }
-  }, [isPlaying, isReducedMotion, videoError]);
+    videoRefs.current.forEach((vid, idx) => {
+      if (!vid) return;
+      vid.defaultMuted = true;
+      vid.muted = true;
+      if (isPlaying && !isReducedMotion && !failedIndices[idx]) {
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+    });
+  }, [isPlaying, isReducedMotion, failedIndices]);
 
   return (
     <div className="fullpage-video-bg-container" aria-hidden="true">
-      {!videoError && !isReducedMotion && videoSrc ? (
-        <video
-          ref={videoRef}
-          className="fullpage-video-bg-video"
-          src={videoSrc}
-          poster={posterSrc}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          onLoadedMetadata={(e) => {
-            e.target.defaultMuted = true;
-            e.target.muted = true;
-            if (isPlaying && !isReducedMotion) {
-              e.target.play().catch(() => {});
-            }
-          }}
-          onError={() => {
-            console.warn(`[FullPageAutomotiveBackground] Failed to load ${videoSrc}. Falling back to high-res poster.`);
-            setVideoError(true);
-          }}
-        />
-      ) : (
-        <div
-          className="fullpage-video-bg-poster"
-          style={{ backgroundImage: `url(${posterSrc})` }}
-          role="img"
-          aria-label="Automotive Full Page Background"
-        />
-      )}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          width: '100%',
+          height: '100%',
+          overflow: 'hidden',
+        }}
+      >
+        {HORIZONTAL_TRIPLE_MEDIA.map((item, idx) => (
+          <div
+            key={item.videoSrc}
+            style={{
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              overflow: 'hidden',
+              borderRight: idx < 2 ? '1px solid rgba(217, 164, 65, 0.14)' : 'none',
+            }}
+          >
+            {!failedIndices[idx] && !isReducedMotion ? (
+              <video
+                ref={(el) => { videoRefs.current[idx] = el; }}
+                src={item.videoSrc}
+                poster={item.posterSrc}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                onLoadedMetadata={(e) => {
+                  e.target.defaultMuted = true;
+                  e.target.muted = true;
+                  if (isPlaying && !isReducedMotion) {
+                    e.target.play().catch(() => {});
+                  }
+                }}
+                onError={() => {
+                  setFailedIndices((prev) => ({ ...prev, [idx]: true }));
+                }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                  filter: 'contrast(1.06) brightness(0.72) saturate(1.05)',
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  backgroundImage: `url(${item.posterSrc})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  filter: 'contrast(1.06) brightness(0.68)',
+                }}
+              />
+            )}
+          </div>
+        ))}
+      </div>
 
-      {/* Cinematic Ambient Lighting Effects (Electric Blue & Warm Amber/Gold) */}
+      {/* Cinematic Ambient Lighting Effects */}
       <div className="fullpage-video-bg-lighting" />
 
-      {/* Balanced Transparent Gradient Overlay ensuring text legibility */}
-      <div className="fullpage-video-bg-overlay" />
+      {/* Darkish Transparent Gradient Overlay for HD clarity & high text legibility */}
+      <div
+        className="fullpage-video-bg-overlay"
+        style={{
+          background: 'linear-gradient(180deg, rgba(6, 10, 19, 0.68) 0%, rgba(9, 14, 26, 0.72) 50%, rgba(5, 8, 16, 0.84) 100%)',
+        }}
+      />
 
       {/* Soft Cinematic Vignette */}
       <div className="fullpage-video-bg-vignette" />
