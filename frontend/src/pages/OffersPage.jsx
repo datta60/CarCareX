@@ -51,16 +51,8 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
     <div className="container offers-page-with-rails" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={OFFERS_BG_MEDIA} overlayBackground={OFFERS_DARK_OVERLAY} />
 
-      {/* Left Side Promo Cards (41% TK + Green Special Discount Video) */}
+      {/* Left Side Promo Card (Green Special Discount Video) */}
       <aside className="offers-side-rail left-rail" aria-hidden="true">
-        <div className="offers-side-card">
-          <img
-            src="/posters/offers-card-1.jpg"
-            alt="Up to 41% Off Recommended Retail Price (TK)"
-            style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover' }}
-          />
-          <div className="parts-side-video-label">Up to 41% Off (TK)</div>
-        </div>
         <div className="offers-side-card">
           <video
             src="/videos/offers-card-3.mp4"
@@ -76,20 +68,20 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
         </div>
       </aside>
 
-      {/* Right Side Luxury Auto Service Card (Tall Featured Size) */}
+      {/* Right Side Promo Card (Cropped 41% Off TK Video) */}
       <aside className="offers-side-rail right-rail" aria-hidden="true">
-        <div className="offers-side-card offers-side-card-tall">
+        <div className="offers-side-card">
           <video
-            src="/videos/offers-card-2.mp4"
-            poster="/posters/offers-card-2.jpg"
+            src="/videos/offers-card-1.mp4"
+            poster="/posters/offers-card-1.jpg"
             autoPlay
             muted
             loop
             playsInline
             preload="auto"
-            style={{ width: '100%', flex: 1, minHeight: 0, display: 'block', objectFit: 'cover' }}
+            style={{ width: '100%', aspectRatio: '720 / 578', display: 'block', objectFit: 'cover' }}
           />
-          <div className="parts-side-video-label">Luxury Auto Service</div>
+          <div className="parts-side-video-label">Up to 41% Off (TK)</div>
         </div>
       </aside>
 
