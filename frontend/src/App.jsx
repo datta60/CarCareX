@@ -11,6 +11,7 @@ import CenterDashboard from './pages/CenterDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import MessagesPage from './pages/MessagesPage';
 import ServicesPricingPage from './pages/ServicesPricingPage';
+import AboutPage from './pages/AboutPage';
 
 function AppContent() {
   const { user, isAuthenticated } = useAuth();
@@ -54,7 +55,7 @@ function AppContent() {
   };
 
   // Route normalization: safely fallback unknown routes to '/'
-  const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/messages', '/auth'];
+  const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/about', '/messages', '/auth'];
   const normalizedPath = KNOWN_ROUTES.includes(currentPath) ? currentPath : '/';
 
   // Enforce auth route guard
@@ -110,6 +111,10 @@ function AppContent() {
               navigateTo('/');
             }}
           />
+        )}
+
+        {activeRoute === '/about' && isAuthenticated && (
+          <AboutPage onNavigate={navigateTo} />
         )}
 
         {activeRoute === '/messages' && isAuthenticated && (

@@ -14,16 +14,19 @@ export const Navbar = ({ currentPath, onNavigate }) => {
     owner: [
       { path: '/owner',    icon: 'fa-gauge-high',     label: t('Dashboard', 'ড্যাশবোর্ড') },
       { path: '/services', icon: 'fa-tags',           label: t('Services & Pricing', 'সার্ভিস ও মূল্য') },
+      { path: '/about',    icon: 'fa-circle-info',    label: t('About', 'আমাদের সম্পর্কে') },
       { path: '/messages', icon: 'fa-comments',       label: t('Messages', 'মেসেজ')  },
     ],
     center: [
       { path: '/center',   icon: 'fa-clipboard-list', label: t('Workshop Queue', 'ওয়ার্কশপ কিউ') },
       { path: '/services', icon: 'fa-tags',           label: t('Service Menu', 'সার্ভিস মেনু')   },
+      { path: '/about',    icon: 'fa-circle-info',    label: t('About', 'আমাদের সম্পর্কে') },
       { path: '/messages', icon: 'fa-comments',       label: t('Messages', 'মেসেজ')       },
     ],
     admin: [
       { path: '/admin',    icon: 'fa-chart-line',     label: t('Control Room', 'কন্ট্রোল রুম') },
       { path: '/services', icon: 'fa-tags',           label: t('Service Menu', 'সার্ভিস মেনু') },
+      { path: '/about',    icon: 'fa-circle-info',    label: t('About', 'আমাদের সম্পর্কে') },
     ],
   };
 
