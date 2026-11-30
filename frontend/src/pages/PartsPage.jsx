@@ -9,17 +9,17 @@ const PARTS_BG_MEDIA = [
 const PARTS_DARK_OVERLAY = 'linear-gradient(180deg, rgba(5, 8, 16, 0.72) 0%, rgba(7, 11, 22, 0.76) 50%, rgba(4, 7, 14, 0.86) 100%)';
 
 const LEFT_SIDE_VIDEOS = [
-  { videoSrc: '/videos/parts-card-1.mp4', posterSrc: '/posters/parts-card-1.jpg' },
-  { videoSrc: '/videos/services-bg-1.mp4', posterSrc: '/posters/services-bg-1.jpg' },
-  { videoSrc: '/videos/parts-card-3.mp4', posterSrc: '/posters/parts-card-3.jpg' },
-  { videoSrc: '/videos/pin-bg-3.mp4', posterSrc: '/posters/pin-bg-3.jpg' },
+  { videoSrc: '/videos/parts-card-1.mp4', posterSrc: '/posters/parts-card-1.jpg', label: 'Turbocharger' },
+  { videoSrc: '/videos/parts-card-2.mp4', posterSrc: '/posters/parts-card-2.jpg', label: 'Bilstein Suspension' },
+  { videoSrc: '/videos/parts-card-3.mp4', posterSrc: '/posters/parts-card-3.jpg', label: 'Coilover Shock' },
+  { videoSrc: '/videos/parts-card-4.mp4', posterSrc: '/posters/parts-card-4.jpg', label: 'Mono Shock Kit' },
 ];
 
 const RIGHT_SIDE_VIDEOS = [
-  { videoSrc: '/videos/parts-card-5.mp4', posterSrc: '/posters/parts-card-5.jpg' },
-  { videoSrc: '/videos/parts-card-6.mp4', posterSrc: '/posters/parts-card-6.jpg' },
-  { videoSrc: '/videos/parts-card-7.mp4', posterSrc: '/posters/parts-card-7.jpg' },
-  { videoSrc: '/videos/parts-card-8.mp4', posterSrc: '/posters/parts-card-8.jpg' },
+  { videoSrc: '/videos/parts-card-5.mp4', posterSrc: '/posters/parts-card-5.jpg', label: 'K&N Engine Oil' },
+  { videoSrc: '/videos/parts-card-6.mp4', posterSrc: '/posters/parts-card-6.jpg', label: 'Performance Tyres' },
+  { videoSrc: '/videos/parts-card-7.mp4', posterSrc: '/posters/parts-card-7.jpg', label: 'Forged Alloy Rim' },
+  { videoSrc: '/videos/parts-card-8.mp4', posterSrc: '/posters/parts-card-8.jpg', label: 'Strut Damper' },
 ];
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
@@ -124,15 +124,18 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
       <aside className="parts-side-video-rail left-rail" aria-hidden="true">
         {LEFT_SIDE_VIDEOS.map((vid) => (
           <div key={vid.videoSrc} className="parts-side-video-card">
-            <video
-              src={vid.videoSrc}
-              poster={vid.posterSrc}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-            />
+            <div className="parts-side-video-media">
+              <video
+                src={vid.videoSrc}
+                poster={vid.posterSrc}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+              />
+            </div>
+            <div className="parts-side-video-label">{vid.label}</div>
           </div>
         ))}
       </aside>
@@ -141,15 +144,18 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
       <aside className="parts-side-video-rail right-rail" aria-hidden="true">
         {RIGHT_SIDE_VIDEOS.map((vid) => (
           <div key={vid.videoSrc} className="parts-side-video-card">
-            <video
-              src={vid.videoSrc}
-              poster={vid.posterSrc}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-            />
+            <div className="parts-side-video-media">
+              <video
+                src={vid.videoSrc}
+                poster={vid.posterSrc}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+              />
+            </div>
+            <div className="parts-side-video-label">{vid.label}</div>
           </div>
         ))}
       </aside>
