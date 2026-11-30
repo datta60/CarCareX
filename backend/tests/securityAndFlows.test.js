@@ -929,6 +929,80 @@ async function runTests() {
     }
   });
 
+  await test('F3. Gmail SMTP OTP mode (OTP_DELIVERY_MODE=gmail) sends OTP via Gmail without Brevo and fails safely if unconfigured', async () => {
+    const EmailLog = require('../models/EmailLog');
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevMode = process.env.OTP_DELIVERY_MODE;
+    const prevProvider = process.env.EMAIL_PROVIDER;
+    const prevKey = process.env.BREVO_API_KEY;
+    const prevGmailUser = process.env.GMAIL_USER;
+    const prevGmailPass = process.env.GMAIL_APP_PASSWORD;
+
+    try {
+      process.env.NODE_ENV = 'production';
+      process.env.OTP_DELIVERY_MODE = 'gmail';
+      delete process.env.EMAIL_PROVIDER;
+      delete process.env.BREVO_API_KEY;
+      delete process.env.GMAIL_USER;
+      delete process.env.GMAIL_APP_PASSWORD;
+
+      // Missing Gmail credentials in production must fail safely (503)
+      const unconfRes = await req('POST', '/api/auth/register', {
+        name: 'Gmail Unconfigured',
+        email: 'gmail_unconf@example.com',
+        phone: '01788888881',
+        password: 'Password123!',
+        role: 'owner',
+      });
+      assert.strictEqual(unconfRes.status, 503);
+
+      // Configured Gmail credentials without BREVO_API_KEY must send via gmail-smtp
+      process.env.GMAIL_USER = 'carcarex.support@gmail.com';
+      process.env.GMAIL_APP_PASSWORD = 'test-app-password-16';
+      const captured = [];
+      setTestEmailTransport(async (payload) => {
+        captured.push(payload);
+        return { id: '<gmail-otp-123@gmail.com>', provider: 'gmail-smtp' };
+      });
+
+      const okRes = await req('POST', '/api/auth/register', {
+        name: 'Gmail OTP User',
+        email: 'gmail_otp_user@example.com',
+        phone: '01788888882',
+        password: 'Password123!',
+        role: 'owner',
+      });
+      assert.strictEqual(okRes.status, 201);
+      assert.strictEqual(okRes.data.requiresVerification, true);
+      assert.strictEqual(okRes.data.emailSent, true);
+      assert.strictEqual(captured.length, 1);
+      assert.strictEqual(captured[0].provider, 'gmail-smtp');
+      assert.strictEqual(captured[0].to, 'gmail_otp_user@example.com');
+
+      const otpMatch = captured[0].text.match(/\b(\d{6})\b/);
+      assert.ok(otpMatch, 'Gmail OTP email must contain a 6-digit OTP');
+
+      const logDoc = await EmailLog.findOne({ recipientEmail: 'gmail_otp_user@example.com', emailType: 'Registration OTP' }).sort({ createdAt: -1 });
+      assert.ok(logDoc, 'EmailLog must record Registration OTP');
+      assert.strictEqual(logDoc.provider, 'gmail-smtp');
+      assert.strictEqual(logDoc.status, 'Sent');
+      assert.strictEqual(JSON.stringify(logDoc.toObject()).includes(otpMatch[1]), false, 'OTP must never be stored in EmailLog');
+    } finally {
+      setTestEmailTransport(null);
+      process.env.NODE_ENV = prevNodeEnv;
+      if (prevMode !== undefined) process.env.OTP_DELIVERY_MODE = prevMode;
+      else delete process.env.OTP_DELIVERY_MODE;
+      if (prevProvider !== undefined) process.env.EMAIL_PROVIDER = prevProvider;
+      else delete process.env.EMAIL_PROVIDER;
+      if (prevKey !== undefined) process.env.BREVO_API_KEY = prevKey;
+      else delete process.env.BREVO_API_KEY;
+      if (prevGmailUser !== undefined) process.env.GMAIL_USER = prevGmailUser;
+      else delete process.env.GMAIL_USER;
+      if (prevGmailPass !== undefined) process.env.GMAIL_APP_PASSWORD = prevGmailPass;
+      else delete process.env.GMAIL_APP_PASSWORD;
+    }
+  });
+
   await new Promise((r) => server.close(r));
   await mongoose.disconnect();
   await mongod.stop();

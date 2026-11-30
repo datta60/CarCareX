@@ -49,6 +49,18 @@ function isConsoleOtpMode() {
   return (process.env.OTP_DELIVERY_MODE || '').trim().toLowerCase() === 'console';
 }
 
+function isGmailOtpMode() {
+  return (process.env.OTP_DELIVERY_MODE || '').trim().toLowerCase() === 'gmail';
+}
+
+function isGmailConfigured() {
+  return Boolean((process.env.GMAIL_USER || '').trim() && (process.env.GMAIL_APP_PASSWORD || '').trim());
+}
+
+function getActiveEmailProvider() {
+  return (process.env.EMAIL_PROVIDER || (isProductionEnv() ? 'brevo' : 'dev')).trim().toLowerCase();
+}
+
 function getBrevoSender() {
   return {
     email: (process.env.BREVO_SENDER_EMAIL || '2221684@iub.edu.bd').trim(),
@@ -57,7 +69,13 @@ function getBrevoSender() {
 }
 
 function isEmailProviderConfigured() {
-  const provider = (process.env.EMAIL_PROVIDER || 'brevo').toLowerCase();
+  if (isGmailOtpMode()) {
+    return isGmailConfigured();
+  }
+  const provider = (process.env.EMAIL_PROVIDER || 'brevo').trim().toLowerCase();
+  if (provider === 'gmail' || provider === 'gmail-smtp') {
+    return isGmailConfigured();
+  }
   if (provider === 'brevo') {
     const sender = getBrevoSender();
     return Boolean(process.env.BREVO_API_KEY && sender.email);
@@ -66,7 +84,7 @@ function isEmailProviderConfigured() {
 }
 
 function isDevOtpMode() {
-  if (isProductionEnv()) return false;
+  if (isProductionEnv() || isGmailOtpMode()) return false;
   const provider = (process.env.EMAIL_PROVIDER || 'dev').toLowerCase();
   return provider === 'dev' || !process.env.BREVO_API_KEY;
 }
@@ -169,13 +187,50 @@ async function sendViaBrevo({ to, toName, subject, html, text }) {
   return { id: messageId, provider: 'brevo' };
 }
 
-async function sendEmail({ to, toName, subject, html, text }) {
+async function sendViaGmail({ to, subject, html, text }) {
+  const gmailUser = (process.env.GMAIL_USER || '').trim();
+  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
+  if (!gmailUser || !gmailPass) {
+    throw new Error('Gmail SMTP is not configured: GMAIL_USER or GMAIL_APP_PASSWORD is missing.');
+  }
+
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: gmailUser,
+      pass: gmailPass,
+    },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+  });
+
+  const info = await transporter.sendMail({
+    from: `CarCareX <${gmailUser}>`,
+    to,
+    subject,
+    text,
+    html,
+  });
+
+  const messageId = info?.messageId || null;
+  if ((process.env.NODE_ENV || '').toLowerCase() !== 'test') {
+    console.info(`[Email] Gmail SMTP email sent (subject: "${subject}", messageId: ${messageId || 'n/a'})`);
+  }
+  return { id: messageId, provider: 'gmail-smtp' };
+}
+
+async function sendEmail({ to, toName, subject, html, text, forceProvider = null }) {
   const sender = getBrevoSender();
   const from = `${sender.name} <${sender.email}>`;
-  const provider = (process.env.EMAIL_PROVIDER || (isProductionEnv() ? 'brevo' : 'dev')).toLowerCase();
+  const provider = (forceProvider || getActiveEmailProvider()).toLowerCase();
 
   if (customTestTransport) {
-    return await customTestTransport({ from, sender, to, toName, subject, html, text });
+    return await customTestTransport({ from, sender, to, toName, subject, html, text, provider });
+  }
+
+  if (provider === 'gmail' || provider === 'gmail-smtp') {
+    return await sendViaGmail({ to, subject, html, text });
   }
 
   if (isDevOtpMode() && provider !== 'brevo') {
@@ -230,13 +285,17 @@ async function sendVerificationOtpEmail({ to, name, otp, expiresMinutes = 5 }) {
     'If you did not create a CarCareX account, please ignore this email.',
   ].join('\n');
 
+  const forceProvider = isGmailOtpMode() ? 'gmail-smtp' : null;
+  const activeProvider = forceProvider || getActiveEmailProvider();
+  const loggedProvider = activeProvider === 'gmail' ? 'gmail-smtp' : activeProvider;
+
   try {
-    const result = await sendEmail({ to, toName: name, subject, html, text });
+    const result = await sendEmail({ to, toName: name, subject, html, text, forceProvider });
     await recordEmailLog({
       recipientEmail: to,
       emailType: 'Registration OTP',
       status: result?.provider === 'dev-local' ? 'Unknown' : 'Sent',
-      provider: result?.provider || 'brevo',
+      provider: result?.provider || loggedProvider,
       providerMessageId: result?.id || null,
     });
     return result;
@@ -245,7 +304,7 @@ async function sendVerificationOtpEmail({ to, name, otp, expiresMinutes = 5 }) {
       recipientEmail: to,
       emailType: 'Registration OTP',
       status: 'Failed',
-      provider: 'brevo',
+      provider: loggedProvider,
       errorMessage: err.message,
     });
     throw err;
@@ -500,30 +559,7 @@ async function sendBookingConfirmationViaGmail({
         provider: 'gmail-smtp',
       });
     } else {
-      const gmailUser = (process.env.GMAIL_USER || '').trim();
-      const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
-      if (!gmailUser || !gmailPass) {
-        throw new Error('Gmail SMTP is not configured: GMAIL_USER or GMAIL_APP_PASSWORD is missing.');
-      }
-
-      const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user: gmailUser,
-          pass: gmailPass,
-        },
-        connectionTimeout: 10000,
-        greetingTimeout: 10000,
-        socketTimeout: 15000,
-      });
-
-      info = await transporter.sendMail({
-        from: `CarCareX <${gmailUser}>`,
-        to,
-        subject,
-        text,
-        html,
-      });
+      info = await sendViaGmail({ to, subject, html, text });
     }
 
     const messageId = info?.messageId || info?.id || null;
@@ -557,6 +593,8 @@ module.exports = {
   isEmailProviderConfigured,
   isDevOtpMode,
   isConsoleOtpMode,
+  isGmailOtpMode,
+  isGmailConfigured,
   isProductionEnv,
   getBrevoSender,
   sanitizeEmailError,
