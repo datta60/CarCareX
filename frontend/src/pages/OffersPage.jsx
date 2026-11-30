@@ -2,6 +2,13 @@ import { useState, useEffect } from 'react';
 import API from '../api/client';
 import { DEFAULT_SERVICE_OFFERS } from '../data/catalogueFallback';
 import { useLanguage } from '../context/LanguageContext';
+import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
+
+const OFFERS_BG_MEDIA = [
+  { videoSrc: '/videos/offers-bg-1.mp4', posterSrc: '/posters/offers-bg-1.jpg' },
+];
+
+const OFFERS_DARK_OVERLAY = 'linear-gradient(180deg, rgba(5, 8, 16, 0.72) 0%, rgba(7, 11, 22, 0.76) 50%, rgba(4, 7, 14, 0.86) 100%)';
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
@@ -41,7 +48,8 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
   };
 
   return (
-    <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px' }}>
+    <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
+      <FullPageAutomotiveBackground mediaItems={OFFERS_BG_MEDIA} overlayBackground={OFFERS_DARK_OVERLAY} />
       <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '24px', padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
