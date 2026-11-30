@@ -2,6 +2,13 @@ import { useState, useEffect } from 'react';
 import API from '../api/client';
 import { DEFAULT_SERVICE_CATALOGUE, DEFAULT_VEHICLE_CATEGORIES } from '../data/catalogueFallback';
 import { useLanguage } from '../context/LanguageContext';
+import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
+
+const SERVICES_BG_MEDIA = [
+  { videoSrc: '/videos/services-bg-1.mp4', posterSrc: '/posters/services-bg-1.jpg' },
+  { videoSrc: '/videos/services-bg-2.mp4', posterSrc: '/posters/services-bg-2.jpg' },
+  { videoSrc: '/videos/services-bg-3.mp4', posterSrc: '/posters/services-bg-3.jpg' },
+];
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
@@ -90,7 +97,8 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
   };
 
   return (
-    <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px' }}>
+    <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
+      <FullPageAutomotiveBackground mediaItems={SERVICES_BG_MEDIA} />
       {/* Header Banner */}
       <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '22px', padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>

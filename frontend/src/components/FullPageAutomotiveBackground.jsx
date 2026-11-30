@@ -14,7 +14,9 @@ const HORIZONTAL_TRIPLE_MEDIA = [
  */
 export const FullPageAutomotiveBackground = ({
   isPlaying = true,
+  mediaItems = HORIZONTAL_TRIPLE_MEDIA,
 }) => {
+  const activeMedia = Array.isArray(mediaItems) && mediaItems.length ? mediaItems : HORIZONTAL_TRIPLE_MEDIA;
   const videoRefs = useRef([]);
   const [failedIndices, setFailedIndices] = useState({});
   const [isReducedMotion, setIsReducedMotion] = useState(false);
@@ -63,7 +65,7 @@ export const FullPageAutomotiveBackground = ({
           overflow: 'hidden',
         }}
       >
-        {HORIZONTAL_TRIPLE_MEDIA.map((item, idx) => (
+        {activeMedia.map((item, idx) => (
           <div
             key={item.videoSrc}
             style={{
