@@ -15,6 +15,7 @@ const HORIZONTAL_TRIPLE_MEDIA = [
 export const FullPageAutomotiveBackground = ({
   isPlaying = true,
   mediaItems = HORIZONTAL_TRIPLE_MEDIA,
+  overlayBackground = null,
 }) => {
   const activeMedia = Array.isArray(mediaItems) && mediaItems.length ? mediaItems : HORIZONTAL_TRIPLE_MEDIA;
   const videoRefs = useRef([]);
@@ -59,7 +60,7 @@ export const FullPageAutomotiveBackground = ({
           position: 'absolute',
           inset: 0,
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gridTemplateColumns: `repeat(${activeMedia.length}, minmax(0, 1fr))`,
           width: '100%',
           height: '100%',
           overflow: 'hidden',
@@ -73,7 +74,7 @@ export const FullPageAutomotiveBackground = ({
               width: '100%',
               height: '100%',
               overflow: 'hidden',
-              borderRight: idx < 2 ? '1px solid rgba(217, 164, 65, 0.14)' : 'none',
+              borderRight: idx < activeMedia.length - 1 ? '1px solid rgba(217, 164, 65, 0.14)' : 'none',
             }}
           >
             {!failedIndices[idx] && !isReducedMotion ? (
@@ -127,7 +128,7 @@ export const FullPageAutomotiveBackground = ({
       <div
         className="fullpage-video-bg-overlay"
         style={{
-          background: 'linear-gradient(180deg, rgba(6, 10, 19, 0.56) 0%, rgba(9, 14, 26, 0.60) 50%, rgba(5, 8, 16, 0.72) 100%)',
+          background: overlayBackground || 'linear-gradient(180deg, rgba(6, 10, 19, 0.56) 0%, rgba(9, 14, 26, 0.60) 50%, rgba(5, 8, 16, 0.72) 100%)',
         }}
       />
 

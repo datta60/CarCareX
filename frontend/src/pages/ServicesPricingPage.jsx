@@ -5,10 +5,11 @@ import { useLanguage } from '../context/LanguageContext';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
 
 const SERVICES_BG_MEDIA = [
-  { videoSrc: '/videos/services-bg-1.mp4', posterSrc: '/posters/services-bg-1.jpg' },
   { videoSrc: '/videos/services-bg-2.mp4', posterSrc: '/posters/services-bg-2.jpg' },
   { videoSrc: '/videos/services-bg-3.mp4', posterSrc: '/posters/services-bg-3.jpg' },
 ];
+
+const SERVICES_DARK_OVERLAY = 'linear-gradient(180deg, rgba(5, 8, 16, 0.72) 0%, rgba(7, 11, 22, 0.76) 50%, rgba(4, 7, 14, 0.86) 100%)';
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
@@ -98,7 +99,7 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
 
   return (
     <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
-      <FullPageAutomotiveBackground mediaItems={SERVICES_BG_MEDIA} />
+      <FullPageAutomotiveBackground mediaItems={SERVICES_BG_MEDIA} overlayBackground={SERVICES_DARK_OVERLAY} />
       {/* Header Banner */}
       <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '22px', padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
