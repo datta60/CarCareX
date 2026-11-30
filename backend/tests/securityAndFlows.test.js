@@ -479,16 +479,16 @@ async function runTests() {
     assert.ok(rlDoc && rlDoc.hits >= 10, 'RateLimit record should persist in MongoDB');
   });
 
-  await test('D3. Production fails safely (503) and creates no unverified user if email provider is unconfigured', async () => {
+  await test('D3. Production fails safely (503) and creates no unverified user if BREVO_API_KEY is missing', async () => {
     const prevNodeEnv = process.env.NODE_ENV;
     const prevProvider = process.env.EMAIL_PROVIDER;
-    const prevKey = process.env.RESEND_API_KEY;
+    const prevKey = process.env.BREVO_API_KEY;
     setTestEmailTransport(null);
 
     try {
       process.env.NODE_ENV = 'production';
-      process.env.EMAIL_PROVIDER = 'resend';
-      delete process.env.RESEND_API_KEY;
+      process.env.EMAIL_PROVIDER = 'brevo';
+      delete process.env.BREVO_API_KEY;
 
       const blockedEmail = 'prod_no_email@example.com';
       const res = await req('POST', '/api/auth/register', {
@@ -505,21 +505,21 @@ async function runTests() {
       process.env.NODE_ENV = prevNodeEnv;
       if (prevProvider !== undefined) process.env.EMAIL_PROVIDER = prevProvider;
       else delete process.env.EMAIL_PROVIDER;
-      if (prevKey !== undefined) process.env.RESEND_API_KEY = prevKey;
+      if (prevKey !== undefined) process.env.BREVO_API_KEY = prevKey;
     }
   });
 
-  await test('D4. Dev-only OTP mode registers without Resend, never leaks OTP in API response, and logs OTP in dev terminal', async () => {
+  await test('D4. Dev-only OTP mode registers without Brevo, never leaks OTP in API response, and logs OTP in dev terminal', async () => {
     const prevNodeEnv = process.env.NODE_ENV;
     const prevProvider = process.env.EMAIL_PROVIDER;
-    const prevKey = process.env.RESEND_API_KEY;
+    const prevKey = process.env.BREVO_API_KEY;
     const origInfo = console.info;
     let capturedDevOtp = null;
 
     try {
       process.env.NODE_ENV = 'development';
       process.env.EMAIL_PROVIDER = 'dev';
-      delete process.env.RESEND_API_KEY;
+      delete process.env.BREVO_API_KEY;
 
       console.info = (...args) => {
         const line = args.join(' ');
@@ -552,7 +552,58 @@ async function runTests() {
       process.env.NODE_ENV = prevNodeEnv;
       if (prevProvider !== undefined) process.env.EMAIL_PROVIDER = prevProvider;
       else delete process.env.EMAIL_PROVIDER;
-      if (prevKey !== undefined) process.env.RESEND_API_KEY = prevKey;
+      if (prevKey !== undefined) process.env.BREVO_API_KEY = prevKey;
+    }
+  });
+
+  await test('D5. Brevo API payload uses 2221684@iub.edu.bd / CarCareX Support & Technician In Progress sends notification', async () => {
+    const prevProvider = process.env.EMAIL_PROVIDER;
+    const prevKey = process.env.BREVO_API_KEY;
+    const origFetch = global.fetch;
+    const brevoCalls = [];
+
+    try {
+      setTestEmailTransport(null);
+      process.env.EMAIL_PROVIDER = 'brevo';
+      process.env.BREVO_API_KEY = 'xkeysib-test-placeholder';
+
+      global.fetch = async (url, opts) => {
+        if (String(url) === 'https://api.brevo.com/v3/smtp/email') {
+          brevoCalls.push({ url, opts, body: JSON.parse(opts.body) });
+          return {
+            ok: true,
+            status: 201,
+            json: async () => ({ messageId: '<brevo-test-123@brevo.com>' }),
+          };
+        }
+        return origFetch(url, opts);
+      };
+
+      const startRes = await req('PUT', `/api/appointments/${bookingId1}/status`, {
+        status: 'In Progress',
+        technicianNotes: 'Bay 2 work started',
+      }, techToken);
+      assert.strictEqual(startRes.status, 200);
+      assert.strictEqual(startRes.data.status, 'In Progress');
+
+      // Allow fire-and-forget notification promise to settle
+      await new Promise((r) => setTimeout(r, 80));
+      assert.strictEqual(brevoCalls.length, 1);
+      assert.strictEqual(brevoCalls[0].opts.headers['api-key'], 'xkeysib-test-placeholder');
+      assert.deepStrictEqual(brevoCalls[0].body.sender, {
+        email: '2221684@iub.edu.bd',
+        name: 'CarCareX Support',
+      });
+      assert.strictEqual(brevoCalls[0].body.to[0].email, 'owner1@example.com');
+      assert.ok(brevoCalls[0].body.subject.includes('Started'));
+      assert.ok(brevoCalls[0].body.textContent.includes('Reza Technician'));
+      assert.ok(brevoCalls[0].body.textContent.includes('Status: IN PROGRESS'));
+    } finally {
+      global.fetch = origFetch;
+      if (prevProvider !== undefined) process.env.EMAIL_PROVIDER = prevProvider;
+      else delete process.env.EMAIL_PROVIDER;
+      if (prevKey !== undefined) process.env.BREVO_API_KEY = prevKey;
+      else delete process.env.BREVO_API_KEY;
     }
   });
 

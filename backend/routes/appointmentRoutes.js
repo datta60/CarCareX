@@ -265,12 +265,38 @@ router.put('/:id/status', protect, async (req, res) => {
 
     if (status) appointment.status = status;
     if (technicianNotes !== undefined) appointment.technicianNotes = technicianNotes;
+    if (status === 'In Progress' && !appointment.acceptedByTechnicianId) {
+      appointment.acceptedByTechnicianId = req.user._id;
+      appointment.acceptedByTechnicianName = req.user.name;
+    }
 
     await appointment.save();
 
     const updated = await Appointment.findById(appointment._id)
       .populate('owner', 'name phone email')
       .populate('vehicle');
+
+    // Notify Owner when Service Technician starts the booking ('In Progress')
+    if (status === 'In Progress' && updated?.owner?.email) {
+      const v = updated.vehicle || {};
+      const vehicleModel = [v.year, v.make, v.model].filter(Boolean).join(' ') || 'Registered Vehicle';
+      sendBookingAcceptedEmail({
+        to: updated.owner.email,
+        ownerName: updated.owner.name || 'Vehicle Owner',
+        bookingId: String(updated._id),
+        vehicleModel,
+        vehicleReg: v.licensePlate || 'N/A',
+        serviceName: updated.serviceName || updated.serviceType || 'Vehicle Service',
+        bookingDate: updated.scheduledDate || updated.createdAt,
+        technicianName: req.user.name || updated.acceptedByTechnicianName || 'CarCareX Service Technician',
+        workshopName: updated.workshop || 'CarCareX Central Workshop',
+        workshopContact: process.env.WORKSHOP_CONTACT || '',
+        acceptedAt: new Date(),
+        bookingStatus: 'IN PROGRESS',
+      }).catch((err) => {
+        console.error('Booking started email delivery failed:', err.message);
+      });
+    }
 
     res.json(updated);
   } catch (error) {

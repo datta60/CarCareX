@@ -1,29 +1,25 @@
-const { Resend } = require('resend');
-
-let resendClient = null;
 let customTestTransport = null;
 
 function setTestEmailTransport(fn) {
   customTestTransport = typeof fn === 'function' ? fn : null;
 }
 
-function getResendClient() {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return null;
-  if (!resendClient) {
-    resendClient = new Resend(apiKey);
-  }
-  return resendClient;
-}
-
 function isProductionEnv() {
   return (process.env.NODE_ENV || '').toLowerCase() === 'production';
 }
 
+function getBrevoSender() {
+  return {
+    email: (process.env.BREVO_SENDER_EMAIL || '2221684@iub.edu.bd').trim(),
+    name: (process.env.BREVO_SENDER_NAME || 'CarCareX Support').trim(),
+  };
+}
+
 function isEmailProviderConfigured() {
-  const provider = (process.env.EMAIL_PROVIDER || '').toLowerCase();
-  if (provider === 'resend') {
-    return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+  const provider = (process.env.EMAIL_PROVIDER || 'brevo').toLowerCase();
+  if (provider === 'brevo') {
+    const sender = getBrevoSender();
+    return Boolean(process.env.BREVO_API_KEY && sender.email);
   }
   return false;
 }
@@ -31,11 +27,7 @@ function isEmailProviderConfigured() {
 function isDevOtpMode() {
   if (isProductionEnv()) return false;
   const provider = (process.env.EMAIL_PROVIDER || 'dev').toLowerCase();
-  return provider === 'dev' || !process.env.RESEND_API_KEY;
-}
-
-function getSenderAddress() {
-  return process.env.EMAIL_FROM || 'CarCareX <onboarding@resend.dev>';
+  return provider === 'dev' || !process.env.BREVO_API_KEY;
 }
 
 function escapeHtml(value) {
@@ -96,40 +88,64 @@ function wrapBrandedTemplate({ title, preheader, bodyHtml }) {
 </html>`;
 }
 
-async function sendEmail({ to, subject, html, text }) {
-  const from = getSenderAddress();
-  const provider = (process.env.EMAIL_PROVIDER || (isProductionEnv() ? 'resend' : 'dev')).toLowerCase();
-
-  if (customTestTransport) {
-    return await customTestTransport({ from, to, subject, html, text });
+async function sendViaBrevo({ to, toName, subject, html, text }) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) {
+    throw new Error('Brevo email service is not configured: BREVO_API_KEY is missing.');
   }
 
-  if (isDevOtpMode() && provider !== 'resend') {
+  const sender = getBrevoSender();
+  const recipients = (Array.isArray(to) ? to : [to]).map((emailAddr) => ({
+    email: String(emailAddr).trim(),
+    ...(toName ? { name: String(toName).trim() } : {}),
+  }));
+
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'api-key': apiKey,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender,
+      to: recipients,
+      subject,
+      htmlContent: html,
+      textContent: text,
+    }),
+  });
+
+  const resBody = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(resBody?.message || `Brevo API error (${response.status})`);
+  }
+
+  const messageId = resBody?.messageId || null;
+  if ((process.env.NODE_ENV || '').toLowerCase() !== 'test') {
+    console.info(`[Email] Brevo transactional email sent (subject: "${subject}", messageId: ${messageId || 'n/a'})`);
+  }
+  return { id: messageId, provider: 'brevo' };
+}
+
+async function sendEmail({ to, toName, subject, html, text }) {
+  const sender = getBrevoSender();
+  const from = `${sender.name} <${sender.email}>`;
+  const provider = (process.env.EMAIL_PROVIDER || (isProductionEnv() ? 'brevo' : 'dev')).toLowerCase();
+
+  if (customTestTransport) {
+    return await customTestTransport({ from, sender, to, toName, subject, html, text });
+  }
+
+  if (isDevOtpMode() && provider !== 'brevo') {
     return { id: `dev_${Date.now()}`, provider: 'dev-local' };
   }
 
-  if (provider === 'resend') {
-    const client = getResendClient();
-    if (!client) {
-      if (!isProductionEnv() && isDevOtpMode()) {
-        return { id: `dev_${Date.now()}`, provider: 'dev-local' };
-      }
-      throw new Error('Email service is not configured: RESEND_API_KEY is missing.');
+  if (provider === 'brevo') {
+    if (!process.env.BREVO_API_KEY && !isProductionEnv() && isDevOtpMode()) {
+      return { id: `dev_${Date.now()}`, provider: 'dev-local' };
     }
-
-    const { data, error } = await client.emails.send({
-      from,
-      to: Array.isArray(to) ? to : [to],
-      subject,
-      html,
-      text,
-    });
-
-    if (error) {
-      throw new Error(error.message || 'Resend email delivery failed');
-    }
-
-    return { id: data?.id || null, provider: 'resend' };
+    return await sendViaBrevo({ to, toName, subject, html, text });
   }
 
   throw new Error(`Unsupported EMAIL_PROVIDER: ${provider}`);
@@ -173,7 +189,7 @@ async function sendVerificationOtpEmail({ to, name, otp, expiresMinutes = 5 }) {
     'If you did not create a CarCareX account, please ignore this email.',
   ].join('\n');
 
-  return await sendEmail({ to, subject, html, text });
+  return await sendEmail({ to, toName: name, subject, html, text });
 }
 
 async function sendBookingAcceptedEmail({
@@ -188,12 +204,24 @@ async function sendBookingAcceptedEmail({
   workshopName,
   workshopContact,
   acceptedAt,
+  bookingStatus = 'ACCEPTED',
 }) {
-  const subject = 'CarCareX – Your Service Booking Has Been Accepted!';
+  const normalizedStatus = String(bookingStatus || 'ACCEPTED').toUpperCase();
+  const isStarted = normalizedStatus === 'IN PROGRESS';
+  const subject = isStarted
+    ? 'CarCareX – Your Vehicle Service Has Started!'
+    : 'CarCareX – Your Service Booking Has Been Accepted!';
+  const heading = isStarted
+    ? 'Your Vehicle Service Has Started'
+    : 'Your Service Booking Has Been Accepted';
+  const introLine = isStarted
+    ? 'Good news! Work on your CarCareX vehicle service has now started.'
+    : 'Good news! Your CarCareX service booking has been accepted.';
+
   const formattedBookingDate = bookingDate
     ? new Date(bookingDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
     : 'Scheduled upon arrival';
-  const formattedAcceptedAt = acceptedAt
+  const formattedActionAt = acceptedAt
     ? new Date(acceptedAt).toLocaleString('en-US', {
         year: 'numeric',
         month: 'short',
@@ -204,10 +232,10 @@ async function sendBookingAcceptedEmail({
     : new Date().toLocaleString();
 
   const bodyHtml = `
-    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Your Service Booking Has Been Accepted</h2>
+    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">${escapeHtml(heading)}</h2>
     <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
       Hello ${escapeHtml(ownerName)},<br /><br />
-      Good news! Your CarCareX service booking has been accepted.<br />
+      ${escapeHtml(introLine)}<br />
       Your assigned Service Technician is <strong style="color:#f2b84b;">${escapeHtml(technicianName)}</strong>.
     </p>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;background-color:#0f172a;border:1px solid rgba(217,164,65,0.35);border-radius:10px;">
@@ -218,8 +246,8 @@ async function sendBookingAcceptedEmail({
       <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Technician</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f2b84b;font-weight:700;font-size:13px;">${escapeHtml(technicianName)}</td></tr>
       <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Workshop</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(workshopName)}${workshopContact ? ` (${escapeHtml(workshopContact)})` : ''}</td></tr>
       <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Booking Date</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(formattedBookingDate)}</td></tr>
-      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Accepted At</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(formattedAcceptedAt)}</td></tr>
-      <tr><td style="padding:10px 16px;color:#94a3b8;font-size:13px;">Status</td><td style="padding:10px 16px;color:#22c55e;font-weight:800;font-size:13px;">ACCEPTED</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Updated At</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(formattedActionAt)}</td></tr>
+      <tr><td style="padding:10px 16px;color:#94a3b8;font-size:13px;">Status</td><td style="padding:10px 16px;color:#22c55e;font-weight:800;font-size:13px;">${escapeHtml(normalizedStatus)}</td></tr>
     </table>
     <p style="margin:16px 0 0;color:#cbd5e1;font-size:14px;">
       Thank you for choosing <strong>CarCareX</strong>!
@@ -228,14 +256,14 @@ async function sendBookingAcceptedEmail({
 
   const html = wrapBrandedTemplate({
     title: subject,
-    preheader: `Your CarCareX booking (${bookingId}) was accepted by ${technicianName}.`,
+    preheader: `Your CarCareX booking (${bookingId}) is ${normalizedStatus} with ${technicianName}.`,
     bodyHtml,
   });
 
   const text = [
     `Hello ${ownerName},`,
     '',
-    'Good news! Your CarCareX service booking has been accepted.',
+    introLine,
     `Your assigned Service Technician is ${technicianName}.`,
     '',
     'Your booking details are listed below.',
@@ -246,13 +274,13 @@ async function sendBookingAcceptedEmail({
     `Technician: ${technicianName}`,
     `Workshop: ${workshopName}${workshopContact ? ` (${workshopContact})` : ''}`,
     `Booking Date: ${formattedBookingDate}`,
-    `Accepted At: ${formattedAcceptedAt}`,
-    'Status: ACCEPTED',
+    `Updated At: ${formattedActionAt}`,
+    `Status: ${normalizedStatus}`,
     '',
     'Thank you for choosing CarCareX!',
   ].join('\n');
 
-  return await sendEmail({ to, subject, html, text });
+  return await sendEmail({ to, toName: ownerName, subject, html, text });
 }
 
 async function sendTechnicianNewBookingEmail({
@@ -301,7 +329,7 @@ async function sendTechnicianNewBookingEmail({
     `Preferred Date: ${formattedDate}`,
   ].join('\n');
 
-  return await sendEmail({ to, subject, html, text });
+  return await sendEmail({ to, toName: technicianName, subject, html, text });
 }
 
 module.exports = {
@@ -313,4 +341,5 @@ module.exports = {
   isEmailProviderConfigured,
   isDevOtpMode,
   isProductionEnv,
+  getBrevoSender,
 };
