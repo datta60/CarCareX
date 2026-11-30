@@ -12,7 +12,7 @@ const LEFT_SIDE_VIDEOS = [
   { videoSrc: '/videos/parts-card-1.mp4', posterSrc: '/posters/parts-card-1.jpg', label: 'Turbocharger' },
   { videoSrc: '/videos/parts-card-2.mp4', posterSrc: '/posters/parts-card-2.jpg', label: 'Bilstein Suspension' },
   { videoSrc: '/videos/parts-card-3.mp4', posterSrc: '/posters/parts-card-3.jpg', label: 'Coilover Shock' },
-  { videoSrc: '/videos/parts-card-4.mp4', posterSrc: '/posters/parts-card-4.jpg', label: 'Mono Shock Kit' },
+  { videoSrc: '/videos/parts-card-4.mp4', posterSrc: '/posters/parts-card-4.jpg', label: 'Disc Brake & Hub Assembly' },
 ];
 
 const RIGHT_SIDE_VIDEOS = [
@@ -252,6 +252,10 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
                   src={part.image}
                   alt={part.alt}
                   loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/posters/parts-card-1.jpg';
+                  }}
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                 />
                 <span className="badge badge-confirmed" style={{ position: 'absolute', top: '10px', left: '10px', fontSize: '0.7rem' }}>
