@@ -12,6 +12,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import MessagesPage from './pages/MessagesPage';
 import ServicesPricingPage from './pages/ServicesPricingPage';
 import OffersPage from './pages/OffersPage';
+import PartsPage from './pages/PartsPage';
 import AboutPage from './pages/AboutPage';
 
 function AppContent() {
@@ -56,7 +57,7 @@ function AppContent() {
   };
 
   // Route normalization: safely fallback unknown routes to '/'
-  const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/offers', '/about', '/messages', '/auth'];
+  const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/offers', '/parts', '/about', '/messages', '/auth'];
   const normalizedPath = KNOWN_ROUTES.includes(currentPath) ? currentPath : '/';
 
   // Enforce auth route guard
@@ -116,6 +117,16 @@ function AppContent() {
 
         {activeRoute === '/offers' && isAuthenticated && (
           <OffersPage
+            onNavigate={navigateTo}
+            onBookService={(serviceId, categoryId, tier) => {
+              setPreselectedBooking({ serviceId, categoryId, tier });
+              navigateTo('/');
+            }}
+          />
+        )}
+
+        {activeRoute === '/parts' && isAuthenticated && (
+          <PartsPage
             onNavigate={navigateTo}
             onBookService={(serviceId, categoryId, tier) => {
               setPreselectedBooking({ serviceId, categoryId, tier });
