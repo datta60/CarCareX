@@ -264,8 +264,8 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
           <i className="fa-solid fa-clipboard-list"></i> Active Service Jobs
         </h2>
 
-        <div style={{ overflowX: 'auto', marginTop: '16px' }}>
-          <table className="data-table">
+        <div style={{ width: '100%', overflowX: 'auto', marginTop: '16px' }}>
+          <table className="data-table tech-jobs-table">
             <thead>
               <tr>
                 <th>Customer</th>

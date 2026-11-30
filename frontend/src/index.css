@@ -2699,19 +2699,41 @@ body.has-dashboard-video .admin-users-table .col-action {
   min-width: 76px;
 }
 
-/* Admin Sidebar & Email Monitoring Layout */
+/* Technician Jobs Table: Wrap text & keep all action buttons inside 1200px box */
+body.has-dashboard-video .tech-jobs-table {
+  width: 100%;
+}
+
+body.has-dashboard-video .tech-jobs-table thead tr th,
+body.has-dashboard-video .tech-jobs-table tbody tr td {
+  padding: 10px 8px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+body.has-dashboard-video .tech-jobs-table thead tr th {
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+body.has-dashboard-video .tech-jobs-table tbody tr td {
+  font-size: 0.8rem;
+}
+
+/* Admin Navigation Bar & Email Monitoring Layout (preserves full 1200px width for tables) */
 .admin-workspace-grid {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .admin-sidebar {
-  padding: 14px;
+  padding: 10px 14px;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 .admin-sidebar-title {
@@ -2720,21 +2742,22 @@ body.has-dashboard-video .admin-users-table .col-action {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-gold);
-  padding: 4px 10px 6px;
+  padding: 4px 8px;
+  margin-right: 4px;
 }
 
 .admin-sidebar-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
+  gap: 8px;
+  width: auto;
   text-align: left;
-  padding: 11px 14px;
+  padding: 9px 16px;
   border-radius: var(--radius-md);
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.04);
   color: #cbd5e1;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
