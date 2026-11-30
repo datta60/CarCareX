@@ -51,7 +51,7 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
     <div className="container offers-page-with-rails" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={OFFERS_BG_MEDIA} overlayBackground={OFFERS_DARK_OVERLAY} />
 
-      {/* Left Side Promo Cards (41% TK + Luxury Service Video) */}
+      {/* Left Side Promo Cards (41% TK + Green Special Discount Video) */}
       <aside className="offers-side-rail left-rail" aria-hidden="true">
         <div className="offers-side-card">
           <img
@@ -63,23 +63,6 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
         </div>
         <div className="offers-side-card">
           <video
-            src="/videos/offers-card-2.mp4"
-            poster="/posters/offers-card-2.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            style={{ width: '100%', aspectRatio: '9 / 14', display: 'block', objectFit: 'cover' }}
-          />
-          <div className="parts-side-video-label">Luxury Auto Service</div>
-        </div>
-      </aside>
-
-      {/* Right Side Green Special Discount Card */}
-      <aside className="offers-side-rail right-rail" aria-hidden="true">
-        <div className="offers-side-card">
-          <video
             src="/videos/offers-card-3.mp4"
             poster="/posters/offers-card-3.jpg"
             autoPlay
@@ -87,9 +70,26 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
             loop
             playsInline
             preload="auto"
-            style={{ width: '100%', aspectRatio: '9 / 15', display: 'block', objectFit: 'cover' }}
+            style={{ width: '100%', aspectRatio: '9 / 14', display: 'block', objectFit: 'cover' }}
           />
           <div className="parts-side-video-label">Special Discount</div>
+        </div>
+      </aside>
+
+      {/* Right Side Luxury Auto Service Card (Tall Featured Size) */}
+      <aside className="offers-side-rail right-rail" aria-hidden="true">
+        <div className="offers-side-card offers-side-card-tall">
+          <video
+            src="/videos/offers-card-2.mp4"
+            poster="/posters/offers-card-2.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            style={{ width: '100%', flex: 1, minHeight: 0, display: 'block', objectFit: 'cover' }}
+          />
+          <div className="parts-side-video-label">Luxury Auto Service</div>
         </div>
       </aside>
 

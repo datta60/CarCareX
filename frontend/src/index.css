@@ -3177,6 +3177,7 @@ body.has-dashboard-video .badge-completed {
 
   .offers-side-rail.right-rail {
     right: 22px;
+    max-width: 280px;
   }
 
   .offers-side-card {
@@ -3186,5 +3187,11 @@ body.has-dashboard-video .badge-completed {
     border: 1px solid rgba(217, 164, 65, 0.45);
     background: #070b14;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+  }
+
+  .offers-side-card-tall {
+    height: min(560px, calc(100vh - 190px));
+    display: flex;
+    flex-direction: column;
   }
 }
