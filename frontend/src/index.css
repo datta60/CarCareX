@@ -3144,3 +3144,47 @@ body.has-dashboard-video .badge-completed {
     text-overflow: ellipsis;
   }
 }
+
+/* ── OFFERS SIDEBAR PROMO CARDS ────────────────────────────────────────── */
+.offers-side-rail {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .offers-page-with-rails {
+    max-width: 850px;
+    margin: 0 auto;
+  }
+
+  .offers-side-rail {
+    position: fixed;
+    top: 86px;
+    bottom: 84px;
+    width: calc((100vw - 900px) / 2);
+    max-width: 245px;
+    min-width: 175px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    z-index: 2;
+    pointer-events: auto;
+  }
+
+  .offers-side-rail.left-rail {
+    left: 22px;
+  }
+
+  .offers-side-rail.right-rail {
+    right: 22px;
+  }
+
+  .offers-side-card {
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(217, 164, 65, 0.45);
+    background: #070b14;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+  }
+}

@@ -48,8 +48,51 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
   };
 
   return (
-    <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
+    <div className="container offers-page-with-rails" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={OFFERS_BG_MEDIA} overlayBackground={OFFERS_DARK_OVERLAY} />
+
+      {/* Left Side Promo Cards (41% TK + Luxury Service Video) */}
+      <aside className="offers-side-rail left-rail" aria-hidden="true">
+        <div className="offers-side-card">
+          <img
+            src="/posters/offers-card-1.jpg"
+            alt="Up to 41% Off Recommended Retail Price (TK)"
+            style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover' }}
+          />
+          <div className="parts-side-video-label">Up to 41% Off (TK)</div>
+        </div>
+        <div className="offers-side-card">
+          <video
+            src="/videos/offers-card-2.mp4"
+            poster="/posters/offers-card-2.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            style={{ width: '100%', aspectRatio: '9 / 14', display: 'block', objectFit: 'cover' }}
+          />
+          <div className="parts-side-video-label">Luxury Auto Service</div>
+        </div>
+      </aside>
+
+      {/* Right Side Green Special Discount Card */}
+      <aside className="offers-side-rail right-rail" aria-hidden="true">
+        <div className="offers-side-card">
+          <video
+            src="/videos/offers-card-3.mp4"
+            poster="/posters/offers-card-3.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            style={{ width: '100%', aspectRatio: '9 / 15', display: 'block', objectFit: 'cover' }}
+          />
+          <div className="parts-side-video-label">Special Discount</div>
+        </div>
+      </aside>
+
       <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '24px', padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
