@@ -1071,6 +1071,41 @@ async function runTests() {
     }
   });
 
+  await test('G1. Hybrid & EV catalogue, offers endpoint, written quote approval, and completion warranty work', async () => {
+    const catRes = await req('GET', '/api/catalogue/services');
+    assert.strictEqual(catRes.status, 200);
+    const hybridCat = catRes.data.find((c) => c.id === 'hybrid_ev');
+    assert.ok(hybridCat && hybridCat.services.length >= 3, 'Hybrid & EV category must be included');
+
+    const offersRes = await req('GET', '/api/catalogue/offers');
+    assert.strictEqual(offersRes.status, 200);
+    assert.ok(Array.isArray(offersRes.data) && offersRes.data.length >= 4, 'Service offers must be returned');
+
+    // Technician sends written quote, non-owner cannot approve, owner approves, then completes with warranty
+    const quoteRes = await req('PUT', `/api/appointments/${bookingId1}/quote`, {
+      quoteAmount: 22500,
+      quoteNotes: 'Hybrid battery cell balancing & fan cleaning',
+    }, techToken);
+    assert.strictEqual(quoteRes.status, 200);
+    assert.strictEqual(quoteRes.data.quoteAmount, 22500);
+    assert.strictEqual(quoteRes.data.quoteApproved, false);
+
+    const techApprove = await req('PUT', `/api/appointments/${bookingId1}/approve-quote`, {}, techToken);
+    assert.strictEqual(techApprove.status, 403, 'Technician must not approve own quote');
+
+    const ownerApprove = await req('PUT', `/api/appointments/${bookingId1}/approve-quote`, {}, ownerToken);
+    assert.strictEqual(ownerApprove.status, 200);
+    assert.strictEqual(ownerApprove.data.quoteApproved, true);
+
+    const completeRes = await req('PUT', `/api/appointments/${bookingId1}/status`, {
+      status: 'Completed',
+      warrantyMonths: 6,
+    }, techToken);
+    assert.strictEqual(completeRes.status, 200);
+    assert.strictEqual(completeRes.data.warrantyMonths, 6);
+    assert.ok(completeRes.data.completedAt);
+  });
+
   await new Promise((r) => server.close(r));
   await mongoose.disconnect();
   await mongod.stop();

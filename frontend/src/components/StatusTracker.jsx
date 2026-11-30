@@ -1,4 +1,7 @@
-export const StatusTracker = ({ appointment }) => {
+import { useLanguage } from '../context/LanguageContext';
+
+export const StatusTracker = ({ appointment, onApproveQuote }) => {
+  const { t } = useLanguage();
   if (!appointment) return null;
 
   const STAGES = [
@@ -74,7 +77,52 @@ export const StatusTracker = ({ appointment }) => {
       {appointment.technicianNotes && (
         <div className="tracker-tech-note-box">
           <i className="fa-solid fa-clipboard-user" style={{ color: 'var(--color-gold)', marginRight: '6px' }}></i>
-          <strong>Technician Note:</strong> {appointment.technicianNotes}
+          <strong>{t('Technician Note:', 'টেকনিশিয়ানের নোট:')}</strong> {appointment.technicianNotes}
+        </div>
+      )}
+
+      {appointment.quoteAmount > 0 && (
+        <div
+          style={{
+            marginTop: '12px',
+            padding: '12px 14px',
+            borderRadius: '10px',
+            background: appointment.quoteApproved ? 'rgba(34, 197, 94, 0.1)' : 'rgba(217, 164, 65, 0.12)',
+            border: `1px solid ${appointment.quoteApproved ? 'rgba(34, 197, 94, 0.4)' : 'rgba(217, 164, 65, 0.45)'}`,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '10px',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: appointment.quoteApproved ? '#4ade80' : '#F2B84B' }}>
+              <i className="fa-solid fa-file-invoice-dollar" style={{ marginRight: '6px' }}></i>
+              {t('Written Workshop Quote:', 'লিখিত ওয়ার্কশপ কোটেশন:')} ৳{Number(appointment.quoteAmount).toLocaleString()}
+            </div>
+            {appointment.quoteNotes && (
+              <div style={{ fontSize: '0.8rem', color: '#E2E8F0', marginTop: '3px' }}>
+                {appointment.quoteNotes}
+              </div>
+            )}
+          </div>
+          {appointment.quoteApproved ? (
+            <span className="badge badge-completed">
+              <i className="fa-solid fa-circle-check" style={{ marginRight: '4px' }}></i>
+              {t('Quote Approved', 'কোটেশন অনুমোদিত')}
+            </span>
+          ) : (
+            onApproveQuote && (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => onApproveQuote(appointment._id)}
+              >
+                <i className="fa-solid fa-thumbs-up"></i> {t('Approve Quote', 'কোটেশন অনুমোদন করুন')}
+              </button>
+            )
+          )}
         </div>
       )}
 

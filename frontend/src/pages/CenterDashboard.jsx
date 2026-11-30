@@ -34,6 +34,10 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
   const [laborCharge, setLaborCharge] = useState('3500');
   const [partsCost, setPartsCost] = useState('4500');
 
+  // Written quote modal fields
+  const [quoteAmountInput, setQuoteAmountInput] = useState('');
+  const [quoteNotesInput, setQuoteNotesInput] = useState('');
+
   // Urgent Alert form fields
   const [alertTitle, setAlertTitle] = useState('');
   const [alertMessage, setAlertMessage] = useState('');
@@ -190,6 +194,26 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       setResolutionNote('');
     } catch (err) {
       showToast?.(err.message || 'Failed to resolve alert', 'error');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleSendQuote = async (e) => {
+    e.preventDefault();
+    if (!activeAppt) return;
+    setUpdating(true);
+    try {
+      const updated = await API.put(`/appointments/${activeAppt._id}/quote`, {
+        quoteAmount: Number(quoteAmountInput),
+        quoteNotes: quoteNotesInput,
+      });
+      setAppointments((prev) => prev.map((a) => (a._id === activeAppt._id ? updated : a)));
+      showToast?.('Written quote sent to vehicle owner for approval!', 'success');
+      setModalType(null);
+      setActiveAppt(null);
+    } catch (err) {
+      showToast?.(err.message || 'Failed to send written quote', 'error');
     } finally {
       setUpdating(false);
     }
@@ -376,6 +400,20 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                               }}
                             >
                               <i className="fa-solid fa-arrow-right"></i> Advance to "{next}"
+                            </button>
+                          )}
+                          {a.status !== 'Completed' && (
+                            <button
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => {
+                                setActiveAppt(a);
+                                setQuoteAmountInput(a.quoteAmount ? String(a.quoteAmount) : '');
+                                setQuoteNotesInput(a.quoteNotes || '');
+                                setModalType('send-quote');
+                              }}
+                              title="Send written repair quote to owner"
+                            >
+                              <i className="fa-solid fa-file-signature"></i> {a.quoteAmount ? `Quote ৳${Number(a.quoteAmount).toLocaleString()}` : 'Send Quote'}
                             </button>
                           )}
                           {a.status !== 'Completed' && (
@@ -692,6 +730,46 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
             </button>
             <button type="submit" className="btn btn-primary" disabled={updating}>
               <i className="fa-solid fa-clipboard-check"></i> {updating ? 'Finalizing...' : 'Finalize & Complete Job'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Written Quote Modal */}
+      <Modal
+        isOpen={modalType === 'send-quote'}
+        onClose={() => { setModalType(null); setActiveAppt(null); }}
+        title={`Send Written Quote: ${activeAppt?.vehicle?.make || ''} ${activeAppt?.vehicle?.model || ''}`}
+      >
+        <form onSubmit={handleSendQuote}>
+          <div className="form-group">
+            <label>Written Estimate Amount (BDT ৳)</label>
+            <input
+              type="number"
+              min="1"
+              required
+              className="form-control"
+              placeholder="e.g. 18500"
+              value={quoteAmountInput}
+              onChange={(e) => setQuoteAmountInput(e.target.value)}
+            />
+          </div>
+          <div className="form-group">
+            <label>Scope of Work & Parts Breakdown</label>
+            <textarea
+              className="form-control"
+              rows="3"
+              placeholder="e.g. Hybrid battery cell balancing + cooling fan cleaning (6-month warranty included)"
+              value={quoteNotesInput}
+              onChange={(e) => setQuoteNotesInput(e.target.value)}
+            ></textarea>
+          </div>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <button type="button" className="btn btn-secondary" onClick={() => { setModalType(null); setActiveAppt(null); }}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={updating}>
+              <i className="fa-solid fa-paper-plane"></i> {updating ? 'Sending...' : 'Send Quote to Owner'}
             </button>
           </div>
         </form>

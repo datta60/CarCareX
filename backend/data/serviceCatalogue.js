@@ -803,6 +803,153 @@ const SERVICE_CATALOGUE = [
         }
       }
     ]
+  },
+  {
+    id: 'hybrid_ev',
+    name: 'Hybrid & Electric Specialists',
+    icon: 'fa-bolt',
+    description: 'Dealer-level hybrid diagnosis, genuine hybrid battery fitting, cell balancing, and brake booster servicing for Toyota, Honda, Lexus & Nissan hybrids.',
+    services: [
+      {
+        id: 'hybrid_battery_service',
+        name: 'Hybrid Battery Service & Cell Balancing',
+        pricingType: 'range',
+        pricingByVehicle: {
+          'Sedan / Hatchback': { min: 18000, max: 45000, display: '৳18,000 - ৳45,000' },
+          'SUV / Crossover': { min: 25000, max: 60000, display: '৳25,000 - ৳60,000' },
+          'Microbus / MPV': { min: 28000, max: 65000, display: '৳28,000 - ৳65,000' },
+          'Luxury / Premium': { min: 35000, max: 85000, display: '৳35,000 - ৳85,000' }
+        },
+        partsIncluded: true,
+        partsNote: 'Includes lab-tested cell balancing, busbar cleaning, cooling fan service, and 6-month written warranty.',
+        inclusions: [
+          'High-voltage battery pack health & capacity load test',
+          'Individual module voltage & internal resistance balancing',
+          'Copper busbar oxidation cleaning & terminal torque check',
+          'Hybrid cooling fan & air duct cleaning',
+          'Written warranty certificate upon handover'
+        ],
+        exclusions: ['Full brand-new OEM pack replacement unless quoted separately'],
+        commonProblems: [
+          'Check Hybrid System warning on dashboard',
+          'Battery SOC dropping rapidly in Dhaka traffic',
+          'Poor fuel economy on Toyota Aqua, Prius, Axio, or Honda Vezel',
+          'Hybrid battery cooling fan noise or overheating'
+        ],
+        source: {
+          name: 'Speed Auto Care BD / Hybrid Workshop Benchmark',
+          url: 'https://speedautocarebd.com/services',
+          researchDate: 'November 2026'
+        }
+      },
+      {
+        id: 'hybrid_dealer_diagnosis',
+        name: 'Dealer-Level Hybrid & EV Full Diagnosis',
+        pricingType: 'fixed',
+        pricingByVehicle: {
+          'Sedan / Hatchback': { min: 1800, max: 2500, display: '৳1,800 - ৳2,500' },
+          'SUV / Crossover': { min: 2200, max: 3000, display: '৳2,200 - ৳3,000' },
+          'Microbus / MPV': { min: 2200, max: 3000, display: '৳2,200 - ৳3,000' },
+          'Luxury / Premium': { min: 2800, max: 3800, display: '৳2,800 - ৳3,800' }
+        },
+        partsIncluded: false,
+        partsNote: 'Manufacturer-grade Techstream / HDS / Consult diagnostic report & written estimate.',
+        inclusions: [
+          'Full ECU, Inverter, MG1/MG2 & HV Battery telemetry scan',
+          'Freeze-frame fault code & live sensor waveform check',
+          'Inverter coolant & 12V auxiliary battery load test',
+          'Printed / digital diagnostic report with written quote'
+        ],
+        exclusions: ['Physical parts replacement'],
+        commonProblems: [
+          'Multiple dashboard warning lights',
+          'Pre-purchase inspection for reconditioned hybrid cars',
+          'Intermittent loss of EV mode or power'
+        ],
+        source: {
+          name: 'Speed Auto Care BD',
+          url: 'https://speedautocarebd.com/services',
+          researchDate: 'November 2026'
+        }
+      },
+      {
+        id: 'hybrid_brake_booster',
+        name: 'Hybrid Brake Booster & ABS Actuator Service',
+        pricingType: 'range',
+        pricingByVehicle: {
+          'Sedan / Hatchback': { min: 14000, max: 28000, display: '৳14,000 - ৳28,000' },
+          'SUV / Crossover': { min: 18000, max: 35000, display: '৳18,000 - ৳35,000' },
+          'Microbus / MPV': { min: 20000, max: 38000, display: '৳20,000 - ৳38,000' },
+          'Luxury / Premium': { min: 25000, max: 48000, display: '৳25,000 - ৳48,000' }
+        },
+        partsIncluded: true,
+        partsNote: 'Includes DOT-4 hybrid-grade brake fluid flush & ABS linear valve calibration.',
+        inclusions: [
+          'Brake booster pump & accumulator pressure test',
+          'ABS actuator & master cylinder inspection/replacement',
+          'Regenerative braking calibration via dealer scanner',
+          'Full hydraulic bleeding & road test'
+        ],
+        exclusions: ['Brake rotors / calipers if worn separately'],
+        commonProblems: [
+          'ABS, VSC & Brake warning lights on Toyota Prius/Aqua/Fielder',
+          'Frequent buzzing sound from brake booster pump',
+          'Hard or spongy brake pedal feel'
+        ],
+        source: {
+          name: 'Speed Auto Care BD',
+          url: 'https://speedautocarebd.com/services',
+          researchDate: 'November 2026'
+        }
+      }
+    ]
+  }
+];
+
+const SERVICE_OFFERS = [
+  {
+    id: 'offer_hybrid_battery',
+    badge: 'Popular Package',
+    title: 'Hybrid Battery Care Package',
+    titleBn: 'হাইব্রিড ব্যাটারি কেয়ার প্যাকেজ',
+    subtitle: 'Toyota, Honda, Lexus & Nissan Hybrids • Includes 6-Month Written Warranty',
+    subtitleBn: 'টয়োটা, হোন্ডা, লেক্সাস ও নিসান হাইব্রিড • ৬ মাসের লিখিত ওয়ারেন্টি সহ',
+    serviceId: 'hybrid_battery_service',
+    categoryId: 'hybrid_ev',
+    highlight: 'Up to 15% Off Refurbishment & Cell Balancing'
+  },
+  {
+    id: 'offer_hybrid_diag',
+    badge: 'Same-Day Check',
+    title: 'Dealer-Level Hybrid Diagnosis',
+    titleBn: 'ডিলার-লেভেল হাইব্রিড ডায়াগনোসিস',
+    subtitle: 'Full HV Battery, Inverter & ECU Health Scan + Written Quote',
+    subtitleBn: 'সম্পূর্ণ হাইব্রিড ব্যাটারি, ইনভার্টার ও ইসিইউ চেক + লিখিত কোটেশন',
+    serviceId: 'hybrid_dealer_diagnosis',
+    categoryId: 'hybrid_ev',
+    highlight: 'Written Report Before Any Work Starts'
+  },
+  {
+    id: 'offer_brake_booster',
+    badge: 'Safety Special',
+    title: 'Hybrid Brake Booster & ABS Package',
+    titleBn: 'হাইব্রিড ব্রেক বুস্টার ও এবিএস প্যাকেজ',
+    subtitle: 'Booster Pump, Master Cylinder & Regenerative Brake Calibration',
+    subtitleBn: 'বুস্টার পাম্প, মাস্টার সিলিন্ডার ও এবিএস ক্যালিব্রেশন',
+    serviceId: 'hybrid_brake_booster',
+    categoryId: 'hybrid_ev',
+    highlight: 'Complete Fluid Flush Included'
+  },
+  {
+    id: 'offer_seasonal_care',
+    badge: 'Seasonal Offer',
+    title: 'Premium Foam Wash & Underbody Care',
+    titleBn: 'প্রিমিয়াম ফোম ওয়াশ ও আন্ডারবডি কেয়ার',
+    subtitle: 'Hydraulic Lift Chassis Wash, Snow Foam & Cabin Blow-Dry',
+    subtitleBn: 'হাইড্রোলিক লিফট চ্যাসিস ওয়াশ ও স্নো ফোম ক্লিনিং',
+    serviceId: 'wash_premium_foam_underbody',
+    categoryId: 'car_wash',
+    highlight: 'Same-Day Express Turnaround'
   }
 ];
 
@@ -846,6 +993,7 @@ function calculateEstimatedPrice(serviceId, vehicleCategory = 'Sedan / Hatchback
 
 module.exports = {
   SERVICE_CATALOGUE,
+  SERVICE_OFFERS,
   getServiceById,
   calculateEstimatedPrice
 };

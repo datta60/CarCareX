@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { VEHICLE_CATEGORIES, VEHICLE_CATALOGUE } = require('../data/vehicleCatalogue');
-const { SERVICE_CATALOGUE, calculateEstimatedPrice, getServiceById } = require('../data/serviceCatalogue');
+const { SERVICE_CATALOGUE, SERVICE_OFFERS, calculateEstimatedPrice, getServiceById } = require('../data/serviceCatalogue');
 
 // @desc    Get vehicle brands, models, and categories
 // @route   GET /api/catalogue/vehicles
@@ -23,6 +23,17 @@ router.get('/vehicles', (req, res) => {
 router.get('/services', (req, res) => {
   try {
     res.json(SERVICE_CATALOGUE);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// @desc    Get featured seasonal & hybrid service packages
+// @route   GET /api/catalogue/offers
+// @access  Public
+router.get('/offers', (req, res) => {
+  try {
+    res.json(SERVICE_OFFERS);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

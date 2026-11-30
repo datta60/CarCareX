@@ -302,6 +302,15 @@ router.put('/:id/status', protect, async (req, res) => {
       appointment.acceptedByTechnicianId = req.user._id;
       appointment.acceptedByTechnicianName = req.user.name;
     }
+    if (status === 'Completed') {
+      appointment.completedAt = appointment.completedAt || new Date();
+      if (req.body.warrantyMonths !== undefined && Number(req.body.warrantyMonths) >= 0) {
+        appointment.warrantyMonths = Number(req.body.warrantyMonths);
+      }
+      if (req.body.warrantyNotes !== undefined) {
+        appointment.warrantyNotes = String(req.body.warrantyNotes || '').trim() || null;
+      }
+    }
 
     await appointment.save();
 
@@ -395,6 +404,78 @@ router.post('/:id/retry-acceptance-email', protect, async (req, res) => {
       message: 'Booking acceptance confirmation email sent successfully.',
       appointment: updated,
     });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// @desc    Send written quote estimate to vehicle owner during inspection
+// @route   PUT /api/appointments/:id/quote
+// @access  Private (Center/Admin)
+router.put('/:id/quote', protect, async (req, res) => {
+  try {
+    if (req.user.role !== 'center' && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Not authorized to submit quotes' });
+    }
+
+    const amount = Number(req.body.quoteAmount);
+    const notes = String(req.body.quoteNotes || '').trim();
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ message: 'Please provide a valid positive quote amount in BDT.' });
+    }
+
+    const appointment = await Appointment.findById(req.params.id);
+    if (!appointment) {
+      return res.status(404).json({ message: 'Service request not found' });
+    }
+    if (appointment.status === 'Completed') {
+      return res.status(400).json({ message: 'Cannot send a quote for an already completed service.' });
+    }
+
+    appointment.quoteAmount = amount;
+    appointment.quoteNotes = notes || null;
+    appointment.quoteSentAt = new Date();
+    appointment.quoteSentByName = req.user.name || 'CarCareX Technician';
+    appointment.quoteApproved = false;
+    appointment.quoteApprovedAt = null;
+    appointment.estimatedCost = amount;
+    await appointment.save();
+
+    const updated = await Appointment.findById(appointment._id)
+      .populate('owner', 'name phone email')
+      .populate('vehicle');
+
+    res.json(updated);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// @desc    Vehicle owner approves the technician's written quote
+// @route   PUT /api/appointments/:id/approve-quote
+// @access  Private (Owner)
+router.put('/:id/approve-quote', protect, async (req, res) => {
+  try {
+    const appointment = await Appointment.findById(req.params.id);
+    if (!appointment) {
+      return res.status(404).json({ message: 'Service request not found' });
+    }
+    if (String(appointment.owner) !== String(req.user._id)) {
+      return res.status(403).json({ message: 'Only the booking owner can approve this quote.' });
+    }
+    if (!appointment.quoteAmount || appointment.quoteAmount <= 0) {
+      return res.status(400).json({ message: 'No written quote has been issued for this booking yet.' });
+    }
+
+    appointment.quoteApproved = true;
+    appointment.quoteApprovedAt = new Date();
+    await appointment.save();
+
+    const updated = await Appointment.findById(appointment._id)
+      .populate('owner', 'name phone email')
+      .populate('vehicle');
+
+    res.json(updated);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

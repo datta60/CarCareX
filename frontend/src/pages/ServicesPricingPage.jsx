@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import API from '../api/client';
-import { DEFAULT_SERVICE_CATALOGUE, DEFAULT_VEHICLE_CATEGORIES } from '../data/catalogueFallback';
+import { DEFAULT_SERVICE_CATALOGUE, DEFAULT_SERVICE_OFFERS, DEFAULT_VEHICLE_CATEGORIES } from '../data/catalogueFallback';
+import { useLanguage } from '../context/LanguageContext';
 
 export const ServicesPricingPage = ({ onNavigate, onBookService, showToast }) => {
+  const { lang, t } = useLanguage();
   const [servicesCatalogue, setServicesCatalogue] = useState(DEFAULT_SERVICE_CATALOGUE);
+  const [offers, setOffers] = useState(DEFAULT_SERVICE_OFFERS);
   const [vehicleCategories, setVehicleCategories] = useState(DEFAULT_VEHICLE_CATEGORIES);
   const [selectedTier, setSelectedTier] = useState('Sedan / Hatchback');
   const [activeCategoryId, setActiveCategoryId] = useState('all');
@@ -24,6 +27,14 @@ export const ServicesPricingPage = ({ onNavigate, onBookService, showToast }) =>
       .then((res) => {
         if (res?.categories?.length) {
           setVehicleCategories(res.categories);
+        }
+      })
+      .catch(() => {});
+
+    API.get('/catalogue/offers')
+      .then((res) => {
+        if (Array.isArray(res) && res.length) {
+          setOffers(res);
         }
       })
       .catch(() => {});
@@ -76,19 +87,79 @@ export const ServicesPricingPage = ({ onNavigate, onBookService, showToast }) =>
             <i className="fa-solid fa-tags"></i> Official Workshop Price Menu
           </div>
           <h1 style={{ margin: 0 }}>
-            Services & <span>Price Catalogue</span>
+            {t('Services &', 'সার্ভিস ও')} <span>{t('Price Catalogue', 'মূল্য তালিকা')}</span>
           </h1>
           <p style={{ color: 'var(--color-muted)', fontSize: '0.9rem', marginTop: '6px', maxWidth: '640px' }}>
-            Browse verified, research-backed Bangladesh workshop rates. See transparent pricing, inclusions, and exclusions before booking any service.
+            {t(
+              'Browse verified, research-backed Bangladesh workshop rates. See transparent pricing, inclusions, and exclusions before booking any service.',
+              'যাচাইকৃত বাংলাদেশি ওয়ার্কশপ রেট, অন্তর্ভুক্ত কাজ এবং ওয়ারেন্টি তথ্য দেখে নিশ্চিন্তে সার্ভিস বুক করুন।'
+            )}
           </p>
         </div>
 
         <div className="dashboard-actions" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           <button className="btn btn-secondary" onClick={() => onNavigate('/')}>
-            <i className="fa-solid fa-gauge-high"></i> Back to Dashboard
+            <i className="fa-solid fa-gauge-high"></i> {t('Back to Dashboard', 'ড্যাশবোর্ডে ফিরুন')}
           </button>
         </div>
       </div>
+
+      {/* Current Offers & Hybrid Packages */}
+      {offers.length > 0 && (
+        <div className="glass-card" style={{ marginBottom: '24px', padding: '18px 20px', border: '1px solid rgba(217,164,65,0.4)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+            <div>
+              <div style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-gold)', fontWeight: 700 }}>
+                <i className="fa-solid fa-bolt" style={{ marginRight: '6px' }}></i>
+                {t('Featured Workshop Packages', 'বিশেষ ওয়ার্কশপ প্যাকেজ ও অফার')}
+              </div>
+              <h2 style={{ margin: '2px 0 0', fontSize: '1.08rem' }}>
+                {t('Current Offers & Hybrid Specials', 'চলমান অফার ও হাইব্রিড প্যাকেজ')}
+              </h2>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '12px' }}>
+            {offers.map((offer) => (
+              <div
+                key={offer.id}
+                style={{
+                  padding: '14px',
+                  borderRadius: '10px',
+                  background: 'rgba(15, 23, 42, 0.55)',
+                  border: '1px solid rgba(217, 164, 65, 0.28)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                }}
+              >
+                <div>
+                  <span className="badge badge-confirmed" style={{ fontSize: '0.68rem', marginBottom: '6px', display: 'inline-block' }}>
+                    {offer.badge}
+                  </span>
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#F8FAFC' }}>
+                    {lang === 'bn' && offer.titleBn ? offer.titleBn : offer.title}
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--color-muted)', marginTop: '4px', lineHeight: 1.45 }}>
+                    {lang === 'bn' && offer.subtitleBn ? offer.subtitleBn : offer.subtitle}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: '#F2B84B', fontWeight: 600, marginTop: '6px' }}>
+                    <i className="fa-solid fa-check-circle" style={{ marginRight: '5px' }}></i>
+                    {offer.highlight}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => handleBookClick({ id: offer.serviceId, categoryId: offer.categoryId })}
+                >
+                  <i className="fa-solid fa-calendar-check"></i> {t('Book Package', 'প্যাকেজ বুক করুন')}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Vehicle Category (Size Tier) Switcher Card */}
       <div className="glass-card" style={{ marginBottom: '24px', padding: '16px 20px', background: 'var(--color-surface)', border: '1px solid var(--color-border-gold)' }}>

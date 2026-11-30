@@ -1,27 +1,29 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import Logo from './Logo';
 
 export const Navbar = ({ currentPath, onNavigate }) => {
   const { user, logout, unreadCount } = useAuth();
+  const { lang, toggleLang, t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const go = (path) => { setMobileOpen(false); onNavigate(path); };
 
   const navLinks = {
     owner: [
-      { path: '/owner',    icon: 'fa-gauge-high',     label: 'Dashboard' },
-      { path: '/services', icon: 'fa-tags',           label: 'Services & Pricing' },
-      { path: '/messages', icon: 'fa-comments',       label: 'Messages'  },
+      { path: '/owner',    icon: 'fa-gauge-high',     label: t('Dashboard', 'ড্যাশবোর্ড') },
+      { path: '/services', icon: 'fa-tags',           label: t('Services & Pricing', 'সার্ভিস ও মূল্য') },
+      { path: '/messages', icon: 'fa-comments',       label: t('Messages', 'মেসেজ')  },
     ],
     center: [
-      { path: '/center',   icon: 'fa-clipboard-list', label: 'Workshop Queue' },
-      { path: '/services', icon: 'fa-tags',           label: 'Service Menu'   },
-      { path: '/messages', icon: 'fa-comments',       label: 'Messages'       },
+      { path: '/center',   icon: 'fa-clipboard-list', label: t('Workshop Queue', 'ওয়ার্কশপ কিউ') },
+      { path: '/services', icon: 'fa-tags',           label: t('Service Menu', 'সার্ভিস মেনু')   },
+      { path: '/messages', icon: 'fa-comments',       label: t('Messages', 'মেসেজ')       },
     ],
     admin: [
-      { path: '/admin',    icon: 'fa-chart-line',     label: 'Control Room' },
-      { path: '/services', icon: 'fa-tags',           label: 'Service Menu' },
+      { path: '/admin',    icon: 'fa-chart-line',     label: t('Control Room', 'কন্ট্রোল রুম') },
+      { path: '/services', icon: 'fa-tags',           label: t('Service Menu', 'সার্ভিস মেনু') },
     ],
   };
 
@@ -121,12 +123,22 @@ export const Navbar = ({ currentPath, onNavigate }) => {
                 </div>
 
                 <button
+                  type="button"
+                  className="btn btn-sm btn-secondary"
+                  onClick={toggleLang}
+                  title="Switch Language (English / বাংলা)"
+                  style={{ padding: '6px 10px', fontSize: '0.76rem', fontWeight: 700, borderRadius: '8px' }}
+                >
+                  {lang === 'en' ? 'EN | বাংলা' : 'বাংলা | EN'}
+                </button>
+
+                <button
                   className="nav-logout-btn"
                   onClick={() => { logout(); go('/auth'); }}
                   title="Sign out of CarCareX"
                 >
                   <i className="fa-solid fa-right-from-bracket"></i>
-                  <span>Logout</span>
+                  <span>{t('Logout', 'লগআউট')}</span>
                 </button>
               </div>
             </>

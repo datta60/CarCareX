@@ -47,6 +47,17 @@ const AppointmentSchema = new mongoose.Schema({
   },
   acceptanceEmailSentAt: { type: Date, default: null },
   acceptanceEmailError: { type: String, default: null },
+
+  // Written Quote Approval & Digital Warranty Card
+  quoteAmount: { type: Number, default: null },
+  quoteNotes: { type: String, default: null },
+  quoteSentAt: { type: Date, default: null },
+  quoteSentByName: { type: String, default: null },
+  quoteApproved: { type: Boolean, default: false },
+  quoteApprovedAt: { type: Date, default: null },
+  warrantyMonths: { type: Number, default: 6 },
+  warrantyNotes: { type: String, default: null },
+  completedAt: { type: Date, default: null },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Appointment', AppointmentSchema);

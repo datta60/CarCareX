@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import API from '../api/client';
 import StatCard from '../components/StatCard';
 import StatusTracker from '../components/StatusTracker';
@@ -9,6 +10,7 @@ import { DEFAULT_VEHICLE_CATEGORIES, DEFAULT_VEHICLE_CATALOGUE, DEFAULT_SERVICE_
 
 export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onClearPreselectedBooking }) => {
   const { user, updateUser, unreadCount } = useAuth();
+  const { t } = useLanguage();
   const [vehicles, setVehicles] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [alerts, setAlerts] = useState([]);
@@ -482,7 +484,19 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
       {activeAppts.length > 0 && (
         <div style={{ marginBottom: '8px' }}>
           {activeAppts.map((appt) => (
-            <StatusTracker key={appt._id} appointment={appt} />
+            <StatusTracker
+              key={appt._id}
+              appointment={appt}
+              onApproveQuote={async (apptId) => {
+                try {
+                  const updated = await API.put(`/appointments/${apptId}/approve-quote`, {});
+                  setAppointments((prev) => prev.map((x) => (x._id === apptId ? updated : x)));
+                  showToast?.(t('Written quote approved!', 'লিখিত কোটেশন অনুমোদিত হয়েছে!'), 'success');
+                } catch (err) {
+                  showToast?.(err.message || 'Failed to approve quote', 'error');
+                }
+              }}
+            />
           ))}
         </div>
       )}
@@ -661,6 +675,12 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
                           <span className={`badge badge-${(a.status || 'Requested').toLowerCase().replace(/\s+/g, '-')}`}>
                             {a.status}
                           </span>
+                          {a.status === 'Completed' && (
+                            <div style={{ marginTop: '4px', fontSize: '0.7rem', color: '#4ade80', fontWeight: 600 }}>
+                              <i className="fa-solid fa-shield-check" style={{ marginRight: '4px' }}></i>
+                              {t(`${a.warrantyMonths || 6}-Mo Warranty`, `${a.warrantyMonths || 6} মাস ওয়ারেন্টি`)}
+                            </div>
+                          )}
                         </td>
                       </tr>
                     ))}
