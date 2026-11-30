@@ -4,7 +4,11 @@ const Appointment = require('../models/Appointment');
 const Vehicle = require('../models/Vehicle');
 const { protect } = require('../middleware/authMiddleware');
 const { calculateEstimatedPrice, getServiceById } = require('../data/serviceCatalogue');
-const { sendBookingAcceptedEmail } = require('../services/emailService');
+const {
+  sendBookingAcceptedEmail,
+  sendBookingConfirmationViaGmail,
+  sanitizeEmailError,
+} = require('../services/emailService');
 
 const VALID_STATUSES = ['Requested', 'Accepted', 'Inspection', 'In Progress', 'Ready for Pickup', 'Completed'];
 
@@ -157,16 +161,34 @@ router.post('/', protect, async (req, res) => {
   }
 });
 
-// Helper to dispatch Owner acceptance confirmation email and persist delivery state
+// Helper to dispatch Owner acceptance confirmation email via Nodemailer Gmail SMTP and persist delivery state
 async function dispatchAcceptanceEmail(appointmentDoc) {
+  if (appointmentDoc.confirmationEmailSent === true) {
+    return { sent: true, alreadySent: true };
+  }
+
   const owner = appointmentDoc.owner || {};
   const vehicle = appointmentDoc.vehicle || {};
-  const vehicleModel = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ') || 'Registered Vehicle';
-  const serviceName = appointmentDoc.serviceName || appointmentDoc.serviceType || 'Vehicle Service';
+  const vehicleParts = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ');
+  const vehicleDisplay = vehicle.licensePlate
+    ? (vehicleParts ? `${vehicleParts} (${vehicle.licensePlate})` : vehicle.licensePlate)
+    : (vehicleParts || '');
+  const servicesDisplay = appointmentDoc.serviceName || appointmentDoc.serviceType || '';
+  const scheduledDisplay = appointmentDoc.scheduledDate
+    ? new Date(appointmentDoc.scheduledDate).toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
+  const workshopDisplay = appointmentDoc.workshop || 'CarCareX Central Workshop';
   const technicianName = appointmentDoc.acceptedByTechnicianName || 'CarCareX Service Technician';
-  const workshopName = appointmentDoc.workshop || 'CarCareX Central Workshop';
+  const orderId = String(appointmentDoc._id).slice(-8).toUpperCase();
 
   if (!owner.email) {
+    appointmentDoc.confirmationEmailSent = false;
     appointmentDoc.acceptanceEmailStatus = 'failed';
     appointmentDoc.acceptanceEmailError = 'Owner email address is missing.';
     await appointmentDoc.save();
@@ -174,31 +196,31 @@ async function dispatchAcceptanceEmail(appointmentDoc) {
   }
 
   try {
-    await sendBookingAcceptedEmail({
+    await sendBookingConfirmationViaGmail({
       to: owner.email,
-      ownerName: owner.name || 'Vehicle Owner',
-      bookingId: String(appointmentDoc._id),
-      vehicleModel,
-      vehicleReg: vehicle.licensePlate || 'N/A',
-      serviceName,
-      bookingDate: appointmentDoc.scheduledDate || appointmentDoc.createdAt,
+      ownerName: owner.name || 'Customer',
+      orderId,
+      vehicleDisplay,
+      servicesDisplay,
+      scheduledDisplay,
+      workshopDisplay,
       technicianName,
-      workshopName,
-      workshopContact: process.env.WORKSHOP_CONTACT || '',
-      acceptedAt: appointmentDoc.acceptedAt,
     });
 
+    appointmentDoc.confirmationEmailSent = true;
     appointmentDoc.acceptanceEmailStatus = 'sent';
     appointmentDoc.acceptanceEmailSentAt = new Date();
     appointmentDoc.acceptanceEmailError = null;
     await appointmentDoc.save();
     return { sent: true };
   } catch (err) {
-    console.error('Booking acceptance email delivery failed:', err.message);
+    const safeErr = sanitizeEmailError(err.message || 'Email delivery failed');
+    console.error('Booking acceptance Gmail delivery failed:', safeErr);
+    appointmentDoc.confirmationEmailSent = false;
     appointmentDoc.acceptanceEmailStatus = 'failed';
-    appointmentDoc.acceptanceEmailError = err.message || 'Email delivery failed';
+    appointmentDoc.acceptanceEmailError = safeErr;
     await appointmentDoc.save();
-    return { sent: false, error: appointmentDoc.acceptanceEmailError };
+    return { sent: false, error: safeErr };
   }
 }
 
@@ -226,13 +248,20 @@ router.put('/:id/status', protect, async (req, res) => {
         acceptedByTechnicianId: req.user._id,
         acceptedByTechnicianName: req.user.name,
         acceptedAt: now,
+        acceptanceEmailStatus: 'sending',
+        confirmationEmailSent: false,
       };
       if (technicianNotes !== undefined) {
         updateSet.technicianNotes = technicianNotes;
       }
 
       const acceptedDoc = await Appointment.findOneAndUpdate(
-        { _id: req.params.id, status: 'Requested' },
+        {
+          _id: req.params.id,
+          status: 'Requested',
+          acceptedByTechnicianId: null,
+          confirmationEmailSent: { $ne: true },
+        },
         { $set: updateSet },
         { returnDocument: 'after' }
       )
@@ -245,17 +274,21 @@ router.put('/:id/status', protect, async (req, res) => {
           return res.status(404).json({ message: 'Service request not found' });
         }
         return res.status(409).json({
-          message: `Booking cannot be accepted because its current status is "${existing.status}".`,
+          message: 'This booking has already been accepted by another technician.',
         });
       }
 
-      await dispatchAcceptanceEmail(acceptedDoc);
+      const emailResult = await dispatchAcceptanceEmail(acceptedDoc);
 
       const updated = await Appointment.findById(acceptedDoc._id)
         .populate('owner', 'name phone email')
         .populate('vehicle');
 
-      return res.json(updated);
+      return res.json({
+        ...updated.toObject(),
+        bookingAccepted: true,
+        emailSent: Boolean(emailResult.sent),
+      });
     }
 
     const appointment = await Appointment.findById(req.params.id);
@@ -306,39 +339,48 @@ router.put('/:id/status', protect, async (req, res) => {
 
 // @desc    Retry failed booking acceptance email notification
 // @route   POST /api/appointments/:id/retry-acceptance-email
-// @access  Private (center only)
+// @access  Private (assigned center technician only)
 router.post('/:id/retry-acceptance-email', protect, async (req, res) => {
   try {
     if (req.user.role !== 'center') {
       return res.status(403).json({ message: 'Only service technicians may retry acceptance notifications' });
     }
 
-    const appointment = await Appointment.findById(req.params.id)
+    const claimed = await Appointment.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        status: { $ne: 'Requested' },
+        confirmationEmailSent: { $ne: true },
+        acceptanceEmailStatus: 'failed',
+        acceptedByTechnicianId: req.user._id,
+      },
+      { $set: { acceptanceEmailStatus: 'sending' } },
+      { returnDocument: 'after' }
+    )
       .populate('owner', 'name phone email')
       .populate('vehicle');
 
-    if (!appointment) {
-      return res.status(404).json({ message: 'Service request not found' });
+    if (!claimed) {
+      const existing = await Appointment.findById(req.params.id);
+      if (!existing) {
+        return res.status(404).json({ message: 'Service request not found' });
+      }
+      if (existing.status === 'Requested') {
+        return res.status(400).json({ message: 'Booking must be accepted before sending confirmation email.' });
+      }
+      if (existing.acceptedByTechnicianId && String(existing.acceptedByTechnicianId) !== String(req.user._id)) {
+        return res.status(403).json({
+          message: 'Only the technician assigned to this booking may retry its confirmation email.',
+        });
+      }
+      return res.status(409).json({
+        message: 'Confirmation email is already sent, currently being processed, or not eligible for retry.',
+      });
     }
 
-    if (appointment.status === 'Requested') {
-      return res.status(400).json({ message: 'Booking must be accepted before sending confirmation email.' });
-    }
+    const result = await dispatchAcceptanceEmail(claimed);
 
-    if (appointment.acceptanceEmailStatus === 'sent') {
-      return res.status(409).json({ message: 'Acceptance confirmation email has already been sent.' });
-    }
-
-    // Ensure technician identity is recorded from DB if missing
-    if (!appointment.acceptedByTechnicianId) {
-      appointment.acceptedByTechnicianId = req.user._id;
-      appointment.acceptedByTechnicianName = req.user.name;
-      appointment.acceptedAt = appointment.acceptedAt || new Date();
-    }
-
-    const result = await dispatchAcceptanceEmail(appointment);
-
-    const updated = await Appointment.findById(appointment._id)
+    const updated = await Appointment.findById(claimed._id)
       .populate('owner', 'name phone email')
       .populate('vehicle');
 

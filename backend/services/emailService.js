@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const nodemailer = require('nodemailer');
 const EmailLog = require('../models/EmailLog');
 
 let customTestTransport = null;
@@ -410,10 +411,147 @@ async function sendTechnicianNewBookingEmail({
   return await sendEmail({ to, toName: technicianName, subject, html, text });
 }
 
+async function sendBookingConfirmationViaGmail({
+  to,
+  ownerName,
+  orderId,
+  vehicleDisplay,
+  servicesDisplay,
+  scheduledDisplay,
+  workshopDisplay,
+  technicianName,
+}) {
+  const subject = `Car Service Booking Confirmed - CarCareX (#${orderId})`;
+  const safeName = ownerName || 'Customer';
+
+  const summaryLines = [
+    `- Order ID: #${orderId}`,
+    vehicleDisplay ? `- Vehicle: ${vehicleDisplay}` : null,
+    servicesDisplay ? `- Service(s): ${servicesDisplay}` : null,
+    scheduledDisplay ? `- Scheduled Date & Time: ${scheduledDisplay}` : null,
+    workshopDisplay ? `- Service Location / Bay: ${workshopDisplay}` : null,
+    `- Assigned Technician: ${technicianName}`,
+  ].filter(Boolean);
+
+  const summaryHtmlRows = [
+    `<tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Order ID</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">#${escapeHtml(orderId)}</td></tr>`,
+    vehicleDisplay ? `<tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Vehicle</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(vehicleDisplay)}</td></tr>` : '',
+    servicesDisplay ? `<tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Service(s)</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(servicesDisplay)}</td></tr>` : '',
+    scheduledDisplay ? `<tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Scheduled Date &amp; Time</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(scheduledDisplay)}</td></tr>` : '',
+    workshopDisplay ? `<tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Service Location / Bay</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(workshopDisplay)}</td></tr>` : '',
+    `<tr><td style="padding:10px 16px;color:#94a3b8;font-size:13px;">Assigned Technician</td><td style="padding:10px 16px;color:#f2b84b;font-weight:700;font-size:13px;">${escapeHtml(technicianName)}</td></tr>`,
+  ].filter(Boolean).join('');
+
+  const bodyHtml = `
+    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Car Service Booking Confirmed</h2>
+    <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
+      Hi ${escapeHtml(safeName)},<br /><br />
+      Good news! Your car service request on CarCareX has been confirmed by our service technician.
+    </p>
+    <p style="margin:0 0 8px;color:#f2b84b;font-weight:700;font-size:14px;">Booking Summary:</p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;background-color:#0f172a;border:1px solid rgba(217,164,65,0.35);border-radius:10px;">
+      ${summaryHtmlRows}
+    </table>
+    <p style="margin:0 0 8px;color:#ffffff;font-weight:700;font-size:14px;">What to expect next:</p>
+    <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.6;">
+      Please arrive 10–15 minutes before your scheduled time with your vehicle keys and registration details.<br /><br />
+      If you need to reschedule or add any extra work, please contact CarCareX Support.
+    </p>
+    <p style="margin:0;color:#cbd5e1;font-size:14px;">
+      Thank you for choosing CarCareX.<br />
+      <strong>CarCareX Team</strong>
+    </p>
+  `;
+
+  const html = wrapBrandedTemplate({
+    title: subject,
+    preheader: `Booking #${orderId} confirmed by ${technicianName}`,
+    bodyHtml,
+  });
+
+  const text = [
+    `Hi ${safeName},`,
+    '',
+    'Good news! Your car service request on CarCareX has been confirmed by our service technician.',
+    '',
+    'Booking Summary:',
+    ...summaryLines,
+    '',
+    'What to expect next:',
+    '',
+    'Please arrive 10–15 minutes before your scheduled time with your vehicle keys and registration details.',
+    '',
+    'If you need to reschedule or add any extra work, please contact CarCareX Support.',
+    '',
+    'Thank you for choosing CarCareX.',
+    '',
+    'CarCareX Team',
+  ].join('\n');
+
+  try {
+    let info;
+    if (customTestTransport) {
+      info = await customTestTransport({
+        from: process.env.GMAIL_USER || 'CarCareX <noreply@carcarex.local>',
+        to,
+        subject,
+        html,
+        text,
+        provider: 'gmail-smtp',
+      });
+    } else {
+      const gmailUser = (process.env.GMAIL_USER || '').trim();
+      const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
+      if (!gmailUser || !gmailPass) {
+        throw new Error('Gmail SMTP is not configured: GMAIL_USER or GMAIL_APP_PASSWORD is missing.');
+      }
+
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: gmailUser,
+          pass: gmailPass,
+        },
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
+      });
+
+      info = await transporter.sendMail({
+        from: `CarCareX <${gmailUser}>`,
+        to,
+        subject,
+        text,
+        html,
+      });
+    }
+
+    const messageId = info?.messageId || info?.id || null;
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Booking Notification',
+      status: 'Sent',
+      provider: 'gmail-smtp',
+      providerMessageId: messageId,
+    });
+    return { id: messageId, provider: 'gmail-smtp' };
+  } catch (err) {
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Booking Notification',
+      status: 'Failed',
+      provider: 'gmail-smtp',
+      errorMessage: err.message,
+    });
+    throw err;
+  }
+}
+
 module.exports = {
   sendEmail,
   sendVerificationOtpEmail,
   sendBookingAcceptedEmail,
+  sendBookingConfirmationViaGmail,
   sendTechnicianNewBookingEmail,
   setTestEmailTransport,
   isEmailProviderConfigured,

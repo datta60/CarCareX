@@ -39,9 +39,10 @@ const AppointmentSchema = new mongoose.Schema({
   acceptedByTechnicianId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   acceptedByTechnicianName: { type: String, default: null },
   acceptedAt: { type: Date, default: null },
+  confirmationEmailSent: { type: Boolean, default: false },
   acceptanceEmailStatus: {
     type: String,
-    enum: ['not_sent', 'sent', 'failed'],
+    enum: ['not_sent', 'pending', 'sending', 'sent', 'failed'],
     default: 'not_sent',
   },
   acceptanceEmailSentAt: { type: Date, default: null },

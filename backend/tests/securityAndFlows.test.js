@@ -272,6 +272,9 @@ async function runTests() {
 
     assert.strictEqual(accRes.status, 200);
     assert.strictEqual(accRes.data.status, 'Accepted');
+    assert.strictEqual(accRes.data.bookingAccepted, true);
+    assert.strictEqual(accRes.data.emailSent, true);
+    assert.strictEqual(accRes.data.confirmationEmailSent, true);
     assert.strictEqual(String(accRes.data.acceptedByTechnicianId), techUserId);
     assert.strictEqual(accRes.data.acceptedByTechnicianName, 'Reza Technician');
     assert.ok(accRes.data.acceptedAt);
@@ -281,11 +284,12 @@ async function runTests() {
     assert.strictEqual(sentEmails.length, beforeEmails + 1);
     const mail = sentEmails[sentEmails.length - 1];
     assert.strictEqual(mail.to, 'owner1@example.com');
-    assert.strictEqual(mail.subject, 'CarCareX – Your Service Booking Has Been Accepted!');
+    const expectedOrderId = String(bookingId1).slice(-8).toUpperCase();
+    assert.strictEqual(mail.subject, `Car Service Booking Confirmed - CarCareX (#${expectedOrderId})`);
     assert.ok(mail.text.includes('Reza Technician'));
-    assert.ok(mail.text.includes(bookingId1));
+    assert.ok(mail.text.includes(expectedOrderId));
     assert.ok(mail.text.includes('DHK-GHA-2231'));
-    assert.ok(mail.text.includes('Status: ACCEPTED'));
+    assert.ok(mail.text.includes('Booking Summary:'));
   });
 
   await test('B3. Repeated acceptance is rejected (409) and sends no duplicate email', async () => {
@@ -294,10 +298,11 @@ async function runTests() {
       status: 'Accepted',
     }, techToken);
     assert.strictEqual(dupRes.status, 409);
+    assert.strictEqual(dupRes.data.message, 'This booking has already been accepted by another technician.');
     assert.strictEqual(sentEmails.length, beforeEmails);
   });
 
-  await test('B4. Provider failure preserves Accepted status & retry succeeds without duplicates', async () => {
+  await test('B4. Provider failure preserves Accepted status, returns emailSent:false, & retry succeeds without duplicates', async () => {
     const bookRes2 = await req('POST', '/api/appointments', {
       vehicleId,
       serviceCategoryId: 'ac',
@@ -316,16 +321,113 @@ async function runTests() {
 
     assert.strictEqual(accRes2.status, 200);
     assert.strictEqual(accRes2.data.status, 'Accepted');
+    assert.strictEqual(accRes2.data.bookingAccepted, true);
+    assert.strictEqual(accRes2.data.emailSent, false);
+    assert.strictEqual(accRes2.data.confirmationEmailSent, false);
     assert.strictEqual(accRes2.data.acceptanceEmailStatus, 'failed');
     assert.ok(accRes2.data.acceptanceEmailError.includes('Simulated Resend API outage'));
 
     const retryRes = await req('POST', `/api/appointments/${bookingId2}/retry-acceptance-email`, {}, techToken);
     assert.strictEqual(retryRes.status, 200);
     assert.strictEqual(retryRes.data.appointment.acceptanceEmailStatus, 'sent');
+    assert.strictEqual(retryRes.data.appointment.confirmationEmailSent, true);
 
     // Second retry must be blocked (409)
     const retryDup = await req('POST', `/api/appointments/${bookingId2}/retry-acceptance-email`, {}, techToken);
     assert.strictEqual(retryDup.status, 409);
+  });
+
+  await test('B5. Concurrent two-technician acceptance: only one wins, one gets 409, only 1 email sent, & all 6 stages work', async () => {
+    // Register & verify a second technician
+    const regTech2 = await req('POST', '/api/auth/register', {
+      name: 'Second Technician',
+      email: 'tech2@example.com',
+      phone: '01822222222',
+      password: 'Password123!',
+      role: 'center',
+    });
+    assert.strictEqual(regTech2.status, 201);
+    const tech2Otp = extractOtp(sentEmails[sentEmails.length - 1]);
+    const verTech2 = await req('POST', '/api/auth/verify-otp', {
+      email: 'tech2@example.com',
+      otp: tech2Otp,
+    });
+    assert.strictEqual(verTech2.status, 200);
+    const tech2Token = verTech2.data.token;
+
+    const bookRes3 = await req('POST', '/api/appointments', {
+      vehicleId,
+      serviceCategoryId: 'ac',
+      serviceId: 'ac_master_service',
+      problemDescription: 'Concurrent race test booking',
+      scheduledDate: '2026-12-08',
+    }, ownerToken);
+    assert.strictEqual(bookRes3.status, 201);
+    const bookingId3 = bookRes3.data._id;
+
+    // Owner cannot accept booking (403)
+    const ownerAccept = await req('PUT', `/api/appointments/${bookingId3}/status`, { status: 'Accepted' }, ownerToken);
+    assert.strictEqual(ownerAccept.status, 403);
+
+    const emailsBefore = sentEmails.length;
+    const [r1, r2] = await Promise.all([
+      req('PUT', `/api/appointments/${bookingId3}/status`, { status: 'Accepted' }, techToken),
+      req('PUT', `/api/appointments/${bookingId3}/status`, { status: 'Accepted' }, tech2Token),
+    ]);
+
+    const statuses = [r1.status, r2.status].sort();
+    assert.deepStrictEqual(statuses, [200, 409], 'Exactly one technician must succeed (200) and one get 409');
+    assert.strictEqual(sentEmails.length, emailsBefore + 1, 'Only 1 confirmation email may be sent');
+
+    // Verify remaining 4 stages of 6-stage workflow work
+    const winnerToken = r1.status === 200 ? techToken : tech2Token;
+    for (const stage of ['Inspection', 'In Progress', 'Ready for Pickup', 'Completed']) {
+      const stRes = await req('PUT', `/api/appointments/${bookingId3}/status`, { status: stage }, winnerToken);
+      assert.strictEqual(stRes.status, 200);
+      assert.strictEqual(stRes.data.status, stage);
+    }
+
+    // B6: Retry concurrency, assigned-technician-only guard, and failed retry state preservation
+    const bookRes4 = await req('POST', '/api/appointments', {
+      vehicleId,
+      serviceCategoryId: 'ac',
+      serviceId: 'ac_master_service',
+      problemDescription: 'Concurrent retry guard booking',
+      scheduledDate: '2026-12-09',
+    }, ownerToken);
+    assert.strictEqual(bookRes4.status, 201);
+    const bookingId4 = bookRes4.data._id;
+
+    shouldFailEmail = true;
+    const initAcc4 = await req('PUT', `/api/appointments/${bookingId4}/status`, { status: 'Accepted' }, techToken);
+    assert.strictEqual(initAcc4.status, 200);
+    assert.strictEqual(initAcc4.data.acceptanceEmailStatus, 'failed');
+
+    // Different technician cannot retry another technician's booking (403)
+    const otherTechRetry = await req('POST', `/api/appointments/${bookingId4}/retry-acceptance-email`, {}, tech2Token);
+    assert.strictEqual(otherTechRetry.status, 403);
+
+    // Failed retry preserves Accepted status and original technician assignment
+    const failedRetry = await req('POST', `/api/appointments/${bookingId4}/retry-acceptance-email`, {}, techToken);
+    assert.strictEqual(failedRetry.status, 502);
+    assert.strictEqual(failedRetry.data.appointment.status, 'Accepted');
+    assert.strictEqual(String(failedRetry.data.appointment.acceptedByTechnicianId), techUserId);
+    assert.strictEqual(failedRetry.data.appointment.acceptanceEmailStatus, 'failed');
+    shouldFailEmail = false;
+
+    // Two simultaneous retries: exactly 1 succeeds (200), 1 gets 409, and only 1 email is sent
+    const retryEmailsBefore = sentEmails.length;
+    const [ret1, ret2] = await Promise.all([
+      req('POST', `/api/appointments/${bookingId4}/retry-acceptance-email`, {}, techToken),
+      req('POST', `/api/appointments/${bookingId4}/retry-acceptance-email`, {}, techToken),
+    ]);
+    const retryStatuses = [ret1.status, ret2.status].sort();
+    assert.deepStrictEqual(retryStatuses, [200, 409], 'Concurrent retries must allow exactly one 200 and reject duplicate with 409');
+    assert.strictEqual(sentEmails.length, retryEmailsBefore + 1, 'Concurrent retries must send only 1 email');
+
+    // Subsequent retry after confirmationEmailSent=true must return 409
+    const postSentRetry = await req('POST', `/api/appointments/${bookingId4}/retry-acceptance-email`, {}, techToken);
+    assert.strictEqual(postSentRetry.status, 409);
   });
 
   // ── C. SINGLE ADMIN SECURITY TESTS ───────────────────────

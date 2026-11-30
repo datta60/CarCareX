@@ -97,10 +97,10 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
         prev.map((a) => (a._id === appt._id ? updated : a))
       );
       if (newStatus === 'Accepted') {
-        if (updated.acceptanceEmailStatus === 'sent') {
-          showToast?.('Booking accepted & confirmation email sent to owner!', 'success');
-        } else if (updated.acceptanceEmailStatus === 'failed') {
-          showToast?.('Booking accepted, but confirmation email failed. You can retry from the row.', 'warning');
+        if (updated.emailSent === true || updated.acceptanceEmailStatus === 'sent') {
+          showToast?.('Booking accepted successfully. Confirmation email sent to the customer.', 'success');
+        } else if (updated.emailSent === false || updated.acceptanceEmailStatus === 'failed') {
+          showToast?.('Booking accepted successfully, but the confirmation email could not be sent. Please contact the administrator.', 'warning');
         } else {
           showToast?.('Booking accepted!', 'success');
         }
@@ -111,7 +111,14 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       setActiveAppt(null);
       setTechNote('');
     } catch (err) {
-      showToast?.(err.message || 'Failed to update status', 'error');
+      if (err?.status === 409) {
+        showToast?.('This booking has already been accepted by another technician.', 'warning');
+        setModalType(null);
+        setActiveAppt(null);
+        fetchDashboardData(false);
+      } else {
+        showToast?.(err.message || 'Failed to update status', 'error');
+      }
     } finally {
       setUpdating(false);
     }
