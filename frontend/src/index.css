@@ -1337,8 +1337,8 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 .auth-hero-branding {
-  flex: 0 1 54%;
-  max-width: 530px;
+  flex: 0 1 48%;
+  max-width: 440px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1346,13 +1346,13 @@ body.is-auth-page .main-container.auth-main-container {
 
 .auth-hero-headline {
   font-family: var(--font-headings);
-  font-size: clamp(2.4rem, 4.2vw, 3.5rem);
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
   font-weight: 800;
   color: #FFFFFF;
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-  margin-bottom: 20px;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.82);
 }
 
 .auth-hero-headline em {
@@ -1363,28 +1363,28 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 .auth-hero-sub {
-  font-size: 1.02rem;
-  line-height: 1.7;
+  font-size: 0.85rem;
+  line-height: 1.52;
   color: rgba(245, 247, 250, 0.88);
-  max-width: 500px;
-  margin-bottom: 34px;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  max-width: 430px;
+  margin-bottom: 12px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
 }
 
 .auth-hero-pills {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .auth-hero-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.82rem;
+  gap: 6px;
+  font-size: 0.74rem;
   font-weight: 600;
   color: #F5F7FA;
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: var(--radius-full);
   background: rgba(16, 24, 39, 0.65);
   backdrop-filter: blur(14px);
@@ -5480,12 +5480,12 @@ body.has-dashboard-video .stat-card.stat-theme-red:hover {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
-  margin-bottom: 14px;
+  gap: 4px;
+  margin-bottom: 8px;
 }
 
 .auth-hero-brand-tag {
-  font-size: 0.92rem;
+  font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #ffffff;
@@ -5494,14 +5494,14 @@ body.has-dashboard-video .stat-card.stat-theme-red:hover {
 
 .auth-hero-spec-tag {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.64rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: #38bdf8;
   background: rgba(14, 165, 233, 0.14);
   border: 1px solid rgba(56, 189, 248, 0.35);
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   backdrop-filter: blur(8px);
 }
@@ -5510,32 +5510,32 @@ body.has-dashboard-video .stat-card.stat-theme-red:hover {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 18px 0 20px;
+  gap: 10px;
+  margin: 10px 0 14px;
 }
 
 .auth-hero-book-btn {
-  height: 44px;
-  padding: 0 22px;
-  border-radius: 10px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9px;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  box-shadow: 0 8px 24px rgba(217, 164, 65, 0.32);
+  gap: 7px;
+  box-shadow: 0 6px 20px rgba(217, 164, 65, 0.32);
 }
 
 .auth-hero-call-btn {
   position: relative;
   isolation: isolate;
-  height: 44px;
-  padding: 0 20px;
-  border-radius: 10px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 9px;
   background: rgba(10, 15, 28, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #f8fafc;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
   display: inline-flex;
