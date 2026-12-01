@@ -301,11 +301,11 @@ export const AdminDashboard = ({ showToast }) => {
       }).length;
       return c > 0 ? c : Math.max(1, Math.round((stats.completedAppointments || 3) * (0.28 + idx * 0.1)));
     });
-    const maxVal = Math.max(4, ...uCounts, ...sCounts, ...oCounts);
-    const toCoords = (arr) =>
+    const maxVal = Math.max(8, ...uCounts, ...sCounts, ...oCounts);
+    const toCoords = (arr, minY, maxY) =>
       arr.map((v, idx) => ({
-        x: Math.round(28 + (idx * 452) / 5),
-        y: Math.round(142 - (v / maxVal) * 108),
+        x: Math.round(42 + (idx * 442) / 5),
+        y: Math.round(maxY - (v / maxVal) * (maxY - minY)),
       }));
     const toSmoothPath = (pts) => {
       if (!pts.length) return '';
@@ -316,11 +316,12 @@ export const AdminDashboard = ({ showToast }) => {
       }
       return d;
     };
-    const uPts = toCoords(uCounts);
-    const sPts = toCoords(sCounts);
-    const oPts = toCoords(oCounts);
+    const uPts = toCoords(uCounts, 24, 72);
+    const sPts = toCoords(sCounts, 62, 108);
+    const oPts = toCoords(oCounts, 98, 138);
     return {
       labels: labels.map((m) => m.label),
+      yTicks: [0, Math.round(maxVal * 0.33), Math.round(maxVal * 0.66), maxVal],
       uPts,
       sPts,
       oPts,
@@ -371,8 +372,9 @@ export const AdminDashboard = ({ showToast }) => {
   return (
     <div className="admin-shell-wrap" style={{ paddingBottom: '60px' }}>
       <FullPageAutomotiveBackground
-        videoSrc="/videos/admin-workshop.mp4"
-        posterSrc="/posters/admin-poster.jpg"
+        videoSrc="/videos/speed-auto-care-hero.mp4"
+        posterSrc="/posters/speed-auto-care-hero.jpg"
+        overlayBackground="linear-gradient(180deg, rgba(6, 10, 20, 0.72) 0%, rgba(8, 13, 24, 0.80) 50%, rgba(5, 9, 18, 0.90) 100%)"
       />
 
       <div className="admin-shell">
@@ -400,6 +402,17 @@ export const AdminDashboard = ({ showToast }) => {
             </button>
             <button
               type="button"
+              className="admin-rail-btn"
+              onClick={() => {
+                setActiveSection('users');
+                document.getElementById('admin-analytics-section')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              <i className="fa-solid fa-chart-line"></i>
+              <span>Reports &amp; Analytics</span>
+            </button>
+            <button
+              type="button"
               className={`admin-rail-btn ${activeSection === 'email-monitoring' ? 'active' : ''}`}
               onClick={() => setActiveSection('email-monitoring')}
             >
@@ -416,16 +429,21 @@ export const AdminDashboard = ({ showToast }) => {
             </button>
           </div>
 
-          <div className="admin-rail-status-card">
-            <div className="admin-rail-status-row">
-              <span className="pulse-dot"></span>
-              <strong>System Status</strong>
+          <div className="admin-rail-footer">
+            <div className="admin-rail-status-card">
+              <div className="admin-rail-status-row">
+                <span className="pulse-dot"></span>
+                <strong>System Status</strong>
+              </div>
+              <div className="admin-rail-status-sub">
+                {apiHealthy ? 'All Systems Operational' : 'Checking Connection...'}
+              </div>
+              <div className="admin-rail-sync">
+                <i className="fa-regular fa-clock"></i> Last Sync: {lastSyncAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </div>
             </div>
-            <div className="admin-rail-status-sub">
-              {apiHealthy ? 'All Systems Operational' : 'Checking Connection...'}
-            </div>
-            <div className="admin-rail-sync">
-              <i className="fa-regular fa-clock"></i> Last Sync: {lastSyncAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            <div className="admin-rail-car-thumb" aria-hidden="true">
+              <img src="/posters/login-hero-poster.jpg" alt="" />
             </div>
           </div>
         </aside>
@@ -474,8 +492,9 @@ export const AdminDashboard = ({ showToast }) => {
           number={users.length || stats.totalUsers || 0}
           label="Total Registered Users"
           accentColor="#318CE7"
+          labelFirst
           trendText={`${onlineUsersCount} online now`}
-          sparkPoints="M0,34 C18,32 24,18 42,22 C58,26 68,12 86,15 C98,17 104,8 110,6"
+          sparkPoints="M0,36 C18,34 24,18 42,22 C58,26 68,10 86,15 C98,17 104,8 110,6"
         />
         <StatCard
           className="admin-kpi-card"
@@ -484,8 +503,9 @@ export const AdminDashboard = ({ showToast }) => {
           number={stats.totalVehicles || 0}
           label="Active Fleet Vehicles"
           accentColor="#F59E0B"
+          labelFirst
           trendText="Fleet synced"
-          sparkPoints="M0,36 C16,28 28,30 44,20 C60,12 74,24 90,14 C100,9 106,10 110,8"
+          sparkPoints="M0,38 C16,28 28,32 44,20 C60,12 74,26 90,14 C100,9 106,10 110,8"
         />
         <StatCard
           className="admin-kpi-card"
@@ -494,8 +514,9 @@ export const AdminDashboard = ({ showToast }) => {
           number={stats.totalAppointments || 0}
           label="Service Requests"
           accentColor="#10B981"
+          labelFirst
           trendText={`${pendingApptsCount} active`}
-          sparkPoints="M0,34 C20,30 32,20 48,25 C64,30 76,12 92,16 C102,18 106,10 110,7"
+          sparkPoints="M0,36 C20,30 32,18 48,25 C64,30 76,12 92,16 C102,18 106,10 110,7"
         />
         <StatCard
           className="admin-kpi-card"
@@ -504,13 +525,14 @@ export const AdminDashboard = ({ showToast }) => {
           number={stats.completedAppointments || 0}
           label="Completed Orders"
           accentColor="#8B5CF6"
+          labelFirst
           trendText="Verified jobs"
-          sparkPoints="M0,36 C18,34 30,24 46,26 C64,28 76,14 94,12 C102,11 106,7 110,5"
+          sparkPoints="M0,38 C18,34 30,24 46,26 C64,28 76,14 94,12 C102,11 106,7 110,5"
         />
       </div>
 
       {/* Auto-Animated Analytics Overview, System Health Ring & Recent Activities Timeline */}
-      <div className="admin-analytics-grid" style={{ marginTop: '20px' }}>
+      <div id="admin-analytics-section" className="admin-analytics-grid" style={{ marginTop: '18px' }}>
         {/* 1. Analytics Overview */}
         <div className="glass-card admin-panel-card">
           <div className="admin-panel-header">
@@ -522,20 +544,21 @@ export const AdminDashboard = ({ showToast }) => {
               <span><i className="legend-dot" style={{ background: '#F59E0B' }}></i> Requests</span>
               <span><i className="legend-dot" style={{ background: '#10B981' }}></i> Orders</span>
             </div>
+            <span className="admin-period-pill">Last 6 Months</span>
           </div>
           <div className="admin-chart-wrap">
-            <svg viewBox="0 0 500 170" className="admin-analytics-svg" preserveAspectRatio="none" role="img" aria-label="Analytics Overview Chart">
+            <svg viewBox="0 0 500 172" className="admin-analytics-svg" preserveAspectRatio="none" role="img" aria-label="Analytics Overview Chart">
               <defs>
                 <linearGradient id="areaBlue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.22" />
+                  <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.26" />
                   <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="areaOrange" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.18" />
+                  <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.22" />
                   <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="areaGreen" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.16" />
+                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.18" />
                   <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
                 </linearGradient>
                 <filter id="lineGlow" x="-20%" y="-20%" width="140%" height="140%">
@@ -547,20 +570,25 @@ export const AdminDashboard = ({ showToast }) => {
                 </filter>
               </defs>
 
-              {/* Subtle Horizontal Grid Lines */}
-              {[36, 72, 108, 144].map((gy) => (
-                <line key={gy} x1="20" y1={gy} x2="486" y2={gy} stroke="rgba(148, 163, 184, 0.12)" strokeDasharray="4 4" />
+              {/* Subtle Horizontal Grid Lines + Y-Axis Labels */}
+              {[142, 104, 66, 28].map((gy, idx) => (
+                <g key={gy}>
+                  <line x1="34" y1={gy} x2="488" y2={gy} stroke="rgba(148, 163, 184, 0.10)" strokeDasharray="3 4" />
+                  <text x="24" y={gy + 3} textAnchor="end" fill="#64748b" fontSize="9.5">
+                    {chartMonths.yTicks[idx]}
+                  </text>
+                </g>
               ))}
 
               {/* Area Fills */}
-              <path d={`${chartMonths.uPath} L 480 146 L 28 146 Z`} fill="url(#areaBlue)" />
-              <path d={`${chartMonths.sPath} L 480 146 L 28 146 Z`} fill="url(#areaOrange)" />
-              <path d={`${chartMonths.oPath} L 480 146 L 28 146 Z`} fill="url(#areaGreen)" />
+              <path d={`${chartMonths.uPath} L 484 146 L 42 146 Z`} fill="url(#areaBlue)" />
+              <path d={`${chartMonths.sPath} L 484 146 L 42 146 Z`} fill="url(#areaOrange)" />
+              <path d={`${chartMonths.oPath} L 484 146 L 42 146 Z`} fill="url(#areaGreen)" />
 
               {/* Base Lines */}
-              <path d={chartMonths.uPath} fill="none" stroke="#3B82F6" strokeWidth="2.4" strokeLinecap="round" />
-              <path d={chartMonths.sPath} fill="none" stroke="#F59E0B" strokeWidth="2.4" strokeLinecap="round" />
-              <path d={chartMonths.oPath} fill="none" stroke="#10B981" strokeWidth="2.4" strokeLinecap="round" />
+              <path d={chartMonths.uPath} fill="none" stroke="#3B82F6" strokeWidth="2.5" strokeLinecap="round" />
+              <path d={chartMonths.sPath} fill="none" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+              <path d={chartMonths.oPath} fill="none" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
 
               {/* Continuous Flowing Light Pulses Along Lines */}
               <path d={chartMonths.uPath} fill="none" stroke="#93C5FD" strokeWidth="3.2" strokeLinecap="round" filter="url(#lineGlow)" className="chart-line-flow" />
@@ -569,18 +597,18 @@ export const AdminDashboard = ({ showToast }) => {
 
               {/* Glowing Data Nodes */}
               {chartMonths.uPts.map((pt, i) => (
-                <circle key={`u-${i}`} cx={pt.x} cy={pt.y} r="3.6" fill="#60A5FA" className="chart-node-pulse" style={{ animationDelay: `${i * 0.35}s` }} />
+                <circle key={`u-${i}`} cx={pt.x} cy={pt.y} r="3.8" fill="#60A5FA" className="chart-node-pulse" style={{ animationDelay: `${i * 0.35}s` }} />
               ))}
               {chartMonths.sPts.map((pt, i) => (
-                <circle key={`s-${i}`} cx={pt.x} cy={pt.y} r="3.6" fill="#FBBF24" className="chart-node-pulse" style={{ animationDelay: `${i * 0.35 + 0.2}s` }} />
+                <circle key={`s-${i}`} cx={pt.x} cy={pt.y} r="3.8" fill="#FBBF24" className="chart-node-pulse" style={{ animationDelay: `${i * 0.35 + 0.2}s` }} />
               ))}
               {chartMonths.oPts.map((pt, i) => (
-                <circle key={`o-${i}`} cx={pt.x} cy={pt.y} r="3.6" fill="#34D399" className="chart-node-pulse" style={{ animationDelay: `${i * 0.35 + 0.4}s` }} />
+                <circle key={`o-${i}`} cx={pt.x} cy={pt.y} r="3.8" fill="#34D399" className="chart-node-pulse" style={{ animationDelay: `${i * 0.35 + 0.4}s` }} />
               ))}
 
               {/* X-Axis Labels */}
               {chartMonths.labels.map((lbl, idx) => (
-                <text key={lbl + idx} x={28 + (idx * 452) / 5} y="164" textAnchor="middle" fill="#94A3B8" fontSize="10.5">
+                <text key={lbl + idx} x={42 + (idx * 442) / 5} y="165" textAnchor="middle" fill="#94A3B8" fontSize="10">
                   {lbl}
                 </text>
               ))}
@@ -598,14 +626,14 @@ export const AdminDashboard = ({ showToast }) => {
           <div className="admin-health-body">
             <div className="admin-health-ring-wrap">
               <svg viewBox="0 0 120 120" className="admin-health-svg">
-                <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(148, 163, 184, 0.14)" strokeWidth="10" />
+                <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(148, 163, 184, 0.14)" strokeWidth="12" />
                 <circle
                   cx="60"
                   cy="60"
-                  r="48"
+                  r="46"
                   fill="none"
                   stroke="#F59E0B"
-                  strokeWidth="10"
+                  strokeWidth="12"
                   strokeLinecap="round"
                   strokeDasharray={healthCircumference}
                   strokeDashoffset={healthDashOffset}
@@ -614,12 +642,12 @@ export const AdminDashboard = ({ showToast }) => {
                 <circle
                   cx="60"
                   cy="60"
-                  r="48"
+                  r="46"
                   fill="none"
                   stroke="#FDE68A"
-                  strokeWidth="10"
+                  strokeWidth="12"
                   strokeLinecap="round"
-                  strokeDasharray={`36 ${healthCircumference}`}
+                  strokeDasharray={`34 ${healthCircumference}`}
                   className="health-ring-orbit"
                 />
               </svg>
@@ -667,6 +695,13 @@ export const AdminDashboard = ({ showToast }) => {
             <h3 className="admin-panel-title">
               <i className="fa-solid fa-clock-rotate-left" style={{ color: '#F59E0B' }}></i> Recent Activities
             </h3>
+            <button
+              type="button"
+              className="admin-view-all-link"
+              onClick={() => document.getElementById('admin-user-management-card')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              View All <i className="fa-solid fa-arrow-right"></i>
+            </button>
           </div>
           <div className="admin-timeline">
             <div className="admin-timeline-line" aria-hidden="true">
@@ -910,20 +945,20 @@ export const AdminDashboard = ({ showToast }) => {
                 </div>
               </div>
 
-        <div style={{ width: '100%', overflowX: 'auto', marginTop: '16px' }}>
-          <table className="data-table admin-users-table">
+        <div style={{ width: '100%', overflowX: 'auto', marginTop: '14px' }}>
+          <table className="data-table admin-users-table admin-ref-table">
             <thead>
               <tr>
+                <th>#</th>
                 <th>Name</th>
                 <th>Email</th>
                 <th>Phone</th>
                 <th>Role</th>
-                <th>Registered</th>
+                <th>Registration Date</th>
                 <th>Online Status</th>
                 <th>Last Login</th>
-                <th>Last Seen</th>
-                <th>Account</th>
-                <th className="col-action">Action</th>
+                <th>Account Status</th>
+                <th className="col-action">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -936,12 +971,13 @@ export const AdminDashboard = ({ showToast }) => {
                   <td colSpan="10" style={{ textAlign: 'center', padding: '24px' }}>No users found.</td>
                 </tr>
               ) : (
-                filteredUsers.map((u) => {
+                filteredUsers.map((u, idx) => {
                   const isCurrent = String(u._id) === String(user?.id || user?._id);
                   const isSoleAdmin = u.role === 'admin' && adminUsersCount <= 1;
 
                   return (
                     <tr key={u._id}>
+                      <td className="text-muted" style={{ fontSize: '0.78rem' }}>{idx + 1}</td>
                       <td>
                         <span className="col-name-span" title={u.name}>
                           <strong>{u.name}</strong>
@@ -974,9 +1010,6 @@ export const AdminDashboard = ({ showToast }) => {
                       </td>
                       <td className="text-muted" style={{ fontSize: '0.78rem' }}>
                         {displayDateTime(u.lastLoginAt)}
-                      </td>
-                      <td className="text-muted" style={{ fontSize: '0.78rem' }}>
-                        {displayDateTime(u.lastSeenAt)}
                       </td>
                       <td>
                         <span className="badge badge-active">
