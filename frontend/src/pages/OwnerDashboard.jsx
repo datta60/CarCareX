@@ -458,22 +458,25 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
       <AutomotiveHero
         videoSrc="/videos/owner-driving.mp4"
         posterSrc="/posters/owner-poster.jpg"
-        badgeText="CarCareX Garage Portal"
+        badgeText={t('CarCareX Garage Portal', 'CarCareX গ্যারেজ পোর্টাল')}
         badgeIcon="fa-car-side"
-        roleTag="Vehicle Owner"
-        title={`Welcome back, ${user?.name || 'Owner'}`}
-        subtitle="Manage your registered vehicles, track live workshop telemetry, and schedule certified servicing with upfront price transparency."
+        roleTag={t('Vehicle Owner', 'গাড়ির মালিক')}
+        title={t(`Welcome back, ${user?.name || 'Owner'}`, `স্বাগতম, ${user?.name || 'মালিক'}`)}
+        subtitle={t(
+          'Manage your registered vehicles, track live workshop telemetry, and schedule certified servicing with upfront price transparency.',
+          'আপনার নিবন্ধিত গাড়ি পরিচালনা করুন, লাইভ ওয়ার্কশপ আপডেট দেখুন এবং স্বচ্ছ মূল্যে সার্টিফায়েড সার্ভিসিং বুক করুন।'
+        )}
         animationType="road-drive"
         actions={
           <>
             <button className="btn btn-secondary" onClick={() => setModalType('edit-profile')}>
-              <i className="fa-solid fa-user-gear"></i> Edit Profile
+              <i className="fa-solid fa-user-gear"></i> {t('Edit Profile', 'প্রোফাইল সম্পাদনা')}
             </button>
             <button className="btn btn-secondary" onClick={() => onNavigate('/services')}>
-              <i className="fa-solid fa-tags"></i> Services & Price List
+              <i className="fa-solid fa-tags"></i> {t('Services & Price List', 'সার্ভিস ও মূল্য তালিকা')}
             </button>
             <button className="btn btn-secondary" onClick={() => { resetVehicleForm(); setModalType('add-vehicle'); }}>
-              <i className="fa-solid fa-car"></i> Add Vehicle
+              <i className="fa-solid fa-car"></i> {t('Add Vehicle', 'গাড়ি যোগ করুন')}
             </button>
             <button
               className="btn btn-primary"
@@ -492,7 +495,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
                 setModalType('book-appointment');
               }}
             >
-              <i className="fa-solid fa-calendar-check"></i> Book Service
+              <i className="fa-solid fa-calendar-check"></i> {t('Book Service', 'সার্ভিস বুক করুন')}
             </button>
           </>
         }
@@ -524,7 +527,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
         <StatCard
           icon="fa-car-side"
           number={vehicles.length}
-          label="Registered Vehicles"
+          label={t('Registered Vehicles', 'নিবন্ধিত গাড়ি')}
           accentColor="#EAB308"
           cardTheme="gold"
           bgImage="/images/owner-cards/registered-vehicles.jpg"
@@ -532,7 +535,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
         <StatCard
           icon="fa-screwdriver-wrench"
           number={activeAppts.length}
-          label="Active Services"
+          label={t('Active Services', 'চলমান সার্ভিস')}
           accentColor="#F97316"
           cardTheme="orange"
           bgImage="/images/owner-cards/active-services.jpg"
@@ -540,7 +543,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
         <StatCard
           icon="fa-circle-check"
           number={completedAppts.length}
-          label="Completed Services"
+          label={t('Completed Services', 'সম্পন্ন সার্ভিস')}
           accentColor="#3B82F6"
           cardTheme="blue"
           bgImage="/images/owner-cards/completed-services.jpg"
@@ -556,12 +559,12 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
               setModalType('urgent-alerts');
             }
           }}
-          title="Click to view urgent alerts"
+          title={t('Click to view urgent alerts', 'জরুরি সতর্কতা দেখতে ক্লিক করুন')}
         >
           <StatCard
             icon="fa-triangle-exclamation"
             number={unreadUrgentAlerts.length}
-            label="Urgent Alerts"
+            label={t('Urgent Alerts', 'জরুরি সতর্কতা')}
             accentColor="#EF4444"
             cardTheme="red"
             className={hasUnreadUrgentAlerts ? 'is-alert-active' : 'is-alert-idle'}
@@ -598,17 +601,20 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-gold)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <i className="fa-solid fa-tags"></i> Upfront Workshop Pricing
+                  <i className="fa-solid fa-tags"></i> {t('Upfront Workshop Pricing', 'স্বচ্ছ ওয়ার্কশপ মূল্য')}
                 </div>
                 <h3 style={{ margin: '4px 0 0 0', fontSize: '1.05rem', color: 'var(--color-charcoal)' }}>
-                  View Complete Services & Price Catalogue
+                  {t('View Complete Services & Price Catalogue', 'সম্পূর্ণ সার্ভিস ও মূল্য তালিকা দেখুন')}
                 </h3>
                 <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: 'var(--color-muted)' }}>
-                  Check verified rates for Car Wash, Detailing, Oil Change, AC, Brakes, and Diagnostics before booking.
+                  {t(
+                    'Check verified rates for Car Wash, Detailing, Oil Change, AC, Brakes, and Diagnostics before booking.',
+                    'বুকিংয়ের আগে কার ওয়াশ, ডিটেইলিং, অয়েল চেঞ্জ, এসি, ব্রেক এবং ডায়াগনস্টিকসের যাচাইকৃত মূল্য দেখুন।'
+                  )}
                 </p>
               </div>
               <button className="btn btn-secondary btn-sm" onClick={() => onNavigate('/services')}>
-                <i className="fa-solid fa-eye" style={{ marginRight: '5px' }}></i> View Price List
+                <i className="fa-solid fa-eye" style={{ marginRight: '5px' }}></i> {t('View Price List', 'মূল্য তালিকা দেখুন')}
               </button>
             </div>
           </div>
@@ -616,7 +622,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
           {/* Vehicles Garage */}
           <div className="glass-card" style={{ marginBottom: '24px' }}>
             <h2 className="section-title">
-              <i className="fa-solid fa-car-side"></i> My Garage
+              <i className="fa-solid fa-car-side"></i> {t('My Garage', 'আমার গ্যারেজ')}
             </h2>
             {fetchError ? (
               <div style={{ textAlign: 'center', padding: '24px' }}>
@@ -749,7 +755,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
           <div className="glass-card" style={{ marginBottom: '24px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <h2 className="section-title" style={{ margin: 0 }}>
-                <i className="fa-solid fa-comments"></i> Service Support
+                <i className="fa-solid fa-comments"></i> {t('Service Support', 'সার্ভিস সাপোর্ট')}
               </h2>
               {unreadCount > 0 && (
                 <span className="nav-unread-badge" style={{ margin: 0 }}>
@@ -758,11 +764,11 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
               )}
             </div>
             <p style={{ fontSize: '0.85rem', color: 'var(--color-muted)', marginBottom: '16px' }}>
-              Need help or have questions? Chat directly with CarCareX Central Workshop.
+              {t('Need help or have questions? Chat directly with CarCareX Central Workshop.', 'সাহায্য বা প্রশ্ন আছে? সরাসরি CarCareX সেন্ট্রাল ওয়ার্কশপের সাথে চ্যাট করুন।')}
             </p>
             <button className="btn btn-secondary btn-block" onClick={() => onNavigate('/messages')}>
-              <i className="fa-solid fa-message"></i> Open Portal Chat
-              {unreadCount > 0 && ` (${unreadCount} unread)`}
+              <i className="fa-solid fa-message"></i> {t('Open Portal Chat', 'পোর্টাল চ্যাট খুলুন')}
+              {unreadCount > 0 && ` (${unreadCount} ${t('unread', 'অপঠিত')})`}
             </button>
           </div>
 

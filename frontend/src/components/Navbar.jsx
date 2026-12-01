@@ -47,9 +47,9 @@ export const Navbar = ({ currentPath, onNavigate }) => {
   };
 
   const getRoleDisplay = (role) => {
-    if (role === 'center') return 'Service Technician';
-    if (role === 'admin') return 'System Admin';
-    return 'Vehicle Owner';
+    if (role === 'center') return t('Service Technician', 'সার্ভিস টেকনিশিয়ান');
+    if (role === 'admin') return t('System Admin', 'সিস্টেম অ্যাডমিন');
+    return t('Vehicle Owner', 'গাড়ির মালিক');
   };
 
   const getRoleIcon = (role) => {
@@ -140,7 +140,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
                   aria-pressed={lang === 'bn'}
                 >
                   <span className="lang-wheel-track-label">
-                    {lang === 'en' ? 'EN' : 'বাংলা'}
+                    {lang === 'en' ? 'বাংলা' : 'ENGLISH'}
                   </span>
                   <span className="lang-wheel-knob" aria-hidden="true">
                     <svg viewBox="0 0 64 64" width="100%" height="100%">

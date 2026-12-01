@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import API from '../api/client';
 import StatCard from '../components/StatCard';
 import Modal from '../components/Modal';
@@ -11,6 +12,7 @@ const ADMIN_BG_MEDIA = [
 
 export const AdminDashboard = ({ showToast }) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [users, setUsers] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [stats, setStats] = useState({ totalUsers: 0, totalVehicles: 0, totalAppointments: 0, completedAppointments: 0 });
@@ -503,10 +505,10 @@ export const AdminDashboard = ({ showToast }) => {
           style={{ '--shine-delay': '0s' }}
           icon="fa-users"
           number={users.length || stats.totalUsers || 0}
-          label="Total Registered Users"
+          label={t('Total Registered Users', 'মোট নিবন্ধিত ব্যবহারকারী')}
           accentColor="#318CE7"
           labelFirst
-          trendText={`${onlineUsersCount} online now`}
+          trendText={`${onlineUsersCount} ${t('online now', 'অনলাইনে আছেন')}`}
           sparkPoints="M0,36 C18,34 24,18 42,22 C58,26 68,10 86,15 C98,17 104,8 110,6"
         />
         <StatCard
@@ -514,10 +516,10 @@ export const AdminDashboard = ({ showToast }) => {
           style={{ '--shine-delay': '1.5s' }}
           icon="fa-car-side"
           number={stats.totalVehicles || 0}
-          label="Active Fleet Vehicles"
+          label={t('Active Fleet Vehicles', 'সক্রিয় ফ্লিট গাড়ি')}
           accentColor="#F59E0B"
           labelFirst
-          trendText="Fleet synced"
+          trendText={t('Fleet synced', 'ফ্লিট সিঙ্ক হয়েছে')}
           sparkPoints="M0,38 C16,28 28,32 44,20 C60,12 74,26 90,14 C100,9 106,10 110,8"
         />
         <StatCard
@@ -525,10 +527,10 @@ export const AdminDashboard = ({ showToast }) => {
           style={{ '--shine-delay': '3s' }}
           icon="fa-wrench"
           number={stats.totalAppointments || 0}
-          label="Service Requests"
+          label={t('Service Requests', 'সার্ভিস অনুরোধ')}
           accentColor="#10B981"
           labelFirst
-          trendText={`${pendingApptsCount} active`}
+          trendText={`${pendingApptsCount} ${t('active', 'চলমান')}`}
           sparkPoints="M0,36 C20,30 32,18 48,25 C64,30 76,12 92,16 C102,18 106,10 110,7"
         />
         <StatCard
@@ -536,10 +538,10 @@ export const AdminDashboard = ({ showToast }) => {
           style={{ '--shine-delay': '4.5s' }}
           icon="fa-circle-check"
           number={stats.completedAppointments || 0}
-          label="Completed Orders"
+          label={t('Completed Orders', 'সম্পন্ন অর্ডার')}
           accentColor="#8B5CF6"
           labelFirst
-          trendText="Verified jobs"
+          trendText={t('Verified jobs', 'যাচাইকৃত কাজ')}
           sparkPoints="M0,38 C18,34 30,24 46,26 C64,28 76,14 94,12 C102,11 106,7 110,5"
         />
       </div>
@@ -749,31 +751,31 @@ export const AdminDashboard = ({ showToast }) => {
                 <StatCard
                   icon="fa-paper-plane"
                   number={emailStats.totalOtpEmailsSent || 0}
-                  label="Total OTP Emails Sent"
+                  label={t('Total OTP Emails Sent', 'মোট পাঠানো ওটিপি ইমেইল')}
                   accentColor="#318CE7"
                 />
                 <StatCard
                   icon="fa-envelope-circle-check"
                   number={emailStats.successfullySent || 0}
-                  label="Successfully Sent"
+                  label={t('Successfully Sent', 'সফলভাবে পাঠানো হয়েছে')}
                   accentColor="var(--color-success)"
                 />
                 <StatCard
                   icon="fa-triangle-exclamation"
                   number={emailStats.failedEmails || 0}
-                  label="Failed Emails"
+                  label={t('Failed Emails', 'ব্যর্থ ইমেইল')}
                   accentColor="var(--color-danger)"
                 />
                 <StatCard
                   icon="fa-user-check"
                   number={emailStats.verifiedAccounts || 0}
-                  label="Verified Accounts"
+                  label={t('Verified Accounts', 'যাচাইকৃত অ্যাকাউন্ট')}
                   accentColor="var(--color-gold)"
                 />
                 <StatCard
                   icon="fa-user-clock"
                   number={emailStats.pendingVerification || 0}
-                  label="Pending Verification"
+                  label={t('Pending Verification', 'যাচাই বাকি')}
                   accentColor="var(--color-warning)"
                 />
               </div>
