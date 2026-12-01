@@ -6,7 +6,7 @@ import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackgr
 /**
  * Interactive 3D Tilt Glass Card with dynamic cursor-tracked glare.
  */
-const TiltGlassCard = ({ children, className = '', onClick, role, tabIndex, onKeyDown }) => {
+const TiltGlassCard = ({ children, className = '', glowColor = '#F59E0B', watermark, style, onClick, role, tabIndex, onKeyDown }) => {
   const cardRef = useRef(null);
   const glareRef = useRef(null);
 
@@ -21,16 +21,15 @@ const TiltGlassCard = ({ children, className = '', onClick, role, tabIndex, onKe
     const y = e.clientY - rect.top;
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    const maxRotation = 12;
+    const maxRotation = 11;
     const rotateY = ((x - centerX) / centerX) * maxRotation;
     const rotateX = ((centerY - y) / centerY) * maxRotation;
 
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
-    card.style.boxShadow = `${-rotateY}px ${rotateX + 10}px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(245, 158, 11, 0.16)`;
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.025, 1.025, 1.025)`;
 
     const glareX = (x / rect.width) * 100;
     const glareY = (y / rect.height) * 100;
-    glare.style.opacity = '0.22';
+    glare.style.opacity = '0.20';
     glare.style.background = `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.85), transparent 62%)`;
   };
 
@@ -39,7 +38,6 @@ const TiltGlassCard = ({ children, className = '', onClick, role, tabIndex, onKe
     const glare = glareRef.current;
     if (card) {
       card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-      card.style.boxShadow = '';
     }
     if (glare) {
       glare.style.opacity = '0';
@@ -49,7 +47,8 @@ const TiltGlassCard = ({ children, className = '', onClick, role, tabIndex, onKe
   return (
     <div
       ref={cardRef}
-      className={`tilt-glass-card ${className}`.trim()}
+      className={`tilt-glass-card pin-glow-card ${className}`.trim()}
+      style={{ '--card-glow': glowColor, ...style }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
@@ -57,6 +56,9 @@ const TiltGlassCard = ({ children, className = '', onClick, role, tabIndex, onKe
       tabIndex={tabIndex}
       onKeyDown={onKeyDown}
     >
+      {watermark && (
+        <span className="pin-card-watermark" aria-hidden="true">{watermark}</span>
+      )}
       <div ref={glareRef} className="tilt-glass-glare" aria-hidden="true" />
       <div className="tilt-glass-inner">{children}</div>
     </div>
@@ -307,7 +309,7 @@ export const AboutPage = ({ onNavigate }) => {
             </div>
           </section>
 
-          {/* 2. Track Record Horizontal Strip ("What we've done since 2017" — 4s Time Machine) */}
+          {/* 2. Track Record Horizontal Strip ("What we've done since 2017" — 4s Time Machine + Pin Glow Cards) */}
           <section className="glass-card about-stats-strip">
             <div className="about-stats-strip-head">
               <span>{t('What we’ve done since 2017', '২০১৭ সাল থেকে আমাদের অর্জন')}</span>
@@ -315,22 +317,27 @@ export const AboutPage = ({ onNavigate }) => {
             </div>
             <div className="about-stats-strip-grid">
               {[
-                { target: 9, suffix: '+', label: t('Years of Experience', 'বছরের অভিজ্ঞতা') },
-                { target: 20, suffix: 'K+', label: t('Cars Serviced', 'গাড়ি সার্ভিস') },
-                { target: 35, suffix: '+', label: t('Service Categories', 'সার্ভিস ক্যাটাগরি') },
-                { target: 14, suffix: 'K+', label: t('Happy Clients', 'সন্তুষ্ট গ্রাহক') },
+                { target: 9, suffix: '+', wm: '9+', glow: '#F5C451', label: t('Years of Experience', 'বছরের অভিজ্ঞতা') },
+                { target: 20, suffix: 'K+', wm: '20K', glow: '#94A3B8', label: t('Cars Serviced', 'গাড়ি সার্ভিস') },
+                { target: 35, suffix: '+', wm: '35+', glow: '#E07A5F', label: t('Service Categories', 'সার্ভিস ক্যাটাগরি') },
+                { target: 14, suffix: 'K+', wm: '14K', glow: '#38BDF8', label: t('Happy Clients', 'সন্তুষ্ট গ্রাহক') },
               ].map((stat) => (
-                <div key={stat.label} className="about-strip-stat">
+                <TiltGlassCard
+                  key={stat.label}
+                  className="about-strip-stat pin-stat-box"
+                  glowColor={stat.glow}
+                  watermark={stat.wm}
+                >
                   <div className="about-strip-num">
                     <TimeMachineCounter target={stat.target} suffix={stat.suffix} />
                   </div>
                   <div className="about-strip-label">{stat.label}</div>
-                </div>
+                </TiltGlassCard>
               ))}
             </div>
           </section>
 
-          {/* 3. Who We Are — 3D Tilt Glass Bento Grid with Colorful Emoji/Icon Badges */}
+          {/* 3. Who We Are — Pin Bottom-Glow 3D Glass Bento Grid with Colorful Emoji/Icon Badges */}
           <section className="about-bento-section">
             <div className="about-section-head">
               <div>
@@ -352,7 +359,7 @@ export const AboutPage = ({ onNavigate }) => {
                 {
                   num: '01',
                   emoji: '🎯',
-                  accent: '#F59E0B',
+                  accent: '#F5C451',
                   title: t('Our Aim', 'আমাদের লক্ষ্য'),
                   desc: 'Deliver a consistently high standard of service and, wherever possible, exceed what our customers expect from a Dhaka workshop.',
                   cta: 'Explore services',
@@ -361,7 +368,7 @@ export const AboutPage = ({ onNavigate }) => {
                 {
                   num: '02',
                   emoji: '👁️',
-                  accent: '#38BDF8',
+                  accent: '#CBD5E1',
                   title: t('Our Vision', 'আমাদের ভিশন'),
                   desc: 'To be Bangladesh’s market leader in hybrid and electric vehicle service — solving every kind of vehicle problem under one roof.',
                   cta: 'Inside our workshop',
@@ -370,7 +377,7 @@ export const AboutPage = ({ onNavigate }) => {
                 {
                   num: '03',
                   emoji: '🤝',
-                  accent: '#10B981',
+                  accent: '#E07A5F',
                   title: t('Our Mission', 'আমাদের মিশন'),
                   desc: 'Keep people moving, without disruption. Reliable, hassle-free service — with warranties, manufacturer-spec parts, and honest pricing.',
                   cta: 'Genuine parts',
@@ -379,7 +386,7 @@ export const AboutPage = ({ onNavigate }) => {
                 {
                   num: '04',
                   emoji: '⚡',
-                  accent: '#3B82F6',
+                  accent: '#38BDF8',
                   title: t('Hybrid & EV Mastery', 'হাইব্রিড ও ইভি দক্ষতা'),
                   desc: 'Advanced capabilities for Toyota, Honda, Lexus, Nissan & Mazda — hybrid battery refurbishment, inverter cooling, and ABS brake boosters.',
                   cta: 'View packages',
@@ -388,14 +395,19 @@ export const AboutPage = ({ onNavigate }) => {
                 {
                   num: '05',
                   emoji: '🛠️',
-                  accent: '#A855F7',
+                  accent: '#A78BFA',
                   title: t('Dealer-Level Facility', 'ডিলার-লেভেল ওয়ার্কশপ'),
                   desc: 'Purpose-built bay on Madani Avenue equipped with two-post hydraulic lifters, a full denting & painting booth, digital wheel balancer, and scanners.',
                   cta: 'Watch real jobs',
                   onCta: () => setActiveSection('videos'),
                 },
               ].map((card) => (
-                <TiltGlassCard key={card.num} className="glass-card about-bento-card">
+                <TiltGlassCard
+                  key={card.num}
+                  className="glass-card about-bento-card"
+                  glowColor={card.accent}
+                  watermark={card.num}
+                >
                   <div className="about-bento-top">
                     <div
                       className="about-bento-emoji-badge"
@@ -407,7 +419,6 @@ export const AboutPage = ({ onNavigate }) => {
                     >
                       <span role="img" aria-hidden="true">{card.emoji}</span>
                     </div>
-                    <div className="about-bento-num" style={{ color: card.accent }}>{card.num}</div>
                   </div>
                   <h3>{card.title}</h3>
                   <p>{card.desc}</p>
@@ -425,7 +436,7 @@ export const AboutPage = ({ onNavigate }) => {
               ))}
 
               {/* 6th Accent Quote Card with 3D Tilt */}
-              <TiltGlassCard className="about-bento-quote-card">
+              <TiltGlassCard className="about-bento-quote-card" glowColor="#FDE68A" watermark="SAC">
                 <div className="about-quote-mark">“</div>
                 <p className="about-quote-highlight">
                   Customer satisfaction, transparency, and honest service are at the core of everything we do at Speed Auto Care.
@@ -435,7 +446,7 @@ export const AboutPage = ({ onNavigate }) => {
             </div>
           </section>
 
-          {/* 4. Our Workshop in 100 Feet, Notunbazar, Dhaka (Full Uncropped Photos + 3D Tilt Cards) */}
+          {/* 4. Our Workshop in 100 Feet, Notunbazar, Dhaka (Equal-Size Uncropped Frames + Pin Glow Cards) */}
           <section className="glass-card about-workshop-section">
             <div className="about-section-head" style={{ marginBottom: '18px' }}>
               <div>
@@ -454,45 +465,54 @@ export const AboutPage = ({ onNavigate }) => {
 
             <div className="about-storefront-duo">
               {[
-                { src: `${BASE_IMG}/front_view_of_garage_main.jpeg`, caption: 'Speed Auto Care storefront on Madani Avenue, 100 Feet, Notunbazar, Dhaka' },
-                { src: `${BASE_IMG}/front_view_of_garage_from_side_angle.jpeg`, caption: 'Side-angle view of the Speed Auto Care workshop' },
+                { src: `${BASE_IMG}/front_view_of_garage_main.jpeg`, caption: 'Speed Auto Care storefront on Madani Avenue, 100 Feet, Notunbazar, Dhaka', glow: '#F5C451' },
+                { src: `${BASE_IMG}/front_view_of_garage_from_side_angle.jpeg`, caption: 'Side-angle view of the Speed Auto Care workshop', glow: '#38BDF8' },
               ].map((img) => (
                 <TiltGlassCard
                   key={img.src}
                   className="about-storefront-card"
+                  glowColor={img.glow}
                   onClick={() => setSelectedPhoto(img)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => e.key === 'Enter' && setSelectedPhoto(img)}
                 >
-                  <img src={img.src} alt={img.caption} loading="lazy" />
+                  <div className="about-photo-frame about-photo-frame-duo">
+                    <img src={img.src} alt={img.caption} loading="lazy" />
+                  </div>
                   <div className="about-storefront-caption">{img.caption}</div>
                 </TiltGlassCard>
               ))}
             </div>
 
             <div className="about-showcase-strip">
-              {WORKSHOP_SHOWCASE.map((item) => (
-                <TiltGlassCard
-                  key={item.title}
-                  className="about-showcase-card"
-                  onClick={() => setSelectedPhoto({ src: item.src, caption: `${item.title} — ${item.subtitle}` })}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && setSelectedPhoto({ src: item.src, caption: `${item.title} — ${item.subtitle}` })}
-                >
-                  <img src={item.src} alt={item.title} loading="lazy" />
-                  <div className="about-showcase-foot">
-                    <div>
-                      <strong>{item.title}</strong>
-                      <span>{item.subtitle}</span>
+              {WORKSHOP_SHOWCASE.map((item, idx) => {
+                const glows = ['#F5C451', '#CBD5E1', '#10B981', '#E07A5F'];
+                return (
+                  <TiltGlassCard
+                    key={item.title}
+                    className="about-showcase-card"
+                    glowColor={glows[idx % glows.length]}
+                    onClick={() => setSelectedPhoto({ src: item.src, caption: `${item.title} — ${item.subtitle}` })}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === 'Enter' && setSelectedPhoto({ src: item.src, caption: `${item.title} — ${item.subtitle}` })}
+                  >
+                    <div className="about-photo-frame about-photo-frame-quad">
+                      <img src={item.src} alt={item.title} loading="lazy" />
                     </div>
-                    <span className="about-circle-arrow">
-                      <i className="fa-solid fa-arrow-up-right-from-square"></i>
-                    </span>
-                  </div>
-                </TiltGlassCard>
-              ))}
+                    <div className="about-showcase-foot">
+                      <div>
+                        <strong>{item.title}</strong>
+                        <span>{item.subtitle}</span>
+                      </div>
+                      <span className="about-circle-arrow">
+                        <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                      </span>
+                    </div>
+                  </TiltGlassCard>
+                );
+              })}
             </div>
           </section>
 

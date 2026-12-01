@@ -4436,22 +4436,55 @@ body.has-dashboard-video .badge-completed {
   gap: 16px;
 }
 
-/* 3D Tilt Glass Card + Glare + Colorful Emoji Badges + Time Machine */
+/* 3D Tilt Glass Card + Pin Bottom-Glow Illuminated Rim + Watermark */
 .tilt-glass-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, rgba(17, 25, 45, 0.78), rgba(9, 14, 28, 0.88)) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(
+    180deg,
+    rgba(17, 20, 30, 0.88) 0%,
+    rgba(12, 15, 24, 0.94) 64%,
+    color-mix(in srgb, var(--card-glow, #f59e0b) 24%, #0c1018) 100%
+  ) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--card-glow, #f59e0b) 28%, rgba(255, 255, 255, 0.14)) !important;
+  box-shadow:
+    inset 0 -16px 32px -12px color-mix(in srgb, var(--card-glow, #f59e0b) 52%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 34px -8px rgba(0, 0, 0, 0.55);
   transform-style: preserve-3d;
   transition: transform 0.14s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
   cursor: pointer;
 }
 
 .tilt-glass-card:hover {
-  border-color: rgba(245, 158, 11, 0.45) !important;
+  border-color: color-mix(in srgb, var(--card-glow, #f59e0b) 60%, rgba(255, 255, 255, 0.25)) !important;
+  box-shadow:
+    inset 0 -20px 38px -10px color-mix(in srgb, var(--card-glow, #f59e0b) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 18px 40px -8px color-mix(in srgb, var(--card-glow, #f59e0b) 35%, rgba(0, 0, 0, 0.65));
+}
+
+.pin-card-watermark {
+  position: absolute;
+  top: -8px;
+  right: 14px;
+  font-family: var(--font-headings);
+  font-size: 3.4rem;
+  font-weight: 900;
+  line-height: 1;
+  color: color-mix(in srgb, var(--card-glow, #ffffff) 16%, transparent);
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.pin-stat-box {
+  padding: 16px 16px 18px !important;
+  border-left: none !important;
 }
 
 .tilt-glass-glare {
@@ -4514,12 +4547,17 @@ body.has-dashboard-video .badge-completed {
   gap: 10px;
 }
 
-.about-bento-quote-card {
+.tilt-glass-card.about-bento-quote-card {
   padding: 22px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(155deg, #f59e0b 0%, #d97706 72%, #b45309 100%) !important;
   color: #0b1120;
-  box-shadow: 0 14px 32px rgba(245, 158, 11, 0.28);
+  border-color: rgba(254, 243, 199, 0.45) !important;
+  box-shadow: inset 0 -14px 28px -8px rgba(254, 243, 199, 0.45), 0 14px 32px rgba(245, 158, 11, 0.30) !important;
+}
+
+.tilt-glass-card.about-bento-quote-card .pin-card-watermark {
+  color: rgba(11, 17, 32, 0.14);
 }
 
 .about-bento-quote-card .tilt-glass-inner {
@@ -4590,57 +4628,61 @@ body.has-dashboard-video .badge-completed {
 .about-storefront-duo {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 16px;
+  align-items: stretch;
 }
 
 .about-storefront-card {
-  border-radius: 12px;
+  border-radius: 18px !important;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(15, 23, 42, 0.85);
   cursor: pointer;
+  height: 100%;
 }
 
-.about-storefront-card img {
+.about-photo-frame {
   width: 100%;
-  height: auto;
+  background: #070b14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.about-photo-frame-duo {
+  aspect-ratio: 16 / 10;
+}
+
+.about-photo-frame-quad {
+  aspect-ratio: 16 / 10;
+}
+
+.about-photo-frame img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
-  background: #070b14;
 }
 
 .about-storefront-caption {
-  padding: 10px 12px;
-  font-size: 0.8rem;
+  padding: 12px 14px;
+  font-size: 0.82rem;
   color: #e2e8f0;
+  margin-top: auto;
 }
 
 .about-showcase-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
+  align-items: stretch;
 }
 
 .about-showcase-card {
-  border-radius: 12px;
+  border-radius: 16px !important;
   overflow: hidden;
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.about-showcase-card:hover {
-  border-color: rgba(245, 158, 11, 0.45);
-}
-
-.about-showcase-card img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  display: block;
-  background: #070b14;
+  height: 100%;
 }
 
 .about-showcase-foot {
@@ -4649,6 +4691,7 @@ body.has-dashboard-video .badge-completed {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin-top: auto;
 }
 
 .about-showcase-foot strong {
@@ -4668,10 +4711,11 @@ body.has-dashboard-video .badge-completed {
   flex-wrap: wrap;
   gap: 20px;
   align-items: flex-start;
-  padding: 18px;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  padding: 20px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(17, 20, 30, 0.88) 0%, rgba(12, 15, 24, 0.94) 68%, rgba(245, 158, 11, 0.18) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  box-shadow: inset 0 -14px 28px -10px rgba(245, 158, 11, 0.35), 0 12px 28px rgba(0, 0, 0, 0.45);
   margin-bottom: 16px;
 }
 
