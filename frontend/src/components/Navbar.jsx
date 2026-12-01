@@ -133,12 +133,47 @@ export const Navbar = ({ currentPath, onNavigate }) => {
 
                 <button
                   type="button"
-                  className="btn btn-sm btn-secondary"
+                  className={`lang-wheel-toggle ${lang === 'bn' ? 'is-bn' : 'is-en'}`}
                   onClick={toggleLang}
                   title="Switch Language (English / বাংলা)"
-                  style={{ padding: '6px 10px', fontSize: '0.76rem', fontWeight: 700, borderRadius: '8px' }}
+                  aria-label="Switch Language (English / বাংলা)"
+                  aria-pressed={lang === 'bn'}
                 >
-                  {lang === 'en' ? 'EN | বাংলা' : 'বাংলা | EN'}
+                  <span className="lang-wheel-track-label">
+                    {lang === 'en' ? 'EN' : 'বাংলা'}
+                  </span>
+                  <span className="lang-wheel-knob" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="100%" height="100%">
+                      <defs>
+                        <radialGradient id="tireGrad" cx="50%" cy="50%" r="50%">
+                          <stop offset="68%" stopColor="#1b2028" />
+                          <stop offset="86%" stopColor="#353d49" />
+                          <stop offset="100%" stopColor="#14181f" />
+                        </radialGradient>
+                        <linearGradient id="spokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#f1f5f9" />
+                          <stop offset="50%" stopColor="#cbd5e1" />
+                          <stop offset="100%" stopColor="#64748b" />
+                        </linearGradient>
+                      </defs>
+                      {/* Rubber Tire */}
+                      <circle cx="32" cy="32" r="31" fill="url(#tireGrad)" />
+                      <circle cx="32" cy="32" r="24" fill="none" stroke="#475569" strokeWidth="1.2" opacity="0.6" />
+                      {/* Rim Barrel */}
+                      <circle cx="32" cy="32" r="21" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.5" />
+                      {/* 5 Split Alloy Spokes */}
+                      <g fill="url(#spokeGrad)">
+                        <path d="M30 12 L34 12 L36 27 L28 27 Z" />
+                        <path d="M30 12 L34 12 L36 27 L28 27 Z" transform="rotate(72 32 32)" />
+                        <path d="M30 12 L34 12 L36 27 L28 27 Z" transform="rotate(144 32 32)" />
+                        <path d="M30 12 L34 12 L36 27 L28 27 Z" transform="rotate(216 32 32)" />
+                        <path d="M30 12 L34 12 L36 27 L28 27 Z" transform="rotate(288 32 32)" />
+                      </g>
+                      {/* Center Hub & Lug Nuts */}
+                      <circle cx="32" cy="32" r="7" fill="#1e293b" stroke="#cbd5e1" strokeWidth="1.2" />
+                      <circle cx="32" cy="32" r="3" fill="#e2e8f0" />
+                    </svg>
+                  </span>
                 </button>
 
                 <button

@@ -3195,3 +3195,66 @@ body.has-dashboard-video .badge-completed {
     flex-direction: column;
   }
 }
+
+/* ── CAR WHEEL LANGUAGE TOGGLE ─────────────────────────────────────────── */
+.lang-wheel-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 92px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(217, 164, 65, 0.55);
+  background: linear-gradient(180deg, #071318 0%, #0d2624 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  flex-shrink: 0;
+}
+
+.lang-wheel-toggle:hover {
+  border-color: #f2b84b;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 12px rgba(242, 184, 75, 0.25);
+}
+
+.lang-wheel-knob {
+  position: relative;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  transform: translateX(0) rotate(0deg);
+  transition: transform 0.45s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.lang-wheel-toggle.is-bn .lang-wheel-knob {
+  transform: translateX(57px) rotate(360deg);
+}
+
+.lang-wheel-track-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  user-select: none;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.lang-wheel-toggle.is-en .lang-wheel-track-label {
+  right: 14px;
+  color: #f2b84b;
+}
+
+.lang-wheel-toggle.is-bn .lang-wheel-track-label {
+  left: 11px;
+  color: #34d399;
+}
