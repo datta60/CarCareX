@@ -266,14 +266,45 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
       <div className="auth-page-container">
         {/* LEFT: Branding & Value Proposition */}
         <div className="auth-hero-branding">
+          <div className="auth-hero-eyebrow">
+            <span className="auth-hero-brand-tag">Speed Auto Care</span>
+            <span className="auth-hero-spec-tag">HYBRID &amp; ELECTRIC VEHICLE SPECIALISTS</span>
+          </div>
+
           <h1 className="auth-hero-headline">
-            Your vehicle,<br /><em>always cared for.</em>
+            Dhaka&apos;s trusted hybrid car<br /><em>workshop since 2017.</em>
           </h1>
 
           <p className="auth-hero-sub">
-            CarCareX connects vehicle owners with certified service professionals.
-            Track repairs in real-time, manage your fleet, and keep every service record in one place.
+            Dealer-level diagnosis, genuine hybrid battery fitting, denting &amp; painting booth,
+            and a full mechanical workshop - all under one roof in 100 Feet, Notunbazar, Dhaka.
           </p>
+
+          <div className="auth-hero-cta-row">
+            <button
+              type="button"
+              className="btn btn-primary auth-hero-book-btn"
+              onClick={() => {
+                switchTab('login');
+                const el = document.getElementById('login-email') || document.querySelector('.auth-card-wrapper');
+                el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => document.getElementById('login-email')?.focus(), 250);
+              }}
+            >
+              <i className="fa-solid fa-calendar-check"></i> Book Service
+            </button>
+
+            <a
+              href="tel:+8801316992803"
+              className="auth-hero-call-btn"
+              aria-label="Call Speed Auto Care +880 1316-992803"
+            >
+              <span className="auth-call-icon" aria-hidden="true">
+                <i className="fa-solid fa-phone-volume"></i>
+              </span>
+              <span>Call +880 1316-992803</span>
+            </a>
+          </div>
 
           <div className="auth-hero-pills">
             <span className="auth-hero-pill">
