@@ -429,6 +429,19 @@ export const AdminDashboard = ({ showToast }) => {
             </button>
           </div>
 
+          <div className="admin-rail-video-box" aria-hidden="true">
+            <video
+              src="/videos/admin-sidebar-video.mp4"
+              poster="/posters/admin-sidebar-video.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              className="admin-rail-video"
+            />
+          </div>
+
           <div className="admin-rail-footer">
             <div className="admin-rail-status-card">
               <div className="admin-rail-status-row">
@@ -441,9 +454,6 @@ export const AdminDashboard = ({ showToast }) => {
               <div className="admin-rail-sync">
                 <i className="fa-regular fa-clock"></i> Last Sync: {lastSyncAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </div>
-            </div>
-            <div className="admin-rail-car-thumb" aria-hidden="true">
-              <img src="/posters/login-hero-poster.jpg" alt="" />
             </div>
           </div>
         </aside>

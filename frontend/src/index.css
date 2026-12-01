@@ -3370,25 +3370,30 @@ body.has-dashboard-video .badge-completed {
   gap: 6px;
 }
 
-.admin-rail-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.admin-rail-car-thumb {
-  border-radius: 10px;
+.admin-rail-video-box {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 220px;
+  border-radius: 12px;
   overflow: hidden;
-  height: 64px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  opacity: 0.85;
+  background: rgba(6, 10, 20, 0.65);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
 }
 
-.admin-rail-car-thumb img {
+.admin-rail-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  opacity: 0.92;
+}
+
+.admin-rail-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .admin-main-column {
