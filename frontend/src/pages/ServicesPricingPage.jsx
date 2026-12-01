@@ -3,6 +3,9 @@ import API from '../api/client';
 import { DEFAULT_SERVICE_CATALOGUE, DEFAULT_VEHICLE_CATEGORIES } from '../data/catalogueFallback';
 import { translateTier, translateCategory, translateServiceName } from '../data/serviceBnTranslations';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import Modal from '../components/Modal';
+import { compressImageToDataUrl } from '../utils/imageUpload';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
 
 const SERVICES_BG_MEDIA = [
@@ -44,6 +47,7 @@ const SERVICE_PHOTO_MAP = {
 };
 
 const getServicePhoto = (svc) => {
+  if (svc?.imageUrl) return svc.imageUrl;
   const id = String(svc?.id || '').toLowerCase();
   return SERVICE_PHOTO_MAP[id] || `${BASE_IMG}/front_view_of_garage_main.jpeg`;
 };
@@ -56,13 +60,33 @@ const darkCardStyle = {
 
 export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
   const { lang, t } = useLanguage();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [servicesCatalogue, setServicesCatalogue] = useState(DEFAULT_SERVICE_CATALOGUE);
   const [vehicleCategories, setVehicleCategories] = useState(DEFAULT_VEHICLE_CATEGORIES);
   const [selectedTier, setSelectedTier] = useState('Sedan / Hatchback');
   const [activeCategoryId, setActiveCategoryId] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingServiceId, setEditingServiceId] = useState(null);
+  const [savingService, setSavingService] = useState(false);
+  const [editorError, setEditorError] = useState('');
+  const [svcForm, setSvcForm] = useState({
+    name: '',
+    categoryId: 'car_wash',
+    pricingType: 'fixed',
+    partsIncluded: false,
+    partsNote: '',
+    inclusionsText: '',
+    exclusionsText: '',
+    imageUrl: '',
+    sedanPrice: '',
+    suvPrice: '',
+    mpvPrice: '',
+    luxuryPrice: '',
+  });
 
-  useEffect(() => {
+  const refreshServices = () => {
     API.get('/catalogue/services')
       .then((res) => {
         if (Array.isArray(res) && res.length) {
@@ -70,6 +94,10 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
         }
       })
       .catch(() => {});
+  };
+
+  useEffect(() => {
+    refreshServices();
 
     API.get('/catalogue/vehicles')
       .then((res) => {
@@ -115,6 +143,98 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
     }
   };
 
+  const openAddServiceModal = () => {
+    setEditingServiceId(null);
+    setEditorError('');
+    setSvcForm({
+      name: '',
+      categoryId: activeCategoryId !== 'all' ? activeCategoryId : (servicesCatalogue[0]?.id || 'car_wash'),
+      pricingType: 'fixed',
+      partsIncluded: false,
+      partsNote: '',
+      inclusionsText: '',
+      exclusionsText: '',
+      imageUrl: '',
+      sedanPrice: 'Tk 1,500',
+      suvPrice: 'Tk 2,000',
+      mpvPrice: 'Tk 2,200',
+      luxuryPrice: 'Tk 2,800',
+    });
+    setEditorOpen(true);
+  };
+
+  const openEditServiceModal = (svc) => {
+    setEditingServiceId(svc.id);
+    setEditorError('');
+    setSvcForm({
+      name: svc.name || '',
+      categoryId: svc.categoryId || 'general_servicing',
+      pricingType: svc.pricingType || 'fixed',
+      partsIncluded: Boolean(svc.partsIncluded),
+      partsNote: svc.partsNote || '',
+      inclusionsText: (svc.inclusions || []).join('\n'),
+      exclusionsText: (svc.exclusions || []).join('\n'),
+      imageUrl: svc.imageUrl || getServicePhoto(svc),
+      sedanPrice: svc.pricingByVehicle?.['Sedan / Hatchback']?.display || '',
+      suvPrice: svc.pricingByVehicle?.['SUV / Crossover']?.display || '',
+      mpvPrice: svc.pricingByVehicle?.['Microbus / MPV']?.display || '',
+      luxuryPrice: svc.pricingByVehicle?.['Luxury / Premium']?.display || '',
+    });
+    setEditorOpen(true);
+  };
+
+  const handleServicePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 960, 0.82);
+      setSvcForm((prev) => ({ ...prev, imageUrl: dataUrl }));
+      setEditorError('');
+    } catch (err) {
+      setEditorError(err.message || 'Could not process image');
+    }
+  };
+
+  const handleSaveService = async (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    if (!svcForm.name.trim()) {
+      setEditorError('Service name is required.');
+      return;
+    }
+    setSavingService(true);
+    setEditorError('');
+    const payload = {
+      name: svcForm.name.trim(),
+      categoryId: svcForm.categoryId,
+      pricingType: svcForm.pricingType,
+      partsIncluded: svcForm.partsIncluded,
+      partsNote: svcForm.partsNote.trim(),
+      inclusions: svcForm.inclusionsText.split('\n').map((s) => s.trim()).filter(Boolean),
+      exclusions: svcForm.exclusionsText.split('\n').map((s) => s.trim()).filter(Boolean),
+      imageUrl: svcForm.imageUrl.trim(),
+      pricingByVehicle: {
+        'Sedan / Hatchback': { display: svcForm.sedanPrice.trim() || 'Tk 1,500' },
+        'SUV / Crossover': { display: svcForm.suvPrice.trim() || svcForm.sedanPrice.trim() || 'Tk 2,000' },
+        'Microbus / MPV': { display: svcForm.mpvPrice.trim() || svcForm.suvPrice.trim() || 'Tk 2,200' },
+        'Luxury / Premium': { display: svcForm.luxuryPrice.trim() || svcForm.suvPrice.trim() || 'Tk 2,800' },
+      },
+    };
+    try {
+      if (editingServiceId) {
+        await API.put(`/catalogue/services/${editingServiceId}`, payload);
+      } else {
+        await API.post('/catalogue/services', payload);
+      }
+      refreshServices();
+      setEditorOpen(false);
+    } catch (err) {
+      setEditorError(err.message || 'Failed to save service');
+    } finally {
+      setSavingService(false);
+    }
+  };
+
   return (
     <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={SERVICES_BG_MEDIA} overlayBackground={SERVICES_DARK_OVERLAY} />
@@ -137,6 +257,11 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
           </div>
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {isAdmin && (
+              <button className="btn btn-primary btn-sm" onClick={openAddServiceModal}>
+                <i className="fa-solid fa-plus"></i> {t('Add Service', 'সার্ভিস যোগ করুন')}
+              </button>
+            )}
             <button className="btn btn-primary btn-sm" onClick={() => onNavigate('/offers')}>
               <i className="fa-solid fa-gift"></i> {t('View Offers', 'অফার দেখুন')}
             </button>
@@ -392,15 +517,28 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
                     <span>Speed Auto Care ({svc.source?.researchDate || 'Oct 2026'})</span>
                   </div>
 
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-block"
-                    onClick={() => handleBookClick(svc)}
-                    style={{ fontSize: '0.86rem', fontWeight: 700 }}
-                  >
-                    <i className="fa-solid fa-calendar-check" style={{ marginRight: '6px' }}></i>
-                    {t('Book This Service', 'এই সার্ভিস বুক করুন')}
-                  </button>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-block"
+                      onClick={() => handleBookClick(svc)}
+                      style={{ fontSize: '0.86rem', fontWeight: 700, flex: 1 }}
+                    >
+                      <i className="fa-solid fa-calendar-check" style={{ marginRight: '6px' }}></i>
+                      {t('Book This Service', 'এই সার্ভিস বুক করুন')}
+                    </button>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => openEditServiceModal(svc)}
+                        title="Edit Service Details & Price"
+                        style={{ whiteSpace: 'nowrap' }}
+                      >
+                        <i className="fa-solid fa-pen-to-square"></i> {t('Edit', 'এডিট')}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );
@@ -421,6 +559,160 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
           </div>
         </div>
       </div>
+      {/* Admin-Only Service Add/Edit Modal */}
+      {isAdmin && (
+        <Modal
+          isOpen={editorOpen}
+          onClose={() => setEditorOpen(false)}
+          title={editingServiceId ? 'Edit Service Card (System Admin)' : 'Add New Service Card (System Admin)'}
+        >
+          <form onSubmit={handleSaveService} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {editorError && (
+              <div style={{ padding: '8px 12px', borderRadius: '6px', background: 'rgba(239, 68, 68, 0.15)', color: '#f87171', fontSize: '0.82rem' }}>
+                {editorError}
+              </div>
+            )}
+            <div className="form-group">
+              <label>Service Name *</label>
+              <input
+                type="text"
+                className="form-control"
+                value={svcForm.name}
+                onChange={(e) => setSvcForm((p) => ({ ...p, name: e.target.value }))}
+                required
+              />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="form-group">
+                <label>Category</label>
+                <select
+                  className="form-control"
+                  value={svcForm.categoryId}
+                  onChange={(e) => setSvcForm((p) => ({ ...p, categoryId: e.target.value }))}
+                >
+                  {servicesCatalogue.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Pricing Type</label>
+                <select
+                  className="form-control"
+                  value={svcForm.pricingType}
+                  onChange={(e) => setSvcForm((p) => ({ ...p, pricingType: e.target.value }))}
+                >
+                  <option value="fixed">Fixed Price</option>
+                  <option value="starting">Starting From</option>
+                  <option value="range">Estimated Range</option>
+                  <option value="inspection">Inspection Required</option>
+                </select>
+              </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="form-group">
+                <label>Sedan / Hatchback (Tk)</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={svcForm.sedanPrice}
+                  onChange={(e) => setSvcForm((p) => ({ ...p, sedanPrice: e.target.value }))}
+                  placeholder="Tk 1,500"
+                />
+              </div>
+              <div className="form-group">
+                <label>SUV / Crossover (Tk)</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={svcForm.suvPrice}
+                  onChange={(e) => setSvcForm((p) => ({ ...p, suvPrice: e.target.value }))}
+                  placeholder="Tk 2,000"
+                />
+              </div>
+              <div className="form-group">
+                <label>Microbus / MPV (Tk)</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={svcForm.mpvPrice}
+                  onChange={(e) => setSvcForm((p) => ({ ...p, mpvPrice: e.target.value }))}
+                  placeholder="Tk 2,200"
+                />
+              </div>
+              <div className="form-group">
+                <label>Luxury / Premium (Tk)</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={svcForm.luxuryPrice}
+                  onChange={(e) => setSvcForm((p) => ({ ...p, luxuryPrice: e.target.value }))}
+                  placeholder="Tk 2,800"
+                />
+              </div>
+            </div>
+            <div className="form-group">
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={svcForm.partsIncluded}
+                  onChange={(e) => setSvcForm((p) => ({ ...p, partsIncluded: e.target.checked }))}
+                />
+                Parts / Materials Included
+              </label>
+            </div>
+            <div className="form-group">
+              <label>Parts Note / Description</label>
+              <input
+                type="text"
+                className="form-control"
+                value={svcForm.partsNote}
+                onChange={(e) => setSvcForm((p) => ({ ...p, partsNote: e.target.value }))}
+              />
+            </div>
+            <div className="form-group">
+              <label>What&apos;s Included (one per line)</label>
+              <textarea
+                rows={2}
+                className="form-control"
+                value={svcForm.inclusionsText}
+                onChange={(e) => setSvcForm((p) => ({ ...p, inclusionsText: e.target.value }))}
+              />
+            </div>
+            <div className="form-group">
+              <label>Exclusions (one per line)</label>
+              <textarea
+                rows={2}
+                className="form-control"
+                value={svcForm.exclusionsText}
+                onChange={(e) => setSvcForm((p) => ({ ...p, exclusionsText: e.target.value }))}
+              />
+            </div>
+            <div className="form-group">
+              <label>Upload Card Photo</label>
+              <input type="file" accept="image/*" className="form-control" onChange={handleServicePhotoUpload} />
+              <input
+                type="text"
+                className="form-control"
+                style={{ marginTop: '6px' }}
+                placeholder="Or paste image URL"
+                value={svcForm.imageUrl}
+                onChange={(e) => setSvcForm((p) => ({ ...p, imageUrl: e.target.value }))}
+              />
+              {svcForm.imageUrl && (
+                <img
+                  src={svcForm.imageUrl}
+                  alt="Preview"
+                  style={{ marginTop: '8px', width: '100%', height: '120px', objectFit: 'contain', background: '#050811', borderRadius: '8px' }}
+                />
+              )}
+            </div>
+            <button type="submit" className="btn btn-primary btn-block" disabled={savingService}>
+              {savingService ? 'Saving...' : editingServiceId ? 'Save Changes' : 'Add Service Card'}
+            </button>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 };

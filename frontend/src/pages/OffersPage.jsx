@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import API from '../api/client';
 import { DEFAULT_SERVICE_OFFERS } from '../data/catalogueFallback';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import Modal from '../components/Modal';
+import { compressImageToDataUrl } from '../utils/imageUpload';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
 
 const OFFERS_BG_MEDIA = [
@@ -27,9 +30,24 @@ const darkCardStyle = {
 
 export const OffersPage = ({ onNavigate, onBookService }) => {
   const { lang, t } = useLanguage();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [offers, setOffers] = useState(DEFAULT_SERVICE_OFFERS);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingOfferId, setEditingOfferId] = useState(null);
+  const [savingOffer, setSavingOffer] = useState(false);
+  const [editorError, setEditorError] = useState('');
+  const [offerForm, setOfferForm] = useState({
+    title: '',
+    badge: 'Special Offer',
+    subtitle: '',
+    highlight: '',
+    imageUrl: '',
+    serviceId: 'hybrid_battery_service',
+    categoryId: 'hybrid_ev',
+  });
 
-  useEffect(() => {
+  const refreshOffers = () => {
     API.get('/catalogue/offers')
       .then((res) => {
         if (Array.isArray(res) && res.length) {
@@ -37,7 +55,86 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
         }
       })
       .catch(() => {});
+  };
+
+  useEffect(() => {
+    refreshOffers();
   }, []);
+
+  const openAddOfferModal = () => {
+    setEditingOfferId(null);
+    setEditorError('');
+    setOfferForm({
+      title: '',
+      badge: 'Special Offer',
+      subtitle: '',
+      highlight: '',
+      imageUrl: '',
+      serviceId: 'hybrid_battery_service',
+      categoryId: 'hybrid_ev',
+    });
+    setEditorOpen(true);
+  };
+
+  const openEditOfferModal = (offer) => {
+    setEditingOfferId(offer.id);
+    setEditorError('');
+    setOfferForm({
+      title: offer.title || '',
+      badge: offer.badge || 'Special Offer',
+      subtitle: offer.subtitle || '',
+      highlight: offer.highlight || '',
+      imageUrl: offer.imageUrl || OFFER_IMAGES[offer.id] || `${BASE_IMG}/lifted_cars_pic_1.jpeg`,
+      serviceId: offer.serviceId || 'hybrid_battery_service',
+      categoryId: offer.categoryId || 'hybrid_ev',
+    });
+    setEditorOpen(true);
+  };
+
+  const handleOfferPhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 960, 0.82);
+      setOfferForm((p) => ({ ...p, imageUrl: dataUrl }));
+      setEditorError('');
+    } catch (err) {
+      setEditorError(err.message || 'Could not process image');
+    }
+  };
+
+  const handleSaveOffer = async (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    if (!offerForm.title.trim()) {
+      setEditorError('Offer title is required.');
+      return;
+    }
+    setSavingOffer(true);
+    setEditorError('');
+    try {
+      const payload = {
+        title: offerForm.title.trim(),
+        badge: offerForm.badge.trim() || 'Special Offer',
+        subtitle: offerForm.subtitle.trim(),
+        highlight: offerForm.highlight.trim(),
+        imageUrl: offerForm.imageUrl.trim(),
+        serviceId: offerForm.serviceId,
+        categoryId: offerForm.categoryId,
+      };
+      if (editingOfferId) {
+        await API.put(`/catalogue/offers/${editingOfferId}`, payload);
+      } else {
+        await API.post('/catalogue/offers', payload);
+      }
+      refreshOffers();
+      setEditorOpen(false);
+    } catch (err) {
+      setEditorError(err.message || 'Failed to save offer');
+    } finally {
+      setSavingOffer(false);
+    }
+  };
 
   const handleBookOffer = (offer) => {
     if (onBookService) {
@@ -102,6 +199,11 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
             </p>
           </div>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            {isAdmin && (
+              <button className="btn btn-primary btn-sm" onClick={openAddOfferModal}>
+                <i className="fa-solid fa-plus"></i> {t('Add Offer', 'অফার যোগ করুন')}
+              </button>
+            )}
             <button className="btn btn-secondary" onClick={() => onNavigate('/services')}>
               <i className="fa-solid fa-tags"></i> {t('View All Services', 'সব সার্ভিস দেখুন')}
             </button>
@@ -129,7 +231,7 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
             <div>
               <div style={{ position: 'relative', height: '180px', overflow: 'hidden' }}>
                 <img
-                  src={OFFER_IMAGES[offer.id] || `${BASE_IMG}/lifted_cars_pic_1.jpeg`}
+                  src={offer.imageUrl || OFFER_IMAGES[offer.id] || `${BASE_IMG}/lifted_cars_pic_1.jpeg`}
                   alt={offer.title}
                   loading="lazy"
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -160,13 +262,100 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
                 type="button"
                 className="btn btn-primary btn-block"
                 onClick={() => handleBookOffer(offer)}
+                style={{ flex: 1 }}
               >
                 <i className="fa-solid fa-calendar-check"></i> {t('Book Package', 'প্যাকেজ বুক করুন')}
               </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => openEditOfferModal(offer)}
+                  style={{ whiteSpace: 'nowrap' }}
+                >
+                  <i className="fa-solid fa-pen-to-square"></i> {t('Edit', 'এডিট')}
+                </button>
+              )}
             </div>
           </div>
         ))}
       </div>
+
+      {/* Admin-Only Offer Add/Edit Modal */}
+      {isAdmin && (
+        <Modal
+          isOpen={editorOpen}
+          onClose={() => setEditorOpen(false)}
+          title={editingOfferId ? 'Edit Offer Card (System Admin)' : 'Add New Offer Card (System Admin)'}
+        >
+          <form onSubmit={handleSaveOffer} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {editorError && (
+              <div style={{ padding: '8px 12px', borderRadius: '6px', background: 'rgba(239, 68, 68, 0.15)', color: '#f87171', fontSize: '0.82rem' }}>
+                {editorError}
+              </div>
+            )}
+            <div className="form-group">
+              <label>Offer Title *</label>
+              <input
+                type="text"
+                className="form-control"
+                value={offerForm.title}
+                onChange={(e) => setOfferForm((p) => ({ ...p, title: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label>Badge Label (e.g. 20% OFF / Package Deal)</label>
+              <input
+                type="text"
+                className="form-control"
+                value={offerForm.badge}
+                onChange={(e) => setOfferForm((p) => ({ ...p, badge: e.target.value }))}
+              />
+            </div>
+            <div className="form-group">
+              <label>Description / Subtitle</label>
+              <textarea
+                rows={2}
+                className="form-control"
+                value={offerForm.subtitle}
+                onChange={(e) => setOfferForm((p) => ({ ...p, subtitle: e.target.value }))}
+              />
+            </div>
+            <div className="form-group">
+              <label>Highlight / Offer Benefit</label>
+              <input
+                type="text"
+                className="form-control"
+                value={offerForm.highlight}
+                onChange={(e) => setOfferForm((p) => ({ ...p, highlight: e.target.value }))}
+              />
+            </div>
+            <div className="form-group">
+              <label>Upload Offer Photo</label>
+              <input type="file" accept="image/*" className="form-control" onChange={handleOfferPhotoUpload} />
+              <input
+                type="text"
+                className="form-control"
+                style={{ marginTop: '6px' }}
+                placeholder="Or paste image URL"
+                value={offerForm.imageUrl}
+                onChange={(e) => setOfferForm((p) => ({ ...p, imageUrl: e.target.value }))}
+              />
+              {offerForm.imageUrl && (
+                <img
+                  src={offerForm.imageUrl}
+                  alt="Preview"
+                  style={{ marginTop: '8px', width: '100%', height: '120px', objectFit: 'contain', background: '#050811', borderRadius: '8px' }}
+                />
+              )}
+            </div>
+            <button type="submit" className="btn btn-primary btn-block" disabled={savingOffer}>
+              {savingOffer ? 'Saving...' : editingOfferId ? 'Save Changes' : 'Add Offer Card'}
+            </button>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 };

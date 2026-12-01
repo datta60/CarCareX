@@ -1,5 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import API from '../api/client';
+import Modal from '../components/Modal';
+import { compressImageToDataUrl } from '../utils/imageUpload';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
 
 /**
@@ -180,10 +184,123 @@ const darkCardStyle = {
 
 export const PartsPage = ({ onNavigate, onBookService }) => {
   const { lang, t } = useLanguage();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  const [parts, setParts] = useState(PARTS_CATALOGUE);
   const [sortBy, setSortBy] = useState('category');
   const [searchQuery, setSearchQuery] = useState('');
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingPartId, setEditingPartId] = useState(null);
+  const [savingPart, setSavingPart] = useState(false);
+  const [editorError, setEditorError] = useState('');
+  const [partForm, setPartForm] = useState({
+    name: '',
+    category: 'Hybrid Powertrain',
+    condition: 'Genuine',
+    description: '',
+    priceDisplay: '',
+    imageUrl: '',
+  });
 
-  const filteredParts = PARTS_CATALOGUE.filter((p) => {
+  const normalizePart = (p, idx) => ({
+    ...p,
+    title: p.title || p.name || 'Part',
+    image: p.image || p.imageUrl || '/posters/parts-card-1.jpg',
+    alt: p.alt || p.title || p.name || 'Part',
+    waUrl: p.waUrl || `https://wa.me/8801316992803?text=${encodeURIComponent(`Hi Speed Auto Care, I want to inquire about ${p.title || p.name}.`)}`,
+    popularity: p.popularity ?? idx + 1,
+    addedOrder: p.addedOrder ?? idx + 1,
+  });
+
+  const refreshParts = () => {
+    API.get('/catalogue/parts')
+      .then((res) => {
+        if (Array.isArray(res) && res.length) {
+          setParts(res.map(normalizePart));
+        }
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    refreshParts();
+  }, []);
+
+  const openAddPartModal = () => {
+    setEditingPartId(null);
+    setEditorError('');
+    setPartForm({
+      name: '',
+      category: 'Hybrid Powertrain',
+      condition: 'Genuine',
+      description: '',
+      priceDisplay: '',
+      imageUrl: '',
+    });
+    setEditorOpen(true);
+  };
+
+  const openEditPartModal = (part) => {
+    setEditingPartId(part.id);
+    setEditorError('');
+    setPartForm({
+      name: part.title || part.name || '',
+      category: part.category || 'Hybrid Powertrain',
+      condition: part.condition || 'Genuine',
+      description: part.description || '',
+      priceDisplay: part.priceDisplay || '',
+      imageUrl: part.imageUrl || part.image || '',
+    });
+    setEditorOpen(true);
+  };
+
+  const handlePartPhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 960, 0.82);
+      setPartForm((p) => ({ ...p, imageUrl: dataUrl }));
+      setEditorError('');
+    } catch (err) {
+      setEditorError(err.message || 'Could not process image');
+    }
+  };
+
+  const handleSavePart = async (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    if (!partForm.name.trim()) {
+      setEditorError('Part name is required.');
+      return;
+    }
+    setSavingPart(true);
+    setEditorError('');
+    try {
+      const payload = {
+        name: partForm.name.trim(),
+        title: partForm.name.trim(),
+        category: partForm.category.trim() || 'General Parts',
+        condition: partForm.condition.trim() || 'Genuine',
+        description: partForm.description.trim(),
+        priceDisplay: partForm.priceDisplay.trim(),
+        imageUrl: partForm.imageUrl.trim(),
+        image: partForm.imageUrl.trim(),
+      };
+      if (editingPartId) {
+        await API.put(`/catalogue/parts/${editingPartId}`, payload);
+      } else {
+        await API.post('/catalogue/parts', payload);
+      }
+      refreshParts();
+      setEditorOpen(false);
+    } catch (err) {
+      setEditorError(err.message || 'Failed to save part');
+    } finally {
+      setSavingPart(false);
+    }
+  };
+
+  const filteredParts = parts.filter((p) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     return (
@@ -259,6 +376,11 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
             </p>
           </div>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            {isAdmin && (
+              <button className="btn btn-primary btn-sm" onClick={openAddPartModal}>
+                <i className="fa-solid fa-plus"></i> {t('Add Part', 'পার্টস যোগ করুন')}
+              </button>
+            )}
             <button className="btn btn-secondary" onClick={() => onNavigate('/services')}>
               <i className="fa-solid fa-tags"></i> {t('Services & Pricing', 'সার্ভিস ও মূল্য')}
             </button>
@@ -350,6 +472,11 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
                 <h3 style={{ margin: '0 0 8px', fontSize: '1.08rem', color: '#F8FAFC' }}>
                   {lang === 'bn' && part.titleBn ? part.titleBn : part.title}
                 </h3>
+                {part.priceDisplay && (
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#FACC15', marginBottom: '6px' }}>
+                    {String(part.priceDisplay).replace(/৳\s*/g, 'Tk ')}
+                  </div>
+                )}
                 <p style={{ margin: 0, fontSize: '0.84rem', color: '#CBD5E1', lineHeight: 1.5 }}>
                   {lang === 'bn' && part.descriptionBn ? part.descriptionBn : part.description}
                 </p>
@@ -378,6 +505,16 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
                   <i className="fa-solid fa-wrench"></i> {t('Book Fitting', 'ফিটিং বুক')}
                 </button>
               )}
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => openEditPartModal(part)}
+                  style={{ whiteSpace: 'nowrap' }}
+                >
+                  <i className="fa-solid fa-pen-to-square"></i> {t('Edit', 'এডিট')}
+                </button>
+              )}
             </div>
           </div>
         ))}
@@ -401,6 +538,94 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
           label={t('Slide for WhatsApp', 'স্লাইড করে WhatsApp')}
         />
       </div>
+
+      {/* Admin-Only Part Add/Edit Modal */}
+      {isAdmin && (
+        <Modal
+          isOpen={editorOpen}
+          onClose={() => setEditorOpen(false)}
+          title={editingPartId ? 'Edit Part Card (System Admin)' : 'Add New Part Card (System Admin)'}
+        >
+          <form onSubmit={handleSavePart} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {editorError && (
+              <div style={{ padding: '8px 12px', borderRadius: '6px', background: 'rgba(239, 68, 68, 0.15)', color: '#f87171', fontSize: '0.82rem' }}>
+                {editorError}
+              </div>
+            )}
+            <div className="form-group">
+              <label>Part Name *</label>
+              <input
+                type="text"
+                className="form-control"
+                value={partForm.name}
+                onChange={(e) => setPartForm((p) => ({ ...p, name: e.target.value }))}
+                required
+              />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="form-group">
+                <label>Category</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={partForm.category}
+                  onChange={(e) => setPartForm((p) => ({ ...p, category: e.target.value }))}
+                />
+              </div>
+              <div className="form-group">
+                <label>Condition Badge</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={partForm.condition}
+                  onChange={(e) => setPartForm((p) => ({ ...p, condition: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="form-group">
+              <label>Price (Tk) — Optional</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Tk 45,000"
+                value={partForm.priceDisplay}
+                onChange={(e) => setPartForm((p) => ({ ...p, priceDisplay: e.target.value }))}
+              />
+            </div>
+            <div className="form-group">
+              <label>Description</label>
+              <textarea
+                rows={2}
+                className="form-control"
+                value={partForm.description}
+                onChange={(e) => setPartForm((p) => ({ ...p, description: e.target.value }))}
+              />
+            </div>
+            <div className="form-group">
+              <label>Upload Part Photo</label>
+              <input type="file" accept="image/*" className="form-control" onChange={handlePartPhotoUpload} />
+              <input
+                type="text"
+                className="form-control"
+                style={{ marginTop: '6px' }}
+                placeholder="Or paste image URL"
+                value={partForm.imageUrl}
+                onChange={(e) => setPartForm((p) => ({ ...p, imageUrl: e.target.value }))}
+              />
+              {partForm.imageUrl && (
+                <img
+                  src={partForm.imageUrl}
+                  alt="Preview"
+                  style={{ marginTop: '8px', width: '100%', height: '120px', objectFit: 'contain', background: '#050811', borderRadius: '8px' }}
+                />
+              )}
+            </div>
+            <button type="submit" className="btn btn-primary btn-block" disabled={savingPart}>
+              {savingPart ? 'Saving...' : editingPartId ? 'Save Changes' : 'Add Part Card'}
+            </button>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 };
