@@ -117,7 +117,7 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
   });
 
   return (
-    <div className="container parts-page-with-rails" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
+    <div className="container parts-page-with-rails" style={{ paddingBottom: '24px', paddingTop: '20px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={PARTS_BG_MEDIA} overlayBackground={PARTS_DARK_OVERLAY} />
 
       {/* Left Side 4 HD Looping Video Cards */}

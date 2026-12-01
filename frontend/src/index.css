@@ -110,16 +110,25 @@
   box-sizing: border-box;
 }
 
-html { -webkit-font-smoothing: antialiased; }
+html {
+  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+}
+
+@media (min-width: 1536px) {
+  html {
+    font-size: clamp(16px, 0.96vw, 36px);
+  }
+}
 
 body {
   font-family: var(--font-main);
   background-color: var(--color-bg);
   color: var(--color-text);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.6;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -134,9 +143,19 @@ img, svg { display: block; }
 
 /* ── 4. LAYOUT ────────────────────────────────────────────────────────── */
 .container {
-  width: 90%;
-  max-width: 1200px;
+  width: 92%;
+  max-width: min(1440px, 92vw);
   margin: 0 auto;
+}
+
+@media (max-width: 767px) {
+  html {
+    font-size: 15px;
+  }
+  .container {
+    width: 94%;
+    max-width: 100%;
+  }
 }
 
 /* ── 5. AMBIENT BACKGROUND (subtle warm) ─────────────────────────────── */
@@ -3075,31 +3094,32 @@ body.has-dashboard-video .badge-completed {
 
 @media (min-width: 1280px) {
   .parts-page-with-rails {
-    max-width: 850px;
+    width: 54vw;
+    max-width: none;
     margin: 0 auto;
   }
 
   .parts-side-video-rail {
     position: fixed;
     top: 84px;
-    bottom: 76px;
-    width: calc((100vw - 890px) / 2);
-    max-width: 320px;
+    bottom: 24px;
+    width: 20.5vw;
     min-width: 190px;
+    max-width: none;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: center;
-    gap: 12px;
+    gap: 0.75rem;
     z-index: 2;
     pointer-events: auto;
   }
 
   .parts-side-video-rail.left-rail {
-    left: 14px;
+    left: 1.4vw;
   }
 
   .parts-side-video-rail.right-rail {
-    right: 14px;
+    right: 1.4vw;
   }
 
   .parts-side-video-card {
@@ -3117,7 +3137,7 @@ body.has-dashboard-video .badge-completed {
   .parts-side-video-media {
     width: 100%;
     aspect-ratio: 9 / 15;
-    max-height: calc((100vh - 250px) / 2);
+    max-height: 36vh;
     background: #070b14;
     overflow: hidden;
   }
@@ -3152,32 +3172,34 @@ body.has-dashboard-video .badge-completed {
 
 @media (min-width: 1280px) {
   .offers-page-with-rails {
-    max-width: 850px;
+    width: 56vw;
+    max-width: none;
     margin: 0 auto;
   }
 
   .offers-side-rail {
     position: fixed;
     top: 86px;
-    bottom: 84px;
-    width: calc((100vw - 900px) / 2);
-    max-width: 245px;
+    bottom: 24px;
+    width: 19vw;
     min-width: 175px;
+    max-width: none;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 14px;
+    gap: 0.9rem;
     z-index: 2;
     pointer-events: auto;
   }
 
   .offers-side-rail.left-rail {
-    left: 22px;
+    left: 1.5vw;
   }
 
   .offers-side-rail.right-rail {
-    right: 22px;
-    max-width: 280px;
+    right: 1.5vw;
+    width: 19.5vw;
+    max-width: none;
   }
 
   .offers-side-card {
@@ -3268,10 +3290,10 @@ body.has-dashboard-video .badge-completed {
 
 .admin-shell {
   width: 96%;
-  max-width: 1520px;
+  max-width: min(1760px, 96vw);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-columns: clamp(210px, 15vw, 320px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -4035,7 +4057,7 @@ body.has-dashboard-video .badge-completed {
 
 /* ── SPEED AUTO CARE EDITORIAL ABOUT PAGE (Formix-inspired Navy/Gold) ── */
 .about-editorial-shell {
-  max-width: 1260px !important;
+  max-width: min(1420px, 94vw) !important;
 }
 
 .about-top-bar {

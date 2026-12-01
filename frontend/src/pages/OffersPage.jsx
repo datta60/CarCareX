@@ -48,7 +48,7 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
   };
 
   return (
-    <div className="container offers-page-with-rails" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
+    <div className="container offers-page-with-rails" style={{ paddingBottom: '24px', paddingTop: '20px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={OFFERS_BG_MEDIA} overlayBackground={OFFERS_DARK_OVERLAY} />
 
       {/* Left Side Promo Card (Green Special Discount Video) */}
