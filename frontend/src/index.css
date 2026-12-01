@@ -4184,19 +4184,19 @@ body.has-dashboard-video .badge-completed {
 .about-founder-portrait-wrap {
   position: relative;
   z-index: 2;
-  width: 196px;
-  height: 236px;
+  width: 205px;
   border-radius: 18px;
   overflow: hidden;
   border: 1.5px solid rgba(245, 158, 11, 0.55);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
   cursor: pointer;
+  background: #070b14;
 }
 
 .about-founder-portrait {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   display: block;
 }
 
@@ -4303,11 +4303,12 @@ body.has-dashboard-video .badge-completed {
 
 .about-featured-img {
   width: 100%;
-  height: 110px;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   border-radius: 10px;
   display: block;
   margin-bottom: 10px;
+  background: #070b14;
 }
 
 .about-featured-meta {
@@ -4435,15 +4436,94 @@ body.has-dashboard-video .badge-completed {
   gap: 16px;
 }
 
-.about-bento-card {
-  padding: 20px !important;
-  background: rgba(11, 17, 30, 0.86) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 16px !important;
+/* 3D Tilt Glass Card + Glare + Colorful Emoji Badges + Time Machine */
+.tilt-glass-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(17, 25, 45, 0.78), rgba(9, 14, 28, 0.88)) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform-style: preserve-3d;
+  transition: transform 0.14s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+  cursor: pointer;
+}
+
+.tilt-glass-card:hover {
+  border-color: rgba(245, 158, 11, 0.45) !important;
+}
+
+.tilt-glass-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+  transition: opacity 0.25s ease;
+}
+
+.tilt-glass-inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
   display: flex;
   flex-direction: column;
+}
+
+.about-bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.about-bento-emoji-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.time-machine-digits {
+  display: inline-block;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.time-machine-digits.is-rolling {
+  animation: timeMachinePulse 0.35s ease;
+}
+
+@keyframes timeMachinePulse {
+  0%   { transform: translateY(-6px); opacity: 0.35; color: #f59e0b; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.about-bento-card {
+  padding: 20px !important;
+  border-radius: 16px !important;
+}
+
+.about-bento-card .tilt-glass-inner {
   justify-content: space-between;
   gap: 10px;
+}
+
+.about-bento-quote-card {
+  padding: 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  color: #0b1120;
+  box-shadow: 0 14px 32px rgba(245, 158, 11, 0.28);
+}
+
+.about-bento-quote-card .tilt-glass-inner {
+  justify-content: space-between;
 }
 
 .about-bento-num {
@@ -4475,17 +4555,6 @@ body.has-dashboard-video .badge-completed {
   align-items: center;
   gap: 6px;
   margin-top: 4px;
-}
-
-.about-bento-quote-card {
-  padding: 22px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #0b1120;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 14px 32px rgba(245, 158, 11, 0.25);
 }
 
 .about-quote-mark {
@@ -4535,9 +4604,10 @@ body.has-dashboard-video .badge-completed {
 
 .about-storefront-card img {
   width: 100%;
-  height: 220px;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   display: block;
+  background: #070b14;
 }
 
 .about-storefront-caption {
@@ -4567,9 +4637,10 @@ body.has-dashboard-video .badge-completed {
 
 .about-showcase-card img {
   width: 100%;
-  height: 120px;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   display: block;
+  background: #070b14;
 }
 
 .about-showcase-foot {
@@ -4605,12 +4676,13 @@ body.has-dashboard-video .badge-completed {
 }
 
 .about-founder-full-img {
-  width: 150px;
-  height: 180px;
-  object-fit: cover;
+  width: 165px;
+  height: auto;
+  object-fit: contain;
   border-radius: 12px;
   border: 2px solid rgba(245, 158, 11, 0.55);
   flex-shrink: 0;
+  background: #070b14;
 }
 
 .about-founder-full-body {
@@ -4640,9 +4712,10 @@ body.has-dashboard-video .badge-completed {
 
 .about-team-group-img {
   width: 100%;
-  max-height: 360px;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   display: block;
+  background: #070b14;
 }
 
 .about-team-group-caption {
@@ -4693,22 +4766,35 @@ body.has-dashboard-video .badge-completed {
 }
 
 .about-social-btn {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #e2e8f0;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  transition: all 0.2s ease;
+  font-size: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.about-social-btn.social-facebook {
+  background: #1877f2;
+  box-shadow: 0 4px 14px rgba(24, 119, 242, 0.42);
+}
+
+.about-social-btn.social-youtube {
+  background: #ff0000;
+  box-shadow: 0 4px 14px rgba(255, 0, 0, 0.42);
+}
+
+.about-social-btn.social-whatsapp {
+  background: #25d366;
+  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.42);
 }
 
 .about-social-btn:hover {
-  border-color: #f59e0b;
-  color: #f59e0b;
+  transform: translateY(-2px) scale(1.06);
 }
 
 .about-footer-head {

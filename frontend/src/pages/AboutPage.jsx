@@ -1,7 +1,114 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import Modal from '../components/Modal';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
+
+/**
+ * Interactive 3D Tilt Glass Card with dynamic cursor-tracked glare.
+ */
+const TiltGlassCard = ({ children, className = '', onClick, role, tabIndex, onKeyDown }) => {
+  const cardRef = useRef(null);
+  const glareRef = useRef(null);
+
+  const handleMouseMove = (e) => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const card = cardRef.current;
+    const glare = glareRef.current;
+    if (!card || !glare) return;
+
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const maxRotation = 12;
+    const rotateY = ((x - centerX) / centerX) * maxRotation;
+    const rotateX = ((centerY - y) / centerY) * maxRotation;
+
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
+    card.style.boxShadow = `${-rotateY}px ${rotateX + 10}px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(245, 158, 11, 0.16)`;
+
+    const glareX = (x / rect.width) * 100;
+    const glareY = (y / rect.height) * 100;
+    glare.style.opacity = '0.22';
+    glare.style.background = `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.85), transparent 62%)`;
+  };
+
+  const handleMouseLeave = () => {
+    const card = cardRef.current;
+    const glare = glareRef.current;
+    if (card) {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      card.style.boxShadow = '';
+    }
+    if (glare) {
+      glare.style.opacity = '0';
+    }
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      className={`tilt-glass-card ${className}`.trim()}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={onClick}
+      role={role}
+      tabIndex={tabIndex}
+      onKeyDown={onKeyDown}
+    >
+      <div ref={glareRef} className="tilt-glass-glare" aria-hidden="true" />
+      <div className="tilt-glass-inner">{children}</div>
+    </div>
+  );
+};
+
+/**
+ * Time-Machine Rolling Counter: animates 0 -> target and resets every 4 seconds.
+ */
+const TimeMachineCounter = ({ target, suffix = '' }) => {
+  const [value, setValue] = useState(target);
+  const [isResetting, setIsResetting] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setValue(target);
+      return;
+    }
+
+    let rafId;
+    const runRoll = () => {
+      setIsResetting(true);
+      setTimeout(() => setIsResetting(false), 180);
+      const duration = 1150;
+      const start = performance.now();
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setValue(Math.max(1, Math.round(eased * target)));
+        if (progress < 1) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          setValue(target);
+        }
+      };
+      rafId = requestAnimationFrame(tick);
+    };
+
+    runRoll();
+    const intervalId = setInterval(runRoll, 4000);
+    return () => {
+      clearInterval(intervalId);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [target]);
+
+  return (
+    <span className={`time-machine-digits ${isResetting ? 'is-rolling' : ''}`}>
+      {value}{suffix}
+    </span>
+  );
+};
 
 const ABOUT_BG_MEDIA = [
   { videoSrc: '/videos/speed-auto-care-hero.mp4', posterSrc: '/posters/speed-auto-care-hero.jpg' },
@@ -172,7 +279,7 @@ export const AboutPage = ({ onNavigate }) => {
                 </div>
               </div>
 
-              <div
+              <TiltGlassCard
                 className="about-featured-card"
                 onClick={() => setActiveSection('photos')}
                 role="button"
@@ -196,11 +303,11 @@ export const AboutPage = ({ onNavigate }) => {
                     <i className="fa-solid fa-arrow-up-right-from-square"></i>
                   </span>
                 </div>
-              </div>
+              </TiltGlassCard>
             </div>
           </section>
 
-          {/* 2. Track Record Horizontal Strip ("What we've done since 2017") */}
+          {/* 2. Track Record Horizontal Strip ("What we've done since 2017" — 4s Time Machine) */}
           <section className="glass-card about-stats-strip">
             <div className="about-stats-strip-head">
               <span>{t('What we’ve done since 2017', '২০১৭ সাল থেকে আমাদের অর্জন')}</span>
@@ -208,20 +315,22 @@ export const AboutPage = ({ onNavigate }) => {
             </div>
             <div className="about-stats-strip-grid">
               {[
-                { num: '9+', label: t('Years of Experience', 'বছরের অভিজ্ঞতা') },
-                { num: '20K+', label: t('Cars Serviced', 'গাড়ি সার্ভিস') },
-                { num: '35+', label: t('Service Categories', 'সার্ভিস ক্যাটাগরি') },
-                { num: '14K+', label: t('Happy Clients', 'সন্তুষ্ট গ্রাহক') },
+                { target: 9, suffix: '+', label: t('Years of Experience', 'বছরের অভিজ্ঞতা') },
+                { target: 20, suffix: 'K+', label: t('Cars Serviced', 'গাড়ি সার্ভিস') },
+                { target: 35, suffix: '+', label: t('Service Categories', 'সার্ভিস ক্যাটাগরি') },
+                { target: 14, suffix: 'K+', label: t('Happy Clients', 'সন্তুষ্ট গ্রাহক') },
               ].map((stat) => (
                 <div key={stat.label} className="about-strip-stat">
-                  <div className="about-strip-num">{stat.num}</div>
+                  <div className="about-strip-num">
+                    <TimeMachineCounter target={stat.target} suffix={stat.suffix} />
+                  </div>
                   <div className="about-strip-label">{stat.label}</div>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* 3. Who We Are — Numbered 01-05 Bento Grid + Highlighted Quote Card */}
+          {/* 3. Who We Are — 3D Tilt Glass Bento Grid with Colorful Emoji/Icon Badges */}
           <section className="about-bento-section">
             <div className="about-section-head">
               <div>
@@ -239,63 +348,94 @@ export const AboutPage = ({ onNavigate }) => {
             </div>
 
             <div className="about-bento-grid">
-              <div className="glass-card about-bento-card">
-                <div className="about-bento-num">01</div>
-                <h3>{t('Our Aim', 'আমাদের লক্ষ্য')}</h3>
-                <p>Deliver a consistently high standard of service and, wherever possible, exceed what our customers expect from a Dhaka workshop.</p>
-                <span className="about-bento-link" onClick={() => onNavigate('/services')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onNavigate('/services')}>
-                  Explore services <i className="fa-solid fa-arrow-right"></i>
-                </span>
-              </div>
+              {[
+                {
+                  num: '01',
+                  emoji: '🎯',
+                  accent: '#F59E0B',
+                  title: t('Our Aim', 'আমাদের লক্ষ্য'),
+                  desc: 'Deliver a consistently high standard of service and, wherever possible, exceed what our customers expect from a Dhaka workshop.',
+                  cta: 'Explore services',
+                  onCta: () => onNavigate('/services'),
+                },
+                {
+                  num: '02',
+                  emoji: '👁️',
+                  accent: '#38BDF8',
+                  title: t('Our Vision', 'আমাদের ভিশন'),
+                  desc: 'To be Bangladesh’s market leader in hybrid and electric vehicle service — solving every kind of vehicle problem under one roof.',
+                  cta: 'Inside our workshop',
+                  onCta: () => setActiveSection('photos'),
+                },
+                {
+                  num: '03',
+                  emoji: '🤝',
+                  accent: '#10B981',
+                  title: t('Our Mission', 'আমাদের মিশন'),
+                  desc: 'Keep people moving, without disruption. Reliable, hassle-free service — with warranties, manufacturer-spec parts, and honest pricing.',
+                  cta: 'Genuine parts',
+                  onCta: () => onNavigate('/parts'),
+                },
+                {
+                  num: '04',
+                  emoji: '⚡',
+                  accent: '#3B82F6',
+                  title: t('Hybrid & EV Mastery', 'হাইব্রিড ও ইভি দক্ষতা'),
+                  desc: 'Advanced capabilities for Toyota, Honda, Lexus, Nissan & Mazda — hybrid battery refurbishment, inverter cooling, and ABS brake boosters.',
+                  cta: 'View packages',
+                  onCta: () => onNavigate('/offers'),
+                },
+                {
+                  num: '05',
+                  emoji: '🛠️',
+                  accent: '#A855F7',
+                  title: t('Dealer-Level Facility', 'ডিলার-লেভেল ওয়ার্কশপ'),
+                  desc: 'Purpose-built bay on Madani Avenue equipped with two-post hydraulic lifters, a full denting & painting booth, digital wheel balancer, and scanners.',
+                  cta: 'Watch real jobs',
+                  onCta: () => setActiveSection('videos'),
+                },
+              ].map((card) => (
+                <TiltGlassCard key={card.num} className="glass-card about-bento-card">
+                  <div className="about-bento-top">
+                    <div
+                      className="about-bento-emoji-badge"
+                      style={{
+                        background: `${card.accent}24`,
+                        borderColor: `${card.accent}66`,
+                        boxShadow: `0 0 18px ${card.accent}33`,
+                      }}
+                    >
+                      <span role="img" aria-hidden="true">{card.emoji}</span>
+                    </div>
+                    <div className="about-bento-num" style={{ color: card.accent }}>{card.num}</div>
+                  </div>
+                  <h3>{card.title}</h3>
+                  <p>{card.desc}</p>
+                  <span
+                    className="about-bento-link"
+                    style={{ color: card.accent }}
+                    onClick={card.onCta}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === 'Enter' && card.onCta()}
+                  >
+                    {card.cta} <i className="fa-solid fa-arrow-right"></i>
+                  </span>
+                </TiltGlassCard>
+              ))}
 
-              <div className="glass-card about-bento-card">
-                <div className="about-bento-num">02</div>
-                <h3>{t('Our Vision', 'আমাদের ভিশন')}</h3>
-                <p>To be Bangladesh’s market leader in hybrid and electric vehicle service — solving every kind of vehicle problem under one roof.</p>
-                <span className="about-bento-link" onClick={() => setActiveSection('photos')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setActiveSection('photos')}>
-                  Inside our workshop <i className="fa-solid fa-arrow-right"></i>
-                </span>
-              </div>
-
-              <div className="glass-card about-bento-card">
-                <div className="about-bento-num">03</div>
-                <h3>{t('Our Mission', 'আমাদের মিশন')}</h3>
-                <p>Keep people moving, without disruption. Reliable, hassle-free service — with warranties, manufacturer-spec parts, and honest pricing.</p>
-                <span className="about-bento-link" onClick={() => onNavigate('/parts')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onNavigate('/parts')}>
-                  Genuine parts <i className="fa-solid fa-arrow-right"></i>
-                </span>
-              </div>
-
-              <div className="glass-card about-bento-card">
-                <div className="about-bento-num">04</div>
-                <h3>{t('Hybrid & EV Mastery', 'হাইব্রিড ও ইভি দক্ষতা')}</h3>
-                <p>Advanced capabilities for Toyota, Honda, Lexus, Nissan &amp; Mazda — hybrid battery refurbishment, inverter cooling, and ABS brake boosters.</p>
-                <span className="about-bento-link" onClick={() => onNavigate('/offers')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onNavigate('/offers')}>
-                  View packages <i className="fa-solid fa-arrow-right"></i>
-                </span>
-              </div>
-
-              <div className="glass-card about-bento-card">
-                <div className="about-bento-num">05</div>
-                <h3>{t('Dealer-Level Facility', 'ডিলার-লেভেল ওয়ার্কশপ')}</h3>
-                <p>Purpose-built bay on Madani Avenue equipped with two-post hydraulic lifters, a full denting &amp; painting booth, digital wheel balancer, and scanners.</p>
-                <span className="about-bento-link" onClick={() => setActiveSection('videos')} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setActiveSection('videos')}>
-                  Watch real jobs <i className="fa-solid fa-arrow-right"></i>
-                </span>
-              </div>
-
-              {/* 6th Accent Quote Card (matching Formix bright accent card in Amber-Gold) */}
-              <div className="about-bento-quote-card">
+              {/* 6th Accent Quote Card with 3D Tilt */}
+              <TiltGlassCard className="about-bento-quote-card">
                 <div className="about-quote-mark">“</div>
                 <p className="about-quote-highlight">
                   Customer satisfaction, transparency, and honest service are at the core of everything we do at Speed Auto Care.
                 </p>
                 <div className="about-quote-author">— Md Delour Hossen Nion, Founder &amp; CEO</div>
-              </div>
+              </TiltGlassCard>
             </div>
           </section>
 
-          {/* 4. Our Workshop in 100 Feet, Notunbazar, Dhaka (2 Storefront Photos + 4 Bay Cards) */}
+          {/* 4. Our Workshop in 100 Feet, Notunbazar, Dhaka (Full Uncropped Photos + 3D Tilt Cards) */}
           <section className="glass-card about-workshop-section">
             <div className="about-section-head" style={{ marginBottom: '18px' }}>
               <div>
@@ -317,7 +457,7 @@ export const AboutPage = ({ onNavigate }) => {
                 { src: `${BASE_IMG}/front_view_of_garage_main.jpeg`, caption: 'Speed Auto Care storefront on Madani Avenue, 100 Feet, Notunbazar, Dhaka' },
                 { src: `${BASE_IMG}/front_view_of_garage_from_side_angle.jpeg`, caption: 'Side-angle view of the Speed Auto Care workshop' },
               ].map((img) => (
-                <div
+                <TiltGlassCard
                   key={img.src}
                   className="about-storefront-card"
                   onClick={() => setSelectedPhoto(img)}
@@ -327,13 +467,13 @@ export const AboutPage = ({ onNavigate }) => {
                 >
                   <img src={img.src} alt={img.caption} loading="lazy" />
                   <div className="about-storefront-caption">{img.caption}</div>
-                </div>
+                </TiltGlassCard>
               ))}
             </div>
 
             <div className="about-showcase-strip">
               {WORKSHOP_SHOWCASE.map((item) => (
-                <div
+                <TiltGlassCard
                   key={item.title}
                   className="about-showcase-card"
                   onClick={() => setSelectedPhoto({ src: item.src, caption: `${item.title} — ${item.subtitle}` })}
@@ -351,7 +491,7 @@ export const AboutPage = ({ onNavigate }) => {
                       <i className="fa-solid fa-arrow-up-right-from-square"></i>
                     </span>
                   </div>
-                </div>
+                </TiltGlassCard>
               ))}
             </div>
           </section>
@@ -441,13 +581,13 @@ export const AboutPage = ({ onNavigate }) => {
                   Hybrid &amp; electric vehicle specialist workshop in 100 Feet, Notunbazar, Dhaka. Dealer-level diagnosis, genuine parts, honest pricing — since 2017.
                 </p>
                 <div className="about-social-row">
-                  <a href="https://www.facebook.com/speedautocare.SAC" target="_blank" rel="noreferrer" aria-label="Facebook" className="about-social-btn">
+                  <a href="https://www.facebook.com/speedautocare.SAC" target="_blank" rel="noreferrer" aria-label="Facebook" className="about-social-btn social-facebook">
                     <i className="fa-brands fa-facebook-f"></i>
                   </a>
-                  <a href="https://youtube.com/@speedautocare-r9d" target="_blank" rel="noreferrer" aria-label="YouTube" className="about-social-btn">
+                  <a href="https://youtube.com/@speedautocare-r9d" target="_blank" rel="noreferrer" aria-label="YouTube" className="about-social-btn social-youtube">
                     <i className="fa-brands fa-youtube"></i>
                   </a>
-                  <a href="https://wa.me/8801316992803" target="_blank" rel="noreferrer" aria-label="WhatsApp" className="about-social-btn">
+                  <a href="https://wa.me/8801316992803" target="_blank" rel="noreferrer" aria-label="WhatsApp" className="about-social-btn social-whatsapp">
                     <i className="fa-brands fa-whatsapp"></i>
                   </a>
                 </div>
@@ -515,7 +655,7 @@ export const AboutPage = ({ onNavigate }) => {
                   src={photo.src}
                   alt={photo.caption}
                   loading="lazy"
-                  style={{ width: '100%', height: '175px', objectFit: 'cover', display: 'block' }}
+                  style={{ width: '100%', height: 'auto', objectFit: 'contain', display: 'block', background: '#070b14' }}
                 />
                 <div style={{ padding: '11px 13px', fontSize: '0.8rem', color: '#E2E8F0', lineHeight: 1.45 }}>
                   {photo.caption}
