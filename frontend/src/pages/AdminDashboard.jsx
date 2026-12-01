@@ -5,6 +5,10 @@ import StatCard from '../components/StatCard';
 import Modal from '../components/Modal';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
 
+const ADMIN_BG_MEDIA = [
+  { videoSrc: '/videos/admin-bg-pin.mp4', posterSrc: '/posters/admin-bg-pin.jpg' },
+];
+
 export const AdminDashboard = ({ showToast }) => {
   const { user } = useAuth();
   const [users, setUsers] = useState([]);
@@ -372,8 +376,7 @@ export const AdminDashboard = ({ showToast }) => {
   return (
     <div className="admin-shell-wrap" style={{ paddingBottom: '60px' }}>
       <FullPageAutomotiveBackground
-        videoSrc="/videos/admin-bg-pin.mp4"
-        posterSrc="/posters/admin-bg-pin.jpg"
+        mediaItems={ADMIN_BG_MEDIA}
         overlayBackground="linear-gradient(180deg, rgba(6, 10, 20, 0.72) 0%, rgba(8, 13, 24, 0.80) 50%, rgba(5, 9, 18, 0.90) 100%)"
       />
 
