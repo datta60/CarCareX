@@ -235,8 +235,8 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
           <video
             ref={videoRef}
             className={`auth-fullscreen-video auth-hero-video ${isVideoLoaded ? 'is-loaded' : 'is-loading'}`}
-            src="/videos/login-hero.mp4"
-            poster="/posters/login-hero-poster.jpg"
+            src="/videos/speed-auto-care-hero.mp4"
+            poster="/posters/speed-auto-care-hero.jpg"
             autoPlay
             muted
             loop
@@ -247,14 +247,14 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             onPlaying={() => setIsVideoLoaded(true)}
             onError={handleVideoError}
           >
-            <source src="/videos/login-hero.mp4" type="video/mp4" />
+            <source src="/videos/speed-auto-care-hero.mp4" type="video/mp4" />
           </video>
         )}
 
         {/* Poster / fallback displayed while video is loading OR if playback genuinely fails */}
         {(!isVideoLoaded || videoError) && (
           <img
-            src={videoError ? heroCar : '/posters/login-hero-poster.jpg'}
+            src={videoError ? heroCar : '/posters/speed-auto-care-hero.jpg'}
             alt="Premium automotive background"
             className={`auth-fullscreen-fallback auth-hero-image ${videoError ? 'has-error' : 'is-loading-poster'}`}
           />
