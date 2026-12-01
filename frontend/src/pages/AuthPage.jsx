@@ -297,7 +297,16 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
         {/* LEFT: Branding & Value Proposition */}
         <div className="auth-hero-branding">
           <div className="auth-hero-eyebrow">
-            <span className="auth-hero-brand-tag">Speed Auto Care</span>
+            <span className="auth-hero-brand-tag">
+              <span className="brand-speed">Speed</span>{' '}
+              <span className="brand-autocare">Auto Care</span>
+              <span className="brand-verified-badge" title="Verified Workshop" aria-label="Verified Workshop">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" fill="#1D9BF0" />
+                  <path d="M8.5 12.2L10.8 14.5L15.8 9.5" stroke="#FFFFFF" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </span>
             <span className="auth-hero-spec-tag">HYBRID &amp; ELECTRIC VEHICLE SPECIALISTS</span>
           </div>
 
