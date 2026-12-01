@@ -1616,7 +1616,7 @@ body.is-auth-page .main-container.auth-main-container {
 /* ── 21. CHATBOT WIDGET REDESIGN ─────────────────────────────────────── */
 #chatbot-container {
   position: fixed;
-  bottom: 18px;
+  bottom: 22px;
   left: 18px;
   z-index: 40;
 }
@@ -1679,7 +1679,7 @@ body.is-auth-page .main-container.auth-main-container {
 
 .chatbot-toggle-pulse {
   position: absolute;
-  bottom: -4px;
+  bottom: -11px;
   left: 50%;
   margin-left: -6.5px;
   width: 13px;
