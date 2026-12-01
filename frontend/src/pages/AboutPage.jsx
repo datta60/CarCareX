@@ -249,14 +249,7 @@ export const AboutPage = ({ onNavigate }) => {
             </div>
 
             <div className="about-hero-center">
-              <div className="about-halo-ring" aria-hidden="true"></div>
-              <div
-                className="about-founder-portrait-wrap"
-                onClick={() => setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
-              >
+              <div className="about-ceo-halo-video-wrap" aria-hidden="true">
                 <video
                   src="/videos/ceo-motion-bg.mp4"
                   poster="/posters/ceo-motion-bg.jpg"
@@ -265,12 +258,18 @@ export const AboutPage = ({ onNavigate }) => {
                   loop
                   playsInline
                   preload="auto"
-                  className="about-ceo-motion-video"
-                  aria-hidden="true"
+                  className="about-ceo-halo-video"
                 />
-                <div className="about-ceo-motion-vignette" aria-hidden="true" />
+              </div>
+              <div
+                className="about-founder-portrait-wrap"
+                onClick={() => setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
+              >
                 <img
-                  src="/posters/ceo-cutout.png"
+                  src={`${BASE_IMG}/owner_pic.jpeg`}
                   alt="Md Delour Hossen Nion — Founder & CEO of Speed Auto Care"
                   className="about-founder-portrait"
                 />
