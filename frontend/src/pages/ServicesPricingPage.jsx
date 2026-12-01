@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import API from '../api/client';
 import { DEFAULT_SERVICE_CATALOGUE, DEFAULT_VEHICLE_CATEGORIES } from '../data/catalogueFallback';
+import { translateTier, translateCategory, translateServiceName } from '../data/serviceBnTranslations';
 import { useLanguage } from '../context/LanguageContext';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
 
@@ -37,7 +38,7 @@ const darkCardStyle = {
 };
 
 export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [servicesCatalogue, setServicesCatalogue] = useState(DEFAULT_SERVICE_CATALOGUE);
   const [vehicleCategories, setVehicleCategories] = useState(DEFAULT_VEHICLE_CATEGORIES);
   const [selectedTier, setSelectedTier] = useState('Sedan / Hatchback');
@@ -154,7 +155,7 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
                 {tier === 'SUV / Crossover' && <i className="fa-solid fa-truck-monster" style={{ marginRight: '6px' }}></i>}
                 {tier === 'Microbus / MPV' && <i className="fa-solid fa-van-shuttle" style={{ marginRight: '6px' }}></i>}
                 {tier === 'Luxury / Premium' && <i className="fa-solid fa-crown" style={{ marginRight: '6px' }}></i>}
-                {tier}
+                {translateTier(tier, lang)}
               </button>
             ))}
           </div>
@@ -201,7 +202,7 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
               style={{ whiteSpace: 'nowrap', fontSize: '0.82rem' }}
             >
               <i className={`fa-solid ${cat.icon || 'fa-wrench'}`} style={{ marginRight: '6px' }}></i>
-              {cat.name} ({cat.services?.length || 0})
+              {translateCategory(cat.id, cat.name, lang)} ({cat.services?.length || 0})
             </button>
           ))}
         </div>
@@ -210,30 +211,35 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
       {/* Services Grid */}
       {filteredServices.length === 0 ? (
         <div className="glass-card" style={{ ...darkCardStyle, textAlign: 'center', padding: '48px 20px' }}>
-          <i className="fa-solid fa-clipboard-question" style={{ fontSize: '2.5rem', color: '#94A3B8', marginBottom: '12px' }}></i>
-          <h3 style={{ margin: 0, color: '#F8FAFC' }}>No services match your search</h3>
-          <p style={{ color: '#CBD5E1', fontSize: '0.88rem', marginTop: '6px' }}>
-            Try adjusting your search query or selecting "All Services" above.
+          <i className="fa-solid fa-clipboard-question" style={{ fontSize: '2.5rem', color: '#CBD5E1', marginBottom: '12px' }}></i>
+          <h3 style={{ margin: 0, color: '#F8FAFC' }}>{t('No services match your search', 'আপনার খোঁজের সাথে কোনো সার্ভিস মেলেনি')}</h3>
+          <p style={{ color: '#E2E8F0', fontSize: '0.88rem', marginTop: '6px' }}>
+            {t('Try adjusting your search query or selecting "All Services" above.', 'অনুসন্ধান পরিবর্তন করুন অথবা উপরে "সব সার্ভিস" নির্বাচন করুন।')}
           </p>
           <button className="btn btn-secondary btn-sm" onClick={() => { setSearchQuery(''); setActiveCategoryId('all'); }} style={{ marginTop: '12px' }}>
-            Reset Filters
+            {t('Reset Filters', 'ফিল্টার রিসেট করুন')}
           </button>
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))', gap: '20px' }}>
           {filteredServices.map((svc) => {
             const pricingObj = svc.pricingByVehicle?.[selectedTier] || svc.pricingByVehicle?.['Sedan / Hatchback'];
-            const displayPrice = pricingObj?.display || 'Price upon inspection';
+            const rawPrice = pricingObj?.display || t('Price upon inspection', 'পরিদর্শনের পর মূল্য');
+            const displayPrice = String(rawPrice).replace(/৳\s*/g, 'Tk ');
 
             const pricingBadgeLabel =
-              svc.pricingType === 'fixed' ? 'Fixed Price' :
-              svc.pricingType === 'starting' ? 'Starting From' :
-              svc.pricingType === 'range' ? 'Estimated Range' : 'Inspection Required';
+              svc.pricingType === 'fixed' ? t('Fixed Price', 'নির্ধারিত মূল্য') :
+              svc.pricingType === 'starting' ? t('Starting From', 'শুরু মূল্য') :
+              svc.pricingType === 'range' ? t('Estimated Range', 'আনুমানিক পরিসীমা') : t('Inspection Required', 'পরিদর্শন প্রয়োজন');
 
             const pricingBadgeClass =
               svc.pricingType === 'fixed' ? 'badge-completed' :
               svc.pricingType === 'starting' ? 'badge-confirmed' :
               svc.pricingType === 'range' ? 'badge-requested' : 'badge-danger';
+
+            const localizedCategory = translateCategory(svc.categoryId, svc.categoryName, lang);
+            const localizedServiceName = translateServiceName(svc.id, svc.name, lang);
+            const localizedTier = translateTier(selectedTier, lang);
 
             return (
               <div
@@ -250,46 +256,72 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
                 }}
               >
                 <div>
-                  {/* Service Related Image */}
-                  <div style={{ position: 'relative', height: '165px', overflow: 'hidden', borderBottom: '1px solid rgba(217, 164, 65, 0.25)' }}>
+                  {/* Service Related Image — Full uncropped & uniform size */}
+                  <div
+                    style={{
+                      position: 'relative',
+                      height: '190px',
+                      background: '#050811',
+                      overflow: 'hidden',
+                      borderBottom: '1px solid rgba(217, 164, 65, 0.30)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
                     <img
                       src={getServicePhoto(svc)}
-                      alt={svc.name}
+                      alt={localizedServiceName}
                       loading="lazy"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
                     />
-                    <span className={`badge ${pricingBadgeClass}`} style={{ position: 'absolute', top: '10px', right: '10px', fontSize: '0.7rem' }}>
+                    <span
+                      className={`badge ${pricingBadgeClass}`}
+                      style={{
+                        position: 'absolute',
+                        top: '10px',
+                        right: '10px',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        background: 'rgba(6, 10, 20, 0.94)',
+                        color: '#F8FAFC',
+                        border: '1px solid rgba(217, 164, 65, 0.55)',
+                        backdropFilter: 'blur(6px)',
+                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.6)',
+                      }}
+                    >
                       {pricingBadgeLabel}
                     </span>
                   </div>
 
                   <div style={{ padding: '18px 20px 0' }}>
-                    <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: '#F2B84B', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px', marginBottom: '6px' }}>
+                    <div style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: '#F2B84B', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px', marginBottom: '6px' }}>
                       <i className={`fa-solid ${svc.categoryIcon}`}></i>
-                      {svc.categoryName}
+                      {localizedCategory}
                     </div>
 
-                    <h3 style={{ fontFamily: 'var(--font-headings)', fontSize: '1.08rem', fontWeight: 700, color: '#F8FAFC', margin: '0 0 12px 0', lineHeight: '1.35' }}>
-                      {svc.name}
+                    <h3 style={{ fontFamily: 'var(--font-headings)', fontSize: '1.08rem', fontWeight: 700, color: '#FFFFFF', margin: '0 0 12px 0', lineHeight: '1.35' }}>
+                      {localizedServiceName}
                     </h3>
 
                     <div style={{
-                      background: 'rgba(30, 41, 59, 0.85)',
+                      background: 'rgba(15, 23, 42, 0.95)',
                       padding: '12px 14px',
                       borderRadius: '8px',
                       marginBottom: '14px',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
                       borderLeft: '3px solid #F2B84B',
                     }}>
-                      <div style={{ fontSize: '0.72rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>
-                        Estimated Cost ({selectedTier})
+                      <div style={{ fontSize: '0.74rem', color: '#E2E8F0', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>
+                        {t('Estimated Cost', 'আনুমানিক খরচ')} ({localizedTier})
                       </div>
-                      <div style={{ fontFamily: 'var(--font-headings)', fontSize: '1.35rem', fontWeight: 700, color: '#F2B84B', marginTop: '2px' }}>
+                      <div style={{ fontFamily: 'var(--font-headings)', fontSize: '1.35rem', fontWeight: 800, color: '#FACC15', marginTop: '2px' }}>
                         {displayPrice}
                       </div>
                     </div>
 
                     <div style={{
-                      fontSize: '0.8rem',
+                      fontSize: '0.82rem',
                       marginBottom: '10px',
                       display: 'flex',
                       alignItems: 'center',
@@ -298,21 +330,25 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
                       color: svc.partsIncluded ? '#4ade80' : '#fbbf24',
                     }}>
                       <i className={`fa-solid ${svc.partsIncluded ? 'fa-circle-check' : 'fa-circle-info'}`}></i>
-                      <span>{svc.partsIncluded ? 'Parts / Materials Included' : 'Labor Only (Parts Quoted Separately)'}</span>
+                      <span>
+                        {svc.partsIncluded
+                          ? t('Parts / Materials Included', 'পার্টস ও ম্যাটেরিয়াল অন্তর্ভুক্ত')
+                          : t('Labor Only (Parts Quoted Separately)', 'শুধুমাত্র মজুরি (পার্টস আলাদা)')}
+                      </span>
                     </div>
 
                     {svc.partsNote && (
-                      <div style={{ fontSize: '0.76rem', color: '#CBD5E1', marginBottom: '12px', lineHeight: '1.45' }}>
+                      <div style={{ fontSize: '0.78rem', color: '#E2E8F0', marginBottom: '12px', lineHeight: '1.45' }}>
                         {svc.partsNote}
                       </div>
                     )}
 
                     {svc.inclusions?.length > 0 && (
                       <div style={{ marginBottom: '12px' }}>
-                        <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#E2E8F0', marginBottom: '4px' }}>
-                          What's Included:
+                        <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#F8FAFC', marginBottom: '4px' }}>
+                          {t("What's Included:", 'যা যা অন্তর্ভুক্ত:')}
                         </div>
-                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.76rem', color: '#CBD5E1', lineHeight: '1.45' }}>
+                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.78rem', color: '#E2E8F0', lineHeight: '1.5' }}>
                           {svc.inclusions.slice(0, 3).map((inc, i) => (
                             <li key={i}>{inc}</li>
                           ))}
@@ -322,10 +358,10 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
 
                     {svc.exclusions?.length > 0 && (
                       <div style={{ marginBottom: '14px' }}>
-                        <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94A3B8', marginBottom: '2px' }}>
-                          Important Exclusions:
+                        <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#CBD5E1', marginBottom: '2px' }}>
+                          {t('Important Exclusions:', 'যা অন্তর্ভুক্ত নয়:')}
                         </div>
-                        <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontStyle: 'italic' }}>
+                        <div style={{ fontSize: '0.74rem', color: '#CBD5E1', fontStyle: 'italic' }}>
                           {svc.exclusions.join(' · ')}
                         </div>
                       </div>
@@ -333,17 +369,17 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
                   </div>
                 </div>
 
-                <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', padding: '14px 20px 18px', marginTop: '6px' }}>
-                  <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', padding: '14px 20px 18px', marginTop: '6px' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#E2E8F0', fontWeight: 600, marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <i className="fa-solid fa-shield-halved" style={{ color: '#F2B84B' }}></i>
-                    <span>{svc.source?.name || 'Verified Bangladesh Workshop'} ({svc.source?.researchDate || 'Oct 2026'})</span>
+                    <span>Speed Auto Care ({svc.source?.researchDate || 'Oct 2026'})</span>
                   </div>
 
                   <button
                     type="button"
                     className="btn btn-primary btn-block"
                     onClick={() => handleBookClick(svc)}
-                    style={{ fontSize: '0.85rem' }}
+                    style={{ fontSize: '0.86rem', fontWeight: 700 }}
                   >
                     <i className="fa-solid fa-calendar-check" style={{ marginRight: '6px' }}></i>
                     {t('Book This Service', 'এই সার্ভিস বুক করুন')}
@@ -359,8 +395,12 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
       <div className="glass-card" style={{ ...darkCardStyle, marginTop: '30px', padding: '16px 20px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
           <i className="fa-solid fa-circle-info" style={{ color: '#F2B84B', fontSize: '1.2rem', marginTop: '2px' }}></i>
-          <div style={{ fontSize: '0.8rem', color: '#CBD5E1', lineHeight: '1.5' }}>
-            <strong style={{ color: '#F8FAFC' }}>Indicative Market Pricing Disclaimer:</strong> All estimated prices and ranges in this catalogue are researched from active, published rate lists of established workshops and detailing studios in Bangladesh. Final quotations may vary based on exact vehicle engine capacity, parts availability, and technician physical inspection.
+          <div style={{ fontSize: '0.8rem', color: '#E2E8F0', lineHeight: '1.5' }}>
+            <strong style={{ color: '#F8FAFC' }}>{t('Indicative Market Pricing Disclaimer:', 'সম্ভাব্য বাজারমূল্য নির্দেশিকা:')}</strong>{' '}
+            {t(
+              'All estimated prices and ranges in this catalogue are researched from active, published rate lists of established workshops and detailing studios in Bangladesh. Final quotations may vary based on exact vehicle engine capacity, parts availability, and technician physical inspection.',
+              'এই তালিকার সকল আনুমানিক মূল্য বাংলাদেশের প্রতিষ্ঠিত ওয়ার্কশপ ও ডিটেইলিং স্টুডিওর বর্তমান মূল্য তালিকা অনুযায়ী তৈরি। গাড়ির ইঞ্জিন ক্ষমতা, পার্টসের প্রাপ্যতা এবং টেকনিশিয়ানের সরাসরি পরিদর্শনের ওপর ভিত্তি করে চূড়ান্ত কোটেশন পরিবর্তিত হতে পারে।'
+            )}
           </div>
         </div>
       </div>
