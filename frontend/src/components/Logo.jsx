@@ -60,7 +60,7 @@ export const Logo = ({
           maxWidth: '100%',
           objectFit: 'contain',
           display: 'block',
-          filter: theme === 'dark' ? 'drop-shadow(0 0 1.5px rgba(255,255,255,0.78)) drop-shadow(0 2px 6px rgba(0,0,0,0.5))' : 'none',
+          filter: 'none',
         }}
         loading="eager"
         decoding="async"
