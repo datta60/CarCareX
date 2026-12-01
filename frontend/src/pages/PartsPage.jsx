@@ -117,7 +117,7 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
   });
 
   return (
-    <div className="container parts-page-with-rails" style={{ paddingBottom: '24px', paddingTop: '20px', position: 'relative' }}>
+    <div className="container parts-page-with-rails" style={{ paddingBottom: '0px', paddingTop: '16px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={PARTS_BG_MEDIA} overlayBackground={PARTS_DARK_OVERLAY} />
 
       {/* Left Side 4 HD Looping Video Cards */}
@@ -247,7 +247,7 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
             }}
           >
             <div>
-              <div style={{ position: 'relative', height: '190px', overflow: 'hidden', borderBottom: '1px solid rgba(217, 164, 65, 0.25)' }}>
+              <div style={{ position: 'relative', aspectRatio: '16 / 10', width: '100%', background: '#070b14', overflow: 'hidden', borderBottom: '1px solid rgba(217, 164, 65, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <img
                   src={part.image}
                   alt={part.alt}
@@ -256,9 +256,9 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = '/posters/parts-card-1.jpg';
                   }}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
                 />
-                <span className="badge badge-confirmed" style={{ position: 'absolute', top: '10px', left: '10px', fontSize: '0.7rem' }}>
+                <span className="parts-condition-badge" style={{ position: 'absolute', top: '10px', left: '10px' }}>
                   {part.condition}
                 </span>
               </div>
@@ -275,15 +275,18 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
               </div>
             </div>
 
-            <div style={{ padding: '0 18px 18px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <div style={{ padding: '0 18px 18px', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
               <a
                 href={part.waUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-primary btn-sm"
-                style={{ flex: 1, textDecoration: 'none', justifyContent: 'center' }}
+                className="wa-slide-btn"
+                style={{ flex: '1 1 180px' }}
               >
-                <i className="fa-brands fa-whatsapp"></i> Inquire on WhatsApp
+                <span className="wa-slide-orb" aria-hidden="true">
+                  <i className="fa-brands fa-whatsapp"></i>
+                </span>
+                <span className="wa-slide-label">Inquire on WhatsApp</span>
               </a>
               {onBookService && (
                 <button
@@ -300,7 +303,7 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
       </div>
 
       {/* Bottom CTA Band */}
-      <div className="glass-card" style={{ ...darkCardStyle, marginTop: '28px', padding: '22px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+      <div className="glass-card" style={{ ...darkCardStyle, marginTop: '20px', marginBottom: 0, padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h2 style={{ margin: '0 0 4px', fontSize: '1.15rem', color: '#F8FAFC' }}>
             {t('Looking for a specific part?', 'নির্দিষ্ট কোনো পার্টস খুঁজছেন?')}
