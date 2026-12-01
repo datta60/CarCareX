@@ -10,13 +10,27 @@ const ROLE_OPTIONS = [
   { value: 'center', label: 'Service Technician', icon: 'fa-screwdriver-wrench', desc: 'Operate a service workshop' },
 ];
 
+const BRAND_VIDEO_ITEMS = [
+  { name: 'Honda', videoSrc: '/videos/brands/honda.mp4', posterSrc: '/posters/brands/honda.jpg', tag: 'Hybrid & Civic / Vezel Care' },
+  { name: 'Mercedes', videoSrc: '/videos/brands/honda.mp4', posterSrc: '/posters/brands/honda.jpg', tag: 'Luxury & EQ Hybrid Specialists' },
+  { name: 'Mansory Rolls-Royce Ghost', videoSrc: '/videos/brands/rolls-royce.mp4', posterSrc: '/posters/brands/rolls-royce.jpg', tag: 'Ultra-Luxury Precision Diagnostics' },
+  { name: 'BMW', videoSrc: '/videos/brands/bmw.mp4', posterSrc: '/posters/brands/bmw.jpg', tag: 'iPerformance & TwinPower Service' },
+  { name: 'Mazda', videoSrc: '/videos/brands/mazda.mp4', posterSrc: '/posters/brands/mazda.jpg', tag: 'Skyactiv & Axela Hybrid Care' },
+  { name: 'Nissan', videoSrc: '/videos/brands/nissan.mp4', posterSrc: '/posters/brands/nissan.jpg', tag: 'e-POWER & X-Trail Hybrid Care' },
+  { name: 'Lexus', videoSrc: '/videos/brands/lexus.mp4', posterSrc: '/posters/brands/lexus.jpg', tag: 'CT200h, RX & NX Hybrid Specialists' },
+  { name: 'Suzuki', videoSrc: '/videos/brands/suzuki.mp4', posterSrc: '/posters/brands/suzuki.jpg', tag: 'SHVS Mild-Hybrid & Swift Service' },
+  { name: 'Toyota', videoSrc: '/videos/brands/toyota.mp4', posterSrc: '/posters/brands/toyota.jpg', tag: 'Prius, Aqua, Axio & Harrier Experts' },
+];
+
 export const AuthPage = ({ onAuthSuccess, showToast }) => {
   const { login } = useAuth();
   const [activeTab, setActiveTab]     = useState('login');
   const [loading, setLoading]         = useState(false);
   const [errorMsg, setErrorMsg]       = useState('');
+  const [activeBrandIdx, setActiveBrandIdx] = useState(0);
 
   const videoRef = useRef(null);
+  const brandVideoRef = useRef(null);
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const [videoError, setVideoError]       = useState(false);
 
@@ -41,6 +55,22 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
       }
     }
   }, []);
+
+  // Auto-play sequential Brand Showcase video whenever activeBrandIdx changes
+  useEffect(() => {
+    const bv = brandVideoRef.current;
+    if (bv) {
+      bv.defaultMuted = true;
+      bv.muted = true;
+      bv.currentTime = 0;
+      bv.play().catch(() => {});
+    }
+    // Safety auto-advance if a clip is very long or autoplay is blocked
+    const timer = setTimeout(() => {
+      setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length);
+    }, 12000);
+    return () => clearTimeout(timer);
+  }, [activeBrandIdx]);
 
   const handleLoadedData = () => {
     setIsVideoLoaded(true);
@@ -635,6 +665,205 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             )}
           </div>
         </div>
+      </div>
+
+      {/* ── 3. SPEED AUTO CARE HOME SECTIONS (Translucent Glass over Live Background Video) ── */}
+      <div className="auth-home-sections">
+        {/* Sequential Brand Video Showcase */}
+        <section className="auth-home-section auth-glass-panel">
+          <div className="auth-section-header">
+            <span className="auth-section-kicker">
+              <i className="fa-solid fa-car-rear"></i> Multi-Brand Workshop
+            </span>
+            <h2>Servicing all major hybrid &amp; electric brands</h2>
+          </div>
+
+          <div className="brand-video-showcase">
+            <div className="brand-video-stage">
+              <video
+                key={BRAND_VIDEO_ITEMS[activeBrandIdx].name}
+                ref={brandVideoRef}
+                src={BRAND_VIDEO_ITEMS[activeBrandIdx].videoSrc}
+                poster={BRAND_VIDEO_ITEMS[activeBrandIdx].posterSrc}
+                autoPlay
+                muted
+                playsInline
+                preload="auto"
+                onEnded={() => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length)}
+                onError={() => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length)}
+                className="brand-video-player"
+              />
+              <div className="brand-video-overlay" />
+              <div className="brand-video-hud">
+                <span className="brand-video-counter">
+                  <span className="brand-live-dot" /> {activeBrandIdx + 1} / {BRAND_VIDEO_ITEMS.length}
+                </span>
+                <div className="brand-video-title-wrap">
+                  <h3 className="brand-video-company">{BRAND_VIDEO_ITEMS[activeBrandIdx].name}</h3>
+                  <p className="brand-video-sub">{BRAND_VIDEO_ITEMS[activeBrandIdx].tag}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="brand-selector-strip" role="tablist" aria-label="Car brands serviced">
+              {BRAND_VIDEO_ITEMS.map((item, idx) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeBrandIdx}
+                  className={`brand-selector-pill ${idx === activeBrandIdx ? 'is-active' : ''}`}
+                  onClick={() => setActiveBrandIdx(idx)}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Stats / Achievements */}
+        <section className="auth-home-section auth-glass-panel">
+          <div className="auth-section-header">
+            <span className="auth-section-kicker">Proven Track Record</span>
+            <h2>Trusted by thousands of drivers</h2>
+            <p>Numbers that speak for themselves.</p>
+          </div>
+          <div className="auth-stats-grid">
+            <div className="auth-stat-item">
+              <div className="auth-stat-value">9+</div>
+              <div className="auth-stat-label">Years of Experience</div>
+            </div>
+            <div className="auth-stat-item">
+              <div className="auth-stat-value">20K+</div>
+              <div className="auth-stat-label">Cars Serviced</div>
+            </div>
+            <div className="auth-stat-item">
+              <div className="auth-stat-value">35+</div>
+              <div className="auth-stat-label">Service Categories</div>
+            </div>
+            <div className="auth-stat-item">
+              <div className="auth-stat-value">14K+</div>
+              <div className="auth-stat-label">Happy Clients</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Client Testimonial */}
+        <section className="auth-home-section auth-glass-panel">
+          <div className="auth-section-header">
+            <span className="auth-section-kicker">Client Feedback</span>
+            <h2>What Our Clients Say</h2>
+          </div>
+          <div className="auth-testimonial-card">
+            <div className="auth-testimonial-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>
+              &ldquo;Honest diagnosis, fair price, and my hybrid battery has been working perfectly for over a year.
+              The whole Speed Auto Care team actually knows hybrid systems — most workshops in Dhaka just guess.&rdquo;
+            </blockquote>
+            <div className="auth-testimonial-author">
+              <strong>Raju</strong>
+              <span>Toyota Aqua owner</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Why Choose Us */}
+        <section className="auth-home-section auth-glass-panel">
+          <div className="auth-section-header">
+            <span className="auth-section-kicker">Why Speed Auto Care</span>
+            <h2>Why Choose Us</h2>
+            <p>Equipment, experience and honest pricing — the three things every car owner in Dhaka asks for.</p>
+          </div>
+          <div className="auth-why-grid">
+            <div className="auth-why-card">
+              <h3><span className="auth-why-star">✦</span> Hybrid Specialists</h3>
+              <p>A team trained specifically on Toyota, Honda, Lexus and Nissan hybrid systems.</p>
+            </div>
+            <div className="auth-why-card">
+              <h3><span className="auth-why-star">✦</span> Dealer-Level Tools</h3>
+              <p>Manufacturer-grade diagnostic tools — not a generic OBD scanner.</p>
+            </div>
+            <div className="auth-why-card">
+              <h3><span className="auth-why-star">✦</span> Transparent Quotes</h3>
+              <p>Written quote before any work starts. No hidden fees, no surprises at pickup.</p>
+            </div>
+            <div className="auth-why-card">
+              <h3><span className="auth-why-star">✦</span> Quick Turnaround</h3>
+              <p>Most routine jobs are completed same day so you don&apos;t lose your car for a week.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom CTA Band */}
+        <section className="auth-home-section auth-cta-band auth-glass-panel">
+          <div>
+            <h2>Need help with your hybrid?</h2>
+            <p>Send us a message or call +880 1316-992803 — Every day, 9:00 AM – 7:00 PM.</p>
+          </div>
+          <div className="auth-cta-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                switchTab('login');
+                document.querySelector('.auth-card-wrapper')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }}
+            >
+              <i className="fa-solid fa-calendar-check"></i> Book an Appointment
+            </button>
+            <a href="tel:+8801316992803" className="btn btn-secondary">
+              <i className="fa-solid fa-phone"></i> +880 1316-992803
+            </a>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="auth-home-footer auth-glass-panel">
+          <div className="auth-footer-grid">
+            <div>
+              <h3>Speed Auto Care</h3>
+              <p>
+                Hybrid &amp; electric vehicle specialist workshop in 100 Feet, Notunbazar, Dhaka.
+                Dealer-level diagnosis, genuine parts, honest pricing — since 2017.
+              </p>
+              <div className="auth-footer-socials">
+                <a href="https://www.facebook.com/speedautocare.SAC" target="_blank" rel="noreferrer" aria-label="Facebook">
+                  <i className="fa-brands fa-facebook-f"></i>
+                </a>
+                <a href="https://youtube.com/@speedautocare-r9d" target="_blank" rel="noreferrer" aria-label="YouTube">
+                  <i className="fa-brands fa-youtube"></i>
+                </a>
+                <a href="https://wa.me/8801316992803" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+                  <i className="fa-brands fa-whatsapp"></i>
+                </a>
+              </div>
+            </div>
+
+            <div>
+              <h4>Quick Links</h4>
+              <ul className="auth-footer-links">
+                <li><a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Home / Sign In</a></li>
+                <li><a href="tel:+8801316992803">Emergency Call</a></li>
+                <li><a href="https://wa.me/8801316992803" target="_blank" rel="noreferrer">WhatsApp Support</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4>Contact Us</h4>
+              <ul className="auth-footer-contact">
+                <li><i className="fa-solid fa-location-dot"></i> House No # 2542, 100 Feet Road, Madani Avenue, Notunbazar, Vatara, Dhaka-1212</li>
+                <li><i className="fa-solid fa-phone"></i> <a href="tel:+8801316992803">+880 1316-992803</a></li>
+                <li><i className="fa-solid fa-envelope"></i> <a href="mailto:speedautocare.sac@gmail.com">speedautocare.sac@gmail.com</a></li>
+                <li><i className="fa-solid fa-clock"></i> Every day, 9:00 AM – 7:00 PM</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="auth-footer-bottom">
+            <span>&copy; 2017–2026 Speed Auto Care. All rights reserved.</span>
+          </div>
+        </footer>
       </div>
     </div>
   );
