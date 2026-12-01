@@ -233,7 +233,7 @@ export const MessagesPage = ({ showToast }) => {
               <div style={{ fontWeight: 700, color: 'var(--color-charcoal)' }}>
                 {isTech
                   ? (threads.find(t => t.ownerId === selectedOwnerId)?.ownerName || 'Customer Support Thread')
-                  : 'CarCareX Central Workshop'}
+                  : 'Speed Auto Care Workshop'}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>Official Support</div>
             </div>

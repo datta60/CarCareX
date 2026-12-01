@@ -1,4 +1,4 @@
-// CarCareX Service Catalogue & Research-Based Bangladesh Pricing Matrix
+// Speed Auto Care Service Catalogue & Research-Based Bangladesh Pricing Matrix
 // Researched from verified Bangladesh workshops (Auto Mania, Naspro, GariBuzz, Biswas Automobiles, Auto Mechanic BD, Jannat Automobiles, Rahimafrooz)
 // Research Date: October 2026 / Current Bangladesh Market Rates in BDT (৳)
 
@@ -797,8 +797,8 @@ const SERVICE_CATALOGUE = [
           'Pre-purchase inspection before buying a second-hand car'
         ],
         source: {
-          name: 'CarCareX Central Workshop',
-          url: 'https://carcarex.com',
+          name: 'Speed Auto Care Workshop',
+          url: 'https://Speed Auto Care.com',
           researchDate: 'October 2026'
         }
       }

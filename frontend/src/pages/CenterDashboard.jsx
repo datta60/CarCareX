@@ -269,7 +269,7 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       <AutomotiveHero
         videoSrc="/videos/technician-garage.mp4"
         posterSrc="/posters/technician-poster.jpg"
-        badgeText="CarCareX Workshop Hub"
+        badgeText="Speed Auto Care Workshop Hub"
         badgeIcon="fa-screwdriver-wrench"
         roleTag="Service Technician"
         title={`Workshop Operations — ${user?.name || 'Service Partner'}`}

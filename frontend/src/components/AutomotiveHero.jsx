@@ -12,7 +12,7 @@ import FullPageAutomotiveBackground from './FullPageAutomotiveBackground';
 export const AutomotiveHero = ({
   videoSrc,
   posterSrc,
-  badgeText = 'CarCareX Platform',
+  badgeText = 'Speed Auto Care Platform',
   badgeIcon = 'fa-car',
   roleTag = 'Vehicle Owner',
   title,

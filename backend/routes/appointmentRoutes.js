@@ -130,7 +130,7 @@ router.post('/', protect, async (req, res) => {
     const appointment = await Appointment.create({
       owner: req.user._id,
       vehicle: vehicleId,
-      workshop: 'CarCareX Central Workshop',
+      workshop: 'Speed Auto Care Workshop',
       serviceType: finalServiceName,
       serviceCategoryId: serviceCategoryId || null,
       serviceCategory: finalCategoryName,
@@ -183,8 +183,8 @@ async function dispatchAcceptanceEmail(appointmentDoc) {
         minute: '2-digit',
       })
     : '';
-  const workshopDisplay = appointmentDoc.workshop || 'CarCareX Central Workshop';
-  const technicianName = appointmentDoc.acceptedByTechnicianName || 'CarCareX Service Technician';
+  const workshopDisplay = appointmentDoc.workshop || 'Speed Auto Care Workshop';
+  const technicianName = appointmentDoc.acceptedByTechnicianName || 'Speed Auto Care Technician';
   const orderId = String(appointmentDoc._id).slice(-8).toUpperCase();
 
   if (!owner.email) {
@@ -330,8 +330,8 @@ router.put('/:id/status', protect, async (req, res) => {
         vehicleReg: v.licensePlate || 'N/A',
         serviceName: updated.serviceName || updated.serviceType || 'Vehicle Service',
         bookingDate: updated.scheduledDate || updated.createdAt,
-        technicianName: req.user.name || updated.acceptedByTechnicianName || 'CarCareX Service Technician',
-        workshopName: updated.workshop || 'CarCareX Central Workshop',
+        technicianName: req.user.name || updated.acceptedByTechnicianName || 'Speed Auto Care Technician',
+        workshopName: updated.workshop || 'Speed Auto Care Workshop',
         workshopContact: process.env.WORKSHOP_CONTACT || '',
         acceptedAt: new Date(),
         bookingStatus: 'IN PROGRESS',
@@ -435,7 +435,7 @@ router.put('/:id/quote', protect, async (req, res) => {
     appointment.quoteAmount = amount;
     appointment.quoteNotes = notes || null;
     appointment.quoteSentAt = new Date();
-    appointment.quoteSentByName = req.user.name || 'CarCareX Technician';
+    appointment.quoteSentByName = req.user.name || 'Speed Auto Care Technician';
     appointment.quoteApproved = false;
     appointment.quoteApprovedAt = null;
     appointment.estimatedCost = amount;

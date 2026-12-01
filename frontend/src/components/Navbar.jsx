@@ -67,7 +67,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
           onClick={() => go('/')}
           role="button"
           tabIndex={0}
-          aria-label="CarCareX Home"
+          aria-label="Speed Auto Care Home"
           onKeyDown={(e) => e.key === 'Enter' && go('/')}
         >
           <Logo size="sm" theme="dark" />
@@ -179,7 +179,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
                 <button
                   className="nav-logout-btn"
                   onClick={() => { logout(); go('/auth'); }}
-                  title="Sign out of CarCareX"
+                  title="Sign out of Speed Auto Care"
                 >
                   <i className="fa-solid fa-right-from-bracket"></i>
                   <span>{t('Logout', 'লগআউট')}</span>

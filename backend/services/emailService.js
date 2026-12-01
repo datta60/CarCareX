@@ -74,7 +74,7 @@ function getActiveEmailProvider() {
 function getBrevoSender() {
   return {
     email: (process.env.BREVO_SENDER_EMAIL || '2221684@iub.edu.bd').trim(),
-    name: (process.env.BREVO_SENDER_NAME || 'CarCareX Support').trim(),
+    name: (process.env.BREVO_SENDER_NAME || 'Speed Auto Care Support').trim(),
   };
 }
 
@@ -128,7 +128,7 @@ function wrapBrandedTemplate({ title, preheader, bodyHtml }) {
                 <tr>
                   <td>
                     <span style="display:inline-block;padding:6px 12px;border-radius:8px;background:rgba(217,164,65,0.16);border:1px solid rgba(217,164,65,0.5);color:#f2b84b;font-weight:800;font-size:18px;letter-spacing:0.5px;">
-                      CarCareX
+                      Speed Auto Care
                     </span>
                   </td>
                   <td align="right" style="color:#94a3b8;font-size:12px;">
@@ -145,7 +145,7 @@ function wrapBrandedTemplate({ title, preheader, bodyHtml }) {
           </tr>
           <tr>
             <td style="padding:16px 28px;background-color:#0f172a;border-top:1px solid rgba(255,255,255,0.08);color:#94a3b8;font-size:12px;text-align:center;">
-              CarCareX Central Workshop &bull; Automated Service Notification<br />
+              Speed Auto Care Workshop &bull; Automated Service Notification<br />
               Please do not reply directly to this automated email.
             </td>
           </tr>
@@ -218,7 +218,7 @@ async function sendViaGmailAppsScript({ to, subject, html, text }) {
         subject: String(subject || ''),
         htmlBody: String(html || ''),
         textBody: String(text || ''),
-        senderName: 'CarCareX',
+        senderName: 'Speed Auto Care',
       }),
     });
 
@@ -272,7 +272,7 @@ async function sendViaGmail({ to, subject, html, text }) {
   });
 
   const info = await transporter.sendMail({
-    from: `CarCareX <${gmailUser}>`,
+    from: `Speed Auto Care <${gmailUser}>`,
     to,
     subject,
     text,
@@ -314,15 +314,15 @@ async function sendEmail({ to, toName, subject, html, text, forceProvider = null
 }
 
 async function sendVerificationOtpEmail({ to, name, otp, expiresMinutes = 5 }) {
-  const safeName = escapeHtml(name || 'CarCareX User');
+  const safeName = escapeHtml(name || 'Speed Auto Care User');
   const safeOtp = escapeHtml(otp);
-  const subject = 'CarCareX – Verify Your Email Address (OTP)';
+  const subject = 'Speed Auto Care – Verify Your Email Address (OTP)';
 
   const bodyHtml = `
     <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Verify your email address</h2>
     <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
       Hello ${safeName},<br />
-      Thank you for registering with <strong>CarCareX</strong>. Use the 6-digit verification code below to activate your account:
+      Thank you for registering with <strong>Speed Auto Care</strong>. Use the 6-digit verification code below to activate your account:
     </p>
     <div style="margin:22px 0;padding:18px;text-align:center;background-color:#0f172a;border:1px solid rgba(217,164,65,0.5);border-radius:10px;">
       <span style="font-size:32px;font-weight:800;letter-spacing:8px;color:#f2b84b;">${safeOtp}</span>
@@ -331,24 +331,24 @@ async function sendVerificationOtpEmail({ to, name, otp, expiresMinutes = 5 }) {
       This code will expire in <strong>${expiresMinutes} minutes</strong>.
     </p>
     <p style="margin:0;color:#94a3b8;font-size:13px;line-height:1.5;">
-      If you did not create a CarCareX account, you can safely ignore this email.
+      If you did not create a Speed Auto Care account, you can safely ignore this email.
     </p>
   `;
 
   const html = wrapBrandedTemplate({
     title: subject,
-    preheader: `Your CarCareX verification code is valid for ${expiresMinutes} minutes.`,
+    preheader: `Your Speed Auto Care verification code is valid for ${expiresMinutes} minutes.`,
     bodyHtml,
   });
 
   const text = [
-    `Hello ${name || 'CarCareX User'},`,
+    `Hello ${name || 'Speed Auto Care User'},`,
     '',
-    'Thank you for registering with CarCareX.',
+    'Thank you for registering with Speed Auto Care.',
     `Your 6-digit email verification OTP is: ${otp}`,
     `This code expires in ${expiresMinutes} minutes.`,
     '',
-    'If you did not create a CarCareX account, please ignore this email.',
+    'If you did not create a Speed Auto Care account, please ignore this email.',
   ].join('\n');
 
   const forceProvider = isGmailOtpMode() ? 'gmail-smtp' : null;
@@ -394,14 +394,14 @@ async function sendBookingAcceptedEmail({
   const normalizedStatus = String(bookingStatus || 'ACCEPTED').toUpperCase();
   const isStarted = normalizedStatus === 'IN PROGRESS';
   const subject = isStarted
-    ? 'CarCareX – Your Vehicle Service Has Started!'
-    : 'CarCareX – Your Service Booking Has Been Accepted!';
+    ? 'Speed Auto Care – Your Vehicle Service Has Started!'
+    : 'Speed Auto Care – Your Service Booking Has Been Accepted!';
   const heading = isStarted
     ? 'Your Vehicle Service Has Started'
     : 'Your Service Booking Has Been Accepted';
   const introLine = isStarted
-    ? 'Good news! Work on your CarCareX vehicle service has now started.'
-    : 'Good news! Your CarCareX service booking has been accepted.';
+    ? 'Good news! Work on your Speed Auto Care vehicle service has now started.'
+    : 'Good news! Your Speed Auto Care service booking has been accepted.';
 
   const formattedBookingDate = bookingDate
     ? new Date(bookingDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
@@ -435,13 +435,13 @@ async function sendBookingAcceptedEmail({
       <tr><td style="padding:10px 16px;color:#94a3b8;font-size:13px;">Status</td><td style="padding:10px 16px;color:#22c55e;font-weight:800;font-size:13px;">${escapeHtml(normalizedStatus)}</td></tr>
     </table>
     <p style="margin:16px 0 0;color:#cbd5e1;font-size:14px;">
-      Thank you for choosing <strong>CarCareX</strong>!
+      Thank you for choosing <strong>Speed Auto Care</strong>!
     </p>
   `;
 
   const html = wrapBrandedTemplate({
     title: subject,
-    preheader: `Your CarCareX booking (${bookingId}) is ${normalizedStatus} with ${technicianName}.`,
+    preheader: `Your Speed Auto Care booking (${bookingId}) is ${normalizedStatus} with ${technicianName}.`,
     bodyHtml,
   });
 
@@ -462,7 +462,7 @@ async function sendBookingAcceptedEmail({
     `Updated At: ${formattedActionAt}`,
     `Status: ${normalizedStatus}`,
     '',
-    'Thank you for choosing CarCareX!',
+    'Thank you for choosing Speed Auto Care!',
   ].join('\n');
 
   try {
@@ -496,7 +496,7 @@ async function sendTechnicianNewBookingEmail({
   serviceName,
   bookingDate,
 }) {
-  const subject = 'CarCareX – New Service Booking in Pending Queue';
+  const subject = 'Speed Auto Care – New Service Booking in Pending Queue';
   const formattedDate = bookingDate
     ? new Date(bookingDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
     : 'Flexible';
@@ -546,7 +546,7 @@ async function sendBookingConfirmationViaGmail({
   workshopDisplay,
   technicianName,
 }) {
-  const subject = `Car Service Booking Confirmed - CarCareX (#${orderId})`;
+  const subject = `Car Service Booking Confirmed - Speed Auto Care (#${orderId})`;
   const safeName = ownerName || 'Customer';
 
   const summaryLines = [
@@ -571,7 +571,7 @@ async function sendBookingConfirmationViaGmail({
     <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Car Service Booking Confirmed</h2>
     <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
       Hi ${escapeHtml(safeName)},<br /><br />
-      Good news! Your car service request on CarCareX has been confirmed by our service technician.
+      Good news! Your car service request on Speed Auto Care has been confirmed by our service technician.
     </p>
     <p style="margin:0 0 8px;color:#f2b84b;font-weight:700;font-size:14px;">Booking Summary:</p>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;background-color:#0f172a;border:1px solid rgba(217,164,65,0.35);border-radius:10px;">
@@ -580,11 +580,11 @@ async function sendBookingConfirmationViaGmail({
     <p style="margin:0 0 8px;color:#ffffff;font-weight:700;font-size:14px;">What to expect next:</p>
     <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.6;">
       Please arrive 10–15 minutes before your scheduled time with your vehicle keys and registration details.<br /><br />
-      If you need to reschedule or add any extra work, please contact CarCareX Support.
+      If you need to reschedule or add any extra work, please contact Speed Auto Care Support.
     </p>
     <p style="margin:0;color:#cbd5e1;font-size:14px;">
-      Thank you for choosing CarCareX.<br />
-      <strong>CarCareX Team</strong>
+      Thank you for choosing Speed Auto Care.<br />
+      <strong>Speed Auto Care Team</strong>
     </p>
   `;
 
@@ -597,7 +597,7 @@ async function sendBookingConfirmationViaGmail({
   const text = [
     `Hi ${safeName},`,
     '',
-    'Good news! Your car service request on CarCareX has been confirmed by our service technician.',
+    'Good news! Your car service request on Speed Auto Care has been confirmed by our service technician.',
     '',
     'Booking Summary:',
     ...summaryLines,
@@ -606,18 +606,18 @@ async function sendBookingConfirmationViaGmail({
     '',
     'Please arrive 10–15 minutes before your scheduled time with your vehicle keys and registration details.',
     '',
-    'If you need to reschedule or add any extra work, please contact CarCareX Support.',
+    'If you need to reschedule or add any extra work, please contact Speed Auto Care Support.',
     '',
-    'Thank you for choosing CarCareX.',
+    'Thank you for choosing Speed Auto Care.',
     '',
-    'CarCareX Team',
+    'Speed Auto Care Team',
   ].join('\n');
 
   try {
     let info;
     if (customTestTransport) {
       info = await customTestTransport({
-        from: process.env.GMAIL_USER || 'CarCareX <noreply@carcarex.local>',
+        from: process.env.GMAIL_USER || 'Speed Auto Care <noreply@Speed Auto Care.local>',
         to,
         subject,
         html,

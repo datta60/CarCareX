@@ -1,7 +1,7 @@
 const User = require('../models/User');
 
 function getDesignatedAdminEmail() {
-  return (process.env.ADMIN_EMAIL || 'carcarex60@gmail.com').trim().toLowerCase();
+  return (process.env.ADMIN_EMAIL || 'Speed Auto Care60@gmail.com').trim().toLowerCase();
 }
 
 function isDesignatedAdminEmail(email) {
@@ -29,7 +29,7 @@ async function bootstrapDesignatedAdmin() {
   }
 
   const created = await User.create({
-    name: 'CarCareX System Admin',
+    name: 'Speed Auto Care System Admin',
     email: adminEmail,
     phone: '01700000000',
     password: initialPassword,

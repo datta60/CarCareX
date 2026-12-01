@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const AppointmentSchema = new mongoose.Schema({
   owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   vehicle: { type: mongoose.Schema.Types.ObjectId, ref: 'Vehicle', required: true },
-  workshop: { type: String, default: 'CarCareX Central Workshop' },
+  workshop: { type: String, default: 'Speed Auto Care Workshop' },
   serviceType: { type: String },
   problemDescription: { type: String, required: true },
   scheduledDate: { type: Date },

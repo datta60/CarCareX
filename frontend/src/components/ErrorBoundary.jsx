@@ -81,7 +81,7 @@ export class ErrorBoundary extends React.Component {
                 marginBottom: '8px',
               }}
             >
-              CarCareX Portal Recovery
+              Speed Auto Care Portal Recovery
             </h2>
 
             <p

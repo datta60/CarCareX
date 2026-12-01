@@ -182,7 +182,7 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
       });
       if (res?.token && res?.user) {
         login(res.user, res.token);
-        showToast?.('Email verified! Welcome to CarCareX.', 'success');
+        showToast?.('Email verified! Welcome to Speed Auto Care.', 'success');
         onAuthSuccess?.(res.user);
       } else {
         throw new Error(res?.message || 'OTP verification failed');
@@ -328,8 +328,8 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
               </h2>
               <p className="auth-card-sub">
                 {activeTab === 'login'
-                  ? 'Sign in to access your CarCareX dashboard.'
-                  : 'Join thousands of drivers trusting CarCareX.'}
+                  ? 'Sign in to access your Speed Auto Care dashboard.'
+                  : 'Join thousands of drivers trusting Speed Auto Care.'}
               </p>
             </div>
 

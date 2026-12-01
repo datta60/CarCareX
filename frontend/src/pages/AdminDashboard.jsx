@@ -474,7 +474,7 @@ export const AdminDashboard = ({ showToast }) => {
               </div>
               <div>
                 <h1 className="admin-cmd-title">
-                  Command Center — {user?.name || 'CarCareX System Admin'}
+                  Command Center — {user?.name || 'Speed Auto Care System Admin'}
                 </h1>
                 <p className="admin-cmd-sub">
                   Your automotive service platform is running smoothly.

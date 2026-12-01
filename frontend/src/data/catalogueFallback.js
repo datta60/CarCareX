@@ -1020,8 +1020,8 @@ export const DEFAULT_SERVICE_CATALOGUE = [
           'Pre-purchase inspection before buying a second-hand car'
         ],
         source: {
-          name: 'CarCareX Central Workshop',
-          url: 'https://carcarex.com',
+          name: 'Speed Auto Care',
+          url: 'https://speedautocarebd.com',
           researchDate: 'October 2026'
         }
       }

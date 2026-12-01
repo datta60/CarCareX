@@ -1,7 +1,7 @@
 process.env.NODE_ENV = 'test';
 process.env.OTP_DELIVERY_MODE = 'email';
 process.env.JWT_SECRET = 'test_jwt_secret_for_local_suite';
-process.env.ADMIN_EMAIL = 'carcarex60@gmail.com';
+process.env.ADMIN_EMAIL = 'Speed Auto Care60@gmail.com';
 process.env.INITIAL_ADMIN_PASSWORD = 'TestAdminSecurePass!2026';
 
 const assert = require('assert');
@@ -285,7 +285,7 @@ async function runTests() {
     const mail = sentEmails[sentEmails.length - 1];
     assert.strictEqual(mail.to, 'owner1@example.com');
     const expectedOrderId = String(bookingId1).slice(-8).toUpperCase();
-    assert.strictEqual(mail.subject, `Car Service Booking Confirmed - CarCareX (#${expectedOrderId})`);
+    assert.strictEqual(mail.subject, `Car Service Booking Confirmed - Speed Auto Care (#${expectedOrderId})`);
     assert.ok(mail.text.includes('Reza Technician'));
     assert.ok(mail.text.includes(expectedOrderId));
     assert.ok(mail.text.includes('DHK-GHA-2231'));
@@ -443,7 +443,7 @@ async function runTests() {
 
     const r2 = await req('POST', '/api/auth/register', {
       name: 'Fake Designated',
-      email: 'carcarex60@gmail.com',
+      email: 'Speed Auto Care60@gmail.com',
       phone: '01900000000',
       password: 'Password123!',
       role: 'owner',
@@ -451,10 +451,10 @@ async function runTests() {
     assert.strictEqual(r2.status, 403);
   });
 
-  await test('C2. Bootstrap designated Admin (carcarex60@gmail.com) can log in and access Admin APIs', async () => {
+  await test('C2. Bootstrap designated Admin (Speed Auto Care60@gmail.com) can log in and access Admin APIs', async () => {
     await bootstrapDesignatedAdmin();
     const loginRes = await req('POST', '/api/auth/login', {
-      email: 'carcarex60@gmail.com',
+      email: 'Speed Auto Care60@gmail.com',
       password: process.env.INITIAL_ADMIN_PASSWORD,
     });
     assert.strictEqual(loginRes.status, 200);
@@ -496,7 +496,7 @@ async function runTests() {
   });
 
   await test('C5. Designated Admin cannot be deleted', async () => {
-    const adminDoc = await User.findOne({ email: 'carcarex60@gmail.com' });
+    const adminDoc = await User.findOne({ email: 'Speed Auto Care60@gmail.com' });
     const delSelf = await req('DELETE', `/api/users/${adminDoc._id}`, null, adminToken);
     assert.strictEqual(delSelf.status, 400);
   });
@@ -526,13 +526,13 @@ async function runTests() {
     assert.strictEqual(okChange.data.success, true);
 
     const oldLogin = await req('POST', '/api/auth/login', {
-      email: 'carcarex60@gmail.com',
+      email: 'Speed Auto Care60@gmail.com',
       password: process.env.INITIAL_ADMIN_PASSWORD,
     });
     assert.strictEqual(oldLogin.status, 401);
 
     const newLogin = await req('POST', '/api/auth/login', {
-      email: 'carcarex60@gmail.com',
+      email: 'Speed Auto Care60@gmail.com',
       password: updatedPassword,
     });
     assert.strictEqual(newLogin.status, 200);
@@ -659,7 +659,7 @@ async function runTests() {
     }
   });
 
-  await test('D5. Brevo API payload uses 2221684@iub.edu.bd / CarCareX Support & Technician In Progress sends notification', async () => {
+  await test('D5. Brevo API payload uses 2221684@iub.edu.bd / Speed Auto Care Support & Technician In Progress sends notification', async () => {
     const prevProvider = process.env.EMAIL_PROVIDER;
     const prevKey = process.env.BREVO_API_KEY;
     const origFetch = global.fetch;
@@ -695,7 +695,7 @@ async function runTests() {
       assert.strictEqual(brevoCalls[0].opts.headers['api-key'], 'xkeysib-test-placeholder');
       assert.deepStrictEqual(brevoCalls[0].body.sender, {
         email: '2221684@iub.edu.bd',
-        name: 'CarCareX Support',
+        name: 'Speed Auto Care Support',
       });
       assert.strictEqual(brevoCalls[0].body.to[0].email, 'owner1@example.com');
       assert.ok(brevoCalls[0].body.subject.includes('Started'));
@@ -834,7 +834,7 @@ async function runTests() {
 
       console.info = (...args) => {
         const line = args.join(' ');
-        const m = line.match(/\[CarCareX DEMO OTP\] Recipient: ([^|]+) \| OTP: (\d{6}) \| Expires in: 5 minutes/);
+        const m = line.match(/\[Speed Auto Care DEMO OTP\] Recipient: ([^|]+) \| OTP: (\d{6}) \| Expires in: 5 minutes/);
         if (m) demoOtp = m[2];
       };
 
@@ -849,7 +849,7 @@ async function runTests() {
       });
       assert.strictEqual(regRes.status, 201);
       assert.strictEqual(regRes.data.requiresVerification, true);
-      assert.ok(/^\d{6}$/.test(demoOtp), 'Expected 6-digit OTP in [CarCareX DEMO OTP] terminal output');
+      assert.ok(/^\d{6}$/.test(demoOtp), 'Expected 6-digit OTP in [Speed Auto Care DEMO OTP] terminal output');
       assert.strictEqual(JSON.stringify(regRes.data).includes(demoOtp), false, 'OTP must never appear in API response');
 
       // Verify EmailLog records Console Demo OTP without OTP value and without counting as Sent/Delivered
@@ -905,7 +905,7 @@ async function runTests() {
         throw new Error('Brevo outage');
       });
       console.info = (...args) => {
-        if (args.join(' ').includes('[CarCareX DEMO OTP]')) demoLogPrinted = true;
+        if (args.join(' ').includes('[Speed Auto Care DEMO OTP]')) demoLogPrinted = true;
       };
 
       const res = await req('POST', '/api/auth/register', {
@@ -957,7 +957,7 @@ async function runTests() {
       assert.strictEqual(unconfRes.status, 503);
 
       // Configured Gmail credentials without BREVO_API_KEY must send via gmail-smtp
-      process.env.GMAIL_USER = 'carcarex.support@gmail.com';
+      process.env.GMAIL_USER = 'Speed Auto Care.support@gmail.com';
       process.env.GMAIL_APP_PASSWORD = 'test-app-password-16';
       const captured = [];
       setTestEmailTransport(async (payload) => {

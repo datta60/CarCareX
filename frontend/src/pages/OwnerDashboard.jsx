@@ -389,7 +389,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
       });
 
       setAppointments(prev => [newAppt, ...prev]);
-      showToast?.('Service request submitted to CarCareX Central Workshop!', 'success');
+      showToast?.('Service request submitted to Speed Auto Care Workshop!', 'success');
       setModalType(null);
       setCustomProblem('');
       setAdditionalNotes('');
@@ -458,7 +458,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
       <AutomotiveHero
         videoSrc="/videos/owner-driving.mp4"
         posterSrc="/posters/owner-poster.jpg"
-        badgeText={t('CarCareX Garage Portal', 'CarCareX গ্যারেজ পোর্টাল')}
+        badgeText={t('Speed Auto Care Garage Portal', 'Speed Auto Care গ্যারেজ পোর্টাল')}
         badgeIcon="fa-car-side"
         roleTag={t('Vehicle Owner', 'গাড়ির মালিক')}
         title={t(`Welcome back, ${user?.name || 'Owner'}`, `স্বাগতম, ${user?.name || 'মালিক'}`)}
@@ -764,7 +764,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
               )}
             </div>
             <p style={{ fontSize: '0.85rem', color: 'var(--color-muted)', marginBottom: '16px' }}>
-              {t('Need help or have questions? Chat directly with CarCareX Central Workshop.', 'সাহায্য বা প্রশ্ন আছে? সরাসরি CarCareX সেন্ট্রাল ওয়ার্কশপের সাথে চ্যাট করুন।')}
+              {t('Need help or have questions? Chat directly with Speed Auto Care Workshop.', 'সাহায্য বা প্রশ্ন আছে? সরাসরি Speed Auto Care ওয়ার্কশপের সাথে চ্যাট করুন।')}
             </p>
             <button className="btn btn-secondary btn-block" onClick={() => onNavigate('/messages')}>
               <i className="fa-solid fa-message"></i> {t('Open Portal Chat', 'পোর্টাল চ্যাট খুলুন')}
@@ -945,7 +945,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
       <Modal
         isOpen={modalType === 'book-appointment'}
         onClose={() => { setModalType(null); setPendingVehicleForService(null); }}
-        title="Book Service with CarCareX Central Workshop"
+        title="Book Service with Speed Auto Care"
       >
         {pendingVehicleForService && activeBookingVehicle && String(pendingVehicleForService._id) === String(activeBookingVehicle._id) && (
           <div style={{ padding: '10px 14px', background: 'rgba(217, 164, 65, 0.18)', border: '1px solid var(--color-gold)', borderRadius: 'var(--radius-sm)', marginBottom: '14px', fontSize: '0.85rem', color: '#F5F7FA' }}>
@@ -1256,7 +1256,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', fontSize: '0.72rem', color: 'var(--color-muted)', flexWrap: 'wrap', gap: '8px' }}>
                       <div>
-                        Issued by: <strong>{al.technicianName || 'CarCareX Technician'}</strong> · {new Date(al.createdAt).toLocaleString()}
+                        Issued by: <strong>{al.technicianName || 'Speed Auto Care Technician'}</strong> · {new Date(al.createdAt).toLocaleString()}
                       </div>
                       {isOpenAlert && !al.readByOwner && (
                         <button

@@ -36,10 +36,10 @@ export const Chatbot = ({ onNavigate, isAuthPage = false }) => {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: `Hello${user?.name ? ', ' + user.name.split(' ')[0] : ''}! 👋 Welcome to CarCareX.
+      text: `Hello${user?.name ? ', ' + user.name.split(' ')[0] : ''}! 👋 Welcome to Speed Auto Care.
 
-I am your local CarCareX Assistant. Here is what I can help you with:
-• **CarCareX features** — Platform overview & how each tool works
+I am your local Speed Auto Care Assistant. Here is what I can help you with:
+• **Speed Auto Care features** — Platform overview & how each tool works
 • **Booking a service** — How to submit a repair request with problem symptoms
 • **Tracking service status** — Monitoring your 6-stage repair progress
 • **Vehicle maintenance** — General care for engine oil, brakes, tyres, battery & AC
@@ -58,12 +58,12 @@ What would you like to know today?`,
 
     // ── 1. FEATURES / PLATFORM OVERVIEW (Checked before greetings) ──
     const featurePhrases = [
-      'carcarex feature', 'carcarex features', 'feature', 'features',
-      'what is carcarex', 'what does carcarex do', 'explain carcarex',
+      'Speed Auto Care feature', 'Speed Auto Care features', 'feature', 'features',
+      'what is Speed Auto Care', 'what does Speed Auto Care do', 'explain Speed Auto Care',
       'what features', 'which features', 'show features', 'list features',
       'tell me about features', 'what can you do', 'what can this app do',
-      'how can you help', 'how does this work', 'about carcarex',
-      'carcarex diye ki', 'ki ki feature', 'ki feature', 'feature ache',
+      'how can you help', 'how does this work', 'about Speed Auto Care',
+      'Speed Auto Care diye ki', 'ki ki feature', 'ki feature', 'feature ache',
       'kikie feature', 'ki subidha', 'system features', 'platform features',
       'app features', 'main features', 'tell me features', 'explain features',
       'about features', 'feature list',
@@ -76,13 +76,13 @@ What would you like to know today?`,
     if (containsPhrase(text, featurePhrases) || hasWord(text, 'features') || hasWord(text, 'feature') || isFeatureFollowUp) {
       setLastTopic('features');
       return {
-        text: `Here are the core features implemented in CarCareX:
+        text: `Here are the core features implemented in Speed Auto Care:
 
 • 🚗 **My Garage**: Register vehicles with detailed specs (make, model, year, license plate, mileage, fuel, transmission, color, engine CC) saved directly to your MongoDB account.
 • 🔧 **Connected Service Requests**: Book service with required problem descriptions (e.g. "Brake noise when slowing down, AC not cooling") and choose specific service categories.
 • 📍 **Live 6-Stage Tracking**: Real-time service progress monitor:
   *Requested → Accepted → Inspection → In Progress → Ready for Pickup → Completed* with technician notes and timestamps.
-• 💬 **Service Support**: Direct 2-way chat with CarCareX Central Workshop technicians with per-customer threaded inboxes.
+• 💬 **Service Support**: Direct 2-way chat with Speed Auto Care Workshop technicians with per-customer threaded inboxes.
 • 📋 **Workshop Queue (Technician)**: Technicians review incoming jobs, update progress stages, and finalize invoices.
 • 🛡️ **Admin Control Room**: System admins monitor real-time user metrics, fleet vehicles, and manage accounts with protected deletion.`,
         action: { label: '🚗 Explore Dashboard', path: '/' },
@@ -108,16 +108,16 @@ What would you like to know today?`,
       setLastTopic('booking');
       if (!isAuthenticated) {
         return {
-          text: `To book a service, please sign in to your CarCareX account first:
+          text: `To book a service, please sign in to your Speed Auto Care account first:
 
 1. Click **Sign In** on the top right.
 2. Sign in as a **Vehicle Owner** (or create a new account).
-3. Once logged in, you can register your vehicle and submit your service request with problem details directly to CarCareX Central Workshop.`,
+3. Once logged in, you can register your vehicle and submit your service request with problem details directly to Speed Auto Care Workshop.`,
           action: { label: '🔑 Sign In to Book Service', path: '/auth' },
         };
       }
       return {
-        text: `Here is how to book a service with CarCareX Central Workshop:
+        text: `Here is how to book a service with Speed Auto Care Workshop:
 
 1. Go to your **Dashboard**.
 2. If you don't have a vehicle yet, click **"Add Vehicle"** and choose **"Save & Request Service"**.
@@ -174,7 +174,7 @@ Your request reaches the technician's queue immediately!`,
     if (containsPhrase(text, supportPhrases)) {
       setLastTopic('support');
       return {
-        text: `You can communicate directly with CarCareX Central Workshop technicians through the **Service Support** portal:
+        text: `You can communicate directly with Speed Auto Care Workshop technicians through the **Service Support** portal:
 
 • Open **Messages** from the top navigation.
 • Chat in real time with our certified technicians regarding your inspection, repair costs, or updates.
@@ -274,7 +274,7 @@ Routine maintenance preserves engine longevity and vehicle resale value:
         text: `Hello${user?.name ? ', ' + user.name.split(' ')[0] : ''}! 👋 How can I assist you with your vehicle today?
 
 Feel free to ask about:
-• **CarCareX features** — Overview of tools and garage features
+• **Speed Auto Care features** — Overview of tools and garage features
 • **Booking a service** — Submitting repair requests with symptoms
 • **Live tracking** — Checking your service progress
 • **Maintenance questions** — Oil, brakes, battery, AC & tyres`,
@@ -286,14 +286,14 @@ Feel free to ask about:
     if (containsPhrase(text, ['how are you', 'good morning', 'good evening', 'good afternoon', 'what s up', 'ki khobor', 'kemon acho'])) {
       setLastTopic('casual');
       return {
-        text: "I'm doing well, thank you! I'm here and ready to help you manage your vehicle care on CarCareX. What can I do for you?",
+        text: "I'm doing well, thank you! I'm here and ready to help you manage your vehicle care on Speed Auto Care. What can I do for you?",
         action: null,
       };
     }
     if (containsPhrase(text, ['thanks', 'thank you', 'thx', 'dhonnobad', 'shukriya', 'many thanks'])) {
       setLastTopic('thanks');
       return {
-        text: "You're very welcome! Let me know whenever you need assistance with your car or CarCareX services.",
+        text: "You're very welcome! Let me know whenever you need assistance with your car or Speed Auto Care services.",
         action: null,
       };
     }
@@ -301,14 +301,14 @@ Feel free to ask about:
     // ── 8. UNKNOWN / CLARIFICATION FALLBACK ──
     setLastTopic('fallback');
     return {
-      text: `I'm not completely sure about that specific question. As your CarCareX Assistant, I can guide you through:
+      text: `I'm not completely sure about that specific question. As your Speed Auto Care Assistant, I can guide you through:
 
-1. **CarCareX features** — Overview of garage, tracking, support chat & workshop tools
-2. **Booking a service** — How to submit a repair request to CarCareX Central Workshop
+1. **Speed Auto Care features** — Overview of garage, tracking, support chat & workshop tools
+2. **Booking a service** — How to submit a repair request to Speed Auto Care Workshop
 3. **Live tracking** — How to monitor your 6-stage service progress
 4. **Vehicle maintenance** — Advice on engine oil, brakes, tyres, battery & AC
 
-You can type **"CarCareX features"**, **"book service"**, or ask about any vehicle issue!`,
+You can type **"Speed Auto Care features"**, **"book service"**, or ask about any vehicle issue!`,
       action: null,
     };
   };
@@ -406,7 +406,7 @@ You can type **"CarCareX features"**, **"book service"**, or ask about any vehic
             type="text"
             id="chatbot-query-input"
             className="form-control"
-            placeholder="Ask about your car or CarCareX..."
+            placeholder="Ask about your car or Speed Auto Care..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             disabled={loading}
