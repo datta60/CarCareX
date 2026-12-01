@@ -1,6 +1,93 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
+
+/**
+ * Interactive Slide-to-WhatsApp pill button matching the glossy green slider reference.
+ */
+const WhatsAppSliderButton = ({ href = 'https://wa.me/8801316992803', label = 'Slide for WhatsApp' }) => {
+  const trackRef = useRef(null);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  const startXRef = useRef(0);
+  const movedRef = useRef(false);
+
+  const getMaxDrag = () => {
+    const track = trackRef.current;
+    return track ? Math.max(track.clientWidth - 46, 120) : 185;
+  };
+
+  const triggerWhatsApp = () => {
+    setUnlocked(true);
+    window.open(href, '_blank', 'noopener,noreferrer');
+    setTimeout(() => {
+      setDragX(0);
+      setUnlocked(false);
+    }, 900);
+  };
+
+  const handlePointerDown = (e) => {
+    if (unlocked) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    startXRef.current = e.clientX - dragX;
+    movedRef.current = false;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!isDragging || unlocked) return;
+    const max = getMaxDrag();
+    const next = Math.max(0, Math.min(e.clientX - startXRef.current, max));
+    if (Math.abs(next) > 4) movedRef.current = true;
+    setDragX(next);
+    if (next >= max * 0.78) {
+      setIsDragging(false);
+      setDragX(max);
+      triggerWhatsApp();
+    }
+  };
+
+  const handlePointerUp = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    const max = getMaxDrag();
+    if (!movedRef.current) {
+      // Quick tap/click smoothly slides & opens WhatsApp
+      setDragX(max);
+      triggerWhatsApp();
+    } else if (dragX < max * 0.78) {
+      setDragX(0);
+    }
+  };
+
+  const progress = Math.min(dragX / getMaxDrag(), 1);
+
+  return (
+    <div
+      ref={trackRef}
+      className={`wa-interactive-slider ${isDragging ? 'is-dragging' : ''} ${unlocked ? 'is-unlocked' : ''}`}
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && triggerWhatsApp()}
+    >
+      <div
+        className="wa-interactive-orb"
+        style={{ transform: `translateX(${dragX}px)` }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
+        <i className="fa-brands fa-whatsapp"></i>
+      </div>
+      <span className="wa-interactive-text" style={{ opacity: Math.max(0.15, 1 - progress * 1.1) }}>
+        {unlocked ? 'Opening WhatsApp...' : label} <i className="fa-solid fa-angles-right"></i>
+      </span>
+    </div>
+  );
+};
 
 const PARTS_BG_MEDIA = [
   { videoSrc: '/videos/parts-bg-1.mp4', posterSrc: '/posters/parts-bg-1.jpg' },
@@ -302,28 +389,23 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
         ))}
       </div>
 
-      {/* Bottom CTA Band */}
-      <div className="glass-card" style={{ ...darkCardStyle, marginTop: '20px', marginBottom: 0, padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+      {/* Fixed Bottom CTA Band */}
+      <div className="glass-card parts-bottom-fixed-cta" style={darkCardStyle}>
         <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: '1.15rem', color: '#F8FAFC' }}>
+          <h2 style={{ margin: '0 0 3px', fontSize: '1.08rem', color: '#F8FAFC' }}>
             {t('Looking for a specific part?', 'নির্দিষ্ট কোনো পার্টস খুঁজছেন?')}
           </h2>
-          <p style={{ margin: 0, fontSize: '0.86rem', color: '#CBD5E1' }}>
+          <p style={{ margin: 0, fontSize: '0.82rem', color: '#CBD5E1' }}>
             {t(
               "Send us the vehicle details and we'll confirm stock, price and fitting time the same day.",
               'আপনার গাড়ির তথ্য পাঠান—আমরা একই দিনে স্টক, দাম ও ফিটিং সময় জানিয়ে দেব।'
             )}
           </p>
         </div>
-        <a
+        <WhatsAppSliderButton
           href="https://wa.me/8801316992803"
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-primary"
-          style={{ textDecoration: 'none' }}
-        >
-          <i className="fa-brands fa-whatsapp"></i> Message on WhatsApp
-        </a>
+          label={t('Slide for WhatsApp', 'স্লাইড করে WhatsApp')}
+        />
       </div>
     </div>
   );
