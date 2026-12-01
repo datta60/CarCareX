@@ -472,7 +472,8 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
               No urgent alerts issued yet. Use "Send Alert" on any active service job above if a critical condition is discovered.
             </p>
           ) : (
-            <table className="data-table">
+            <div style={{ width: '100%', overflowX: 'auto' }}>
+              <table className="data-table">
               <thead>
                 <tr>
                   <th>Vehicle / Customer</th>
@@ -542,7 +543,8 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                   );
                 })}
               </tbody>
-            </table>
+              </table>
+            </div>
           )}
         </div>
       </div>

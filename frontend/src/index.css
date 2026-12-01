@@ -113,20 +113,19 @@
 html {
   -webkit-font-smoothing: antialiased;
   font-size: 16px;
-}
-
-@media (min-width: 1536px) {
-  html {
-    font-size: clamp(16px, 0.96vw, 36px);
-  }
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   font-family: var(--font-main);
   background-color: var(--color-bg);
   color: var(--color-text);
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
-  overflow-x: clip;
+  overflow-x: hidden;
   line-height: 1.6;
   font-size: 0.9375rem;
 }
@@ -143,18 +142,15 @@ img, svg { display: block; }
 
 /* ── 4. LAYOUT ────────────────────────────────────────────────────────── */
 .container {
-  width: 92%;
-  max-width: min(1440px, 92vw);
+  width: 100%;
+  max-width: 1320px;
   margin: 0 auto;
+  padding: 0 24px;
 }
 
 @media (max-width: 767px) {
-  html {
-    font-size: 15px;
-  }
   .container {
-    width: 94%;
-    max-width: 100%;
+    padding: 0 16px;
   }
 }
 
@@ -200,14 +196,17 @@ img, svg { display: block; }
 
 /* ── 6. NAVBAR ────────────────────────────────────────────────────────── */
 .glass-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   width: 100%;
+  height: 70px;
   background: rgba(247,244,239,0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--color-border);
-  z-index: 100;
+  z-index: 50;
   transition: var(--transition-fast);
 }
 
@@ -710,8 +709,15 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 
 /* ── 12. DASHBOARD LAYOUT ─────────────────────────────────────────────── */
 .main-container {
-  padding: 32px 0 60px;
-  min-height: calc(100vh - 68px);
+  padding: 90px 0 48px;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+}
+
+.glass-card {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dashboard-header {
@@ -1610,9 +1616,9 @@ body.is-auth-page .main-container.auth-main-container {
 /* ── 21. CHATBOT WIDGET REDESIGN ─────────────────────────────────────── */
 #chatbot-container {
   position: fixed;
-  bottom: 24px;
-  left: 24px;
-  z-index: 500;
+  bottom: 20px;
+  left: 20px;
+  z-index: 40;
 }
 
 /* Reposition chatbot on Auth / Login page so it does NOT overlap left hero badges or cover form */
@@ -1892,16 +1898,12 @@ body.is-auth-page .main-container.auth-main-container {
   }
 }
 
-/* Mobile & Tablet Portrait */
-@media (max-width: 768px) {
+/* Mobile & Tablet Portrait — collapse navbar below 1024px */
+@media (max-width: 1023px) {
   .navbar-inner,
   .nav-wrapper {
     width: 100%;
     padding: 0 16px;
-  }
-  .container {
-    width: 92%;
-    margin: 0 auto;
   }
   .navbar-actions,
   .nav-links {
@@ -2063,11 +2065,11 @@ body.is-auth-page .main-container.auth-main-container {
 /* ── 25. FULL PAGE AUTOMOTIVE VIDEO BACKGROUND & CINEMATIC SYSTEM ────── */
 .fullpage-video-bg-container {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 0;
+  inset: 0;
+  width: 100%;
+  min-height: 100vh;
+  height: 100%;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
 }
@@ -2085,7 +2087,8 @@ body.is-auth-page .main-container.auth-main-container {
   width: 100%;
   height: 100%;
   background-size: cover;
-  background-position: center;
+  background-position: center center;
+  background-repeat: no-repeat;
   filter: brightness(1.12) contrast(1.06) saturate(1.18);
   pointer-events: none;
 }
@@ -2159,9 +2162,16 @@ body.has-dashboard-video {
 body.has-dashboard-video .container {
   position: relative;
   z-index: 2;
-  width: 90%;
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1320px;
   margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 767px) {
+  body.has-dashboard-video .container {
+    padding: 0 16px;
+  }
 }
 
 body.has-dashboard-video .main-container,
@@ -3094,8 +3104,8 @@ body.has-dashboard-video .badge-completed {
 
 @media (min-width: 1280px) {
   .parts-page-with-rails {
-    width: 54vw;
-    max-width: none;
+    width: 100%;
+    max-width: 840px;
     margin: 0 auto;
   }
 
@@ -3103,23 +3113,21 @@ body.has-dashboard-video .badge-completed {
     position: fixed;
     top: 84px;
     bottom: 24px;
-    width: 20.5vw;
-    min-width: 190px;
-    max-width: none;
+    width: clamp(185px, calc((100vw - 900px) / 2), 300px);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: center;
-    gap: 0.75rem;
+    gap: 12px;
     z-index: 2;
     pointer-events: auto;
   }
 
   .parts-side-video-rail.left-rail {
-    left: 1.4vw;
+    left: 16px;
   }
 
   .parts-side-video-rail.right-rail {
-    right: 1.4vw;
+    right: 16px;
   }
 
   .parts-side-video-card {
@@ -3172,8 +3180,8 @@ body.has-dashboard-video .badge-completed {
 
 @media (min-width: 1280px) {
   .offers-page-with-rails {
-    width: 56vw;
-    max-width: none;
+    width: 100%;
+    max-width: 840px;
     margin: 0 auto;
   }
 
@@ -3181,25 +3189,22 @@ body.has-dashboard-video .badge-completed {
     position: fixed;
     top: 86px;
     bottom: 24px;
-    width: 19vw;
-    min-width: 175px;
-    max-width: none;
+    width: clamp(175px, calc((100vw - 920px) / 2), 255px);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 0.9rem;
+    gap: 14px;
     z-index: 2;
     pointer-events: auto;
   }
 
   .offers-side-rail.left-rail {
-    left: 1.5vw;
+    left: 20px;
   }
 
   .offers-side-rail.right-rail {
-    right: 1.5vw;
-    width: 19.5vw;
-    max-width: none;
+    right: 20px;
+    width: clamp(185px, calc((100vw - 920px) / 2), 280px);
   }
 
   .offers-side-card {

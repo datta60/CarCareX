@@ -624,7 +624,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
                 No service requests submitted yet. Use "Book Service" or "Request Service" on any vehicle above.
               </p>
             ) : (
-              <div style={{ overflowX: 'auto' }}>
+              <div style={{ width: '100%', overflowX: 'auto' }}>
                 <table className="data-table">
                   <thead>
                     <tr>
