@@ -289,12 +289,70 @@ img, svg { display: block; }
   border-color: rgba(255, 255, 255, 0.14);
 }
 
+@property --nav-beam-angle {
+  syntax: '<angle>';
+  initial-value: 360deg;
+  inherits: false;
+}
+
+@keyframes navWhiteNeonSweep {
+  0% { --nav-beam-angle: 360deg; }
+  100% { --nav-beam-angle: 0deg; }
+}
+
 .nav-link.active {
+  position: relative;
+  isolation: isolate;
   color: #FFFFFF;
-  background: rgba(217, 164, 65, 0.22);
-  border: 1px solid rgba(217, 164, 65, 0.48);
+  background: rgba(12, 16, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   font-weight: 600;
-  box-shadow: 0 0 12px rgba(217, 164, 65, 0.2);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.14);
+}
+
+.nav-link.active::before,
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--nav-beam-angle),
+    transparent 0deg,
+    rgba(255, 255, 255, 0.25) 22deg,
+    #ffffff 58deg,
+    rgba(255, 255, 255, 0.9) 74deg,
+    transparent 108deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.25) 202deg,
+    #ffffff 238deg,
+    rgba(255, 255, 255, 0.9) 254deg,
+    transparent 288deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: navWhiteNeonSweep 4.5s linear infinite;
+}
+
+.nav-link.active::before {
+  z-index: 2;
+}
+
+.nav-link.active::after {
+  z-index: 1;
+  filter: blur(5px);
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link.active::before,
+  .nav-link.active::after {
+    animation: none;
+  }
 }
 
 .nav-unread-badge {
@@ -2209,9 +2267,9 @@ body.has-dashboard-video .nav-link:hover {
 }
 
 body.has-dashboard-video .nav-link.active {
-  color: #F5F7FA;
-  background: rgba(217, 164, 65, 0.24);
-  border: 1px solid rgba(217, 164, 65, 0.45);
+  color: #FFFFFF;
+  background: rgba(12, 16, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 body.has-dashboard-video .user-name {
