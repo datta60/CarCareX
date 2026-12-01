@@ -1679,14 +1679,15 @@ body.is-auth-page .main-container.auth-main-container {
 
 .chatbot-toggle-pulse {
   position: absolute;
-  bottom: 1px;
-  right: 1px;
-  width: 12px;
-  height: 12px;
+  bottom: -4px;
+  left: 50%;
+  margin-left: -6.5px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: #22C55E;
   border: 2px solid #0b1120;
-  box-shadow: 0 0 8px #22C55E;
+  box-shadow: 0 0 10px #22C55E;
   animation: hero-dot-pulse 2s infinite ease-in-out;
   z-index: 2;
 }
