@@ -358,8 +358,33 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
           </div>
         </div>
 
-        {/* RIGHT: Floating Glassmorphism Authentication Card */}
+        {/* RIGHT: Proven Track Record + Floating Glassmorphism Authentication Card */}
         <div className="auth-card-wrapper">
+          <div className="auth-right-track-record" aria-label="Proven Track Record">
+            <div className="auth-track-header">
+              <span className="auth-track-kicker">PROVEN TRACK RECORD</span>
+              <span className="auth-track-title">Trusted by thousands of drivers</span>
+            </div>
+            <div className="auth-track-metrics">
+              <div className="auth-track-cell">
+                <strong>9+</strong>
+                <span>Years Exp.</span>
+              </div>
+              <div className="auth-track-cell">
+                <strong>20K+</strong>
+                <span>Cars Serviced</span>
+              </div>
+              <div className="auth-track-cell">
+                <strong>35+</strong>
+                <span>Categories</span>
+              </div>
+              <div className="auth-track-cell">
+                <strong>14K+</strong>
+                <span>Happy Clients</span>
+              </div>
+            </div>
+          </div>
+
           <div className="auth-glass-card">
             <div className="auth-card-brand">
               <h2 className="auth-card-welcome">
@@ -727,33 +752,6 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                   {item.name}
                 </button>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Stats / Achievements */}
-        <section className="auth-home-section auth-glass-panel">
-          <div className="auth-section-header">
-            <span className="auth-section-kicker">Proven Track Record</span>
-            <h2>Trusted by thousands of drivers</h2>
-            <p>Numbers that speak for themselves.</p>
-          </div>
-          <div className="auth-stats-grid">
-            <div className="auth-stat-item">
-              <div className="auth-stat-value">9+</div>
-              <div className="auth-stat-label">Years of Experience</div>
-            </div>
-            <div className="auth-stat-item">
-              <div className="auth-stat-value">20K+</div>
-              <div className="auth-stat-label">Cars Serviced</div>
-            </div>
-            <div className="auth-stat-item">
-              <div className="auth-stat-value">35+</div>
-              <div className="auth-stat-label">Service Categories</div>
-            </div>
-            <div className="auth-stat-item">
-              <div className="auth-stat-value">14K+</div>
-              <div className="auth-stat-label">Happy Clients</div>
             </div>
           </div>
         </section>

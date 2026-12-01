@@ -1327,10 +1327,10 @@ body.is-auth-page .main-container.auth-main-container {
   width: 100%;
   max-width: 100%;
   margin: 0;
-  padding: 80px clamp(36px, 4.5vw, 64px) 36px;
+  padding: 68px clamp(36px, 4.5vw, 64px) 28px;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 40px;
   box-sizing: border-box;
   min-height: 100vh;
@@ -1339,9 +1339,10 @@ body.is-auth-page .main-container.auth-main-container {
 .auth-hero-branding {
   flex: 0 1 48%;
   max-width: 440px;
+  padding-top: 8px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .auth-hero-headline {
@@ -5507,6 +5508,79 @@ body.has-dashboard-video .stat-card.stat-theme-red:hover {
   align-items: center;
   justify-content: center;
   filter: drop-shadow(0 2px 6px rgba(29, 155, 240, 0.5));
+}
+
+/* Compact Proven Track Record Strip right above the Sign In card */
+.auth-card-wrapper {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.auth-right-track-record {
+  width: 100%;
+  background: rgba(8, 12, 24, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(242, 184, 75, 0.36);
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+
+.auth-track-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.auth-track-kicker {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f2b84b;
+  text-transform: uppercase;
+}
+
+.auth-track-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.auth-track-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.auth-track-cell {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  padding: 6px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.auth-track-cell strong {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #facc15;
+  line-height: 1.1;
+}
+
+.auth-track-cell span {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
 }
 
 .auth-hero-spec-tag {
