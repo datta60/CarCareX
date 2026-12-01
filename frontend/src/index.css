@@ -3184,43 +3184,21 @@ body.has-dashboard-video .badge-completed {
   }
 }
 
-/* Parts Condition Badge + Animated Yellow WhatsApp Slider Pill + Fixed Bottom CTA */
+/* Parts Condition Badge + Animated Yellow WhatsApp Slider Pill + Bottom CTA */
 .parts-page-with-rails {
-  margin-bottom: -36px;
+  margin-bottom: -16px;
 }
 
-@media (min-width: 1280px) {
-  .parts-page-with-rails {
-    padding-bottom: 108px !important;
-  }
-
-  .parts-bottom-fixed-cta {
-    position: fixed;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(840px, calc(100vw - 44vw));
-    min-width: 580px;
-    z-index: 25;
-    padding: 14px 20px !important;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    box-shadow: 0 -6px 28px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.5);
-  }
-}
-
-@media (max-width: 1279px) {
-  .parts-bottom-fixed-cta {
-    margin-top: 22px;
-    padding: 18px 20px !important;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
+.parts-bottom-fixed-cta {
+  width: 100%;
+  margin-top: 20px;
+  margin-bottom: 0;
+  padding: 16px 22px !important;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 /* Interactive Green Slide-to-WhatsApp Pill (matching glossy white orb reference) */

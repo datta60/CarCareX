@@ -11,7 +11,6 @@ const WhatsAppSliderButton = ({ href = 'https://wa.me/8801316992803', label = 'S
   const [isDragging, setIsDragging] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const startXRef = useRef(0);
-  const movedRef = useRef(false);
 
   const getMaxDrag = () => {
     const track = trackRef.current;
@@ -31,7 +30,6 @@ const WhatsAppSliderButton = ({ href = 'https://wa.me/8801316992803', label = 'S
     if (unlocked) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     startXRef.current = e.clientX - dragX;
-    movedRef.current = false;
     setIsDragging(true);
   };
 
@@ -39,9 +37,8 @@ const WhatsAppSliderButton = ({ href = 'https://wa.me/8801316992803', label = 'S
     if (!isDragging || unlocked) return;
     const max = getMaxDrag();
     const next = Math.max(0, Math.min(e.clientX - startXRef.current, max));
-    if (Math.abs(next) > 4) movedRef.current = true;
     setDragX(next);
-    if (next >= max * 0.78) {
+    if (next >= max * 0.9) {
       setIsDragging(false);
       setDragX(max);
       triggerWhatsApp();
@@ -52,11 +49,11 @@ const WhatsAppSliderButton = ({ href = 'https://wa.me/8801316992803', label = 'S
     if (!isDragging) return;
     setIsDragging(false);
     const max = getMaxDrag();
-    if (!movedRef.current) {
-      // Quick tap/click smoothly slides & opens WhatsApp
+    if (dragX >= max * 0.9) {
       setDragX(max);
       triggerWhatsApp();
-    } else if (dragX < max * 0.78) {
+    } else {
+      // Snap back if not dragged all the way to the end (clicking alone does nothing)
       setDragX(0);
     }
   };
@@ -67,10 +64,7 @@ const WhatsAppSliderButton = ({ href = 'https://wa.me/8801316992803', label = 'S
     <div
       ref={trackRef}
       className={`wa-interactive-slider ${isDragging ? 'is-dragging' : ''} ${unlocked ? 'is-unlocked' : ''}`}
-      role="button"
-      tabIndex={0}
       aria-label={label}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && triggerWhatsApp()}
     >
       <div
         className="wa-interactive-orb"
@@ -82,7 +76,7 @@ const WhatsAppSliderButton = ({ href = 'https://wa.me/8801316992803', label = 'S
       >
         <i className="fa-brands fa-whatsapp"></i>
       </div>
-      <span className="wa-interactive-text" style={{ opacity: Math.max(0.15, 1 - progress * 1.1) }}>
+      <span className="wa-interactive-text" style={{ opacity: Math.max(0, 1 - progress * 1.5) }}>
         {unlocked ? 'Opening WhatsApp...' : label} <i className="fa-solid fa-angles-right"></i>
       </span>
     </div>
