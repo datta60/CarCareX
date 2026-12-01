@@ -56,7 +56,10 @@ export const AutomotiveHero = ({
       />
 
       {/* Frosted Glass Luxury Hero Header */}
-      <div className="automotive-hero-container">
+      <div className={`automotive-hero-container ${animationType === 'workshop-radar' ? 'admin-command-banner' : ''}`}>
+        {animationType === 'workshop-radar' && (
+          <div className="admin-cmd-light-sweep" aria-hidden="true" />
+        )}
         {/* Subtle Dark Radial Accent Glow */}
         <div className="automotive-hero-overlay" />
 
