@@ -4171,17 +4171,19 @@ body.has-dashboard-video .badge-completed {
   min-height: 250px;
 }
 
+.about-ceo-frame {
+  position: relative;
+  display: inline-block;
+}
+
 .about-ceo-halo-video-wrap {
   position: absolute;
-  width: 244px;
-  height: 282px;
+  inset: -6px;
   border-radius: 22px;
   overflow: hidden;
   z-index: 1;
-  filter: blur(4px) saturate(1.35) brightness(1.18);
-  opacity: 0.95;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 0 32px rgba(217, 70, 239, 0.42), 0 0 18px rgba(245, 158, 11, 0.28);
+  filter: saturate(1.25) brightness(1.12);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
 

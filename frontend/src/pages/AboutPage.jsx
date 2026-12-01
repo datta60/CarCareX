@@ -249,33 +249,35 @@ export const AboutPage = ({ onNavigate }) => {
             </div>
 
             <div className="about-hero-center">
-              <div className="about-ceo-halo-video-wrap" aria-hidden="true">
-                <video
-                  src="/videos/ceo-motion-bg.mp4"
-                  poster="/posters/ceo-motion-bg.jpg"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  className="about-ceo-halo-video"
-                />
-              </div>
-              <div
-                className="about-founder-portrait-wrap"
-                onClick={() => setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
-              >
-                <img
-                  src={`${BASE_IMG}/owner_pic.jpeg`}
-                  alt="Md Delour Hossen Nion — Founder & CEO of Speed Auto Care"
-                  className="about-founder-portrait"
-                />
-                <div className="about-portrait-tag">
-                  <strong>Md Delour Hossen Nion</strong>
-                  <span>Founder &amp; CEO</span>
+              <div className="about-ceo-frame">
+                <div className="about-ceo-halo-video-wrap" aria-hidden="true">
+                  <video
+                    src="/videos/ceo-motion-bg.mp4"
+                    poster="/posters/ceo-motion-bg.jpg"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    className="about-ceo-halo-video"
+                  />
+                </div>
+                <div
+                  className="about-founder-portrait-wrap"
+                  onClick={() => setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => e.key === 'Enter' && setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
+                >
+                  <img
+                    src={`${BASE_IMG}/owner_pic.jpeg`}
+                    alt="Md Delour Hossen Nion — Founder & CEO of Speed Auto Care"
+                    className="about-founder-portrait"
+                  />
+                  <div className="about-portrait-tag">
+                    <strong>Md Delour Hossen Nion</strong>
+                    <span>Founder &amp; CEO</span>
+                  </div>
                 </div>
               </div>
             </div>
