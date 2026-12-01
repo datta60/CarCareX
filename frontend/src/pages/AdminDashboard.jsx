@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import API from '../api/client';
 import StatCard from '../components/StatCard';
 import Modal from '../components/Modal';
-import AutomotiveHero from '../components/AutomotiveHero';
+import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
 
 export const AdminDashboard = ({ showToast }) => {
   const { user } = useAuth();
@@ -13,6 +13,8 @@ export const AdminDashboard = ({ showToast }) => {
   const [apiHealthy, setApiHealthy] = useState(true);
   const [lastSyncAt, setLastSyncAt] = useState(() => new Date());
   const [filterRole, setFilterRole] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [userSearch, setUserSearch] = useState('');
   const [loading, setLoading] = useState(true);
 
   // Delete modal state
@@ -157,7 +159,42 @@ export const AdminDashboard = ({ showToast }) => {
   };
 
   const safeUsers = Array.isArray(users) ? users : [];
-  const filteredUsers = filterRole === 'all' ? safeUsers : safeUsers.filter((u) => u.role === filterRole);
+  const filteredUsers = safeUsers.filter((u) => {
+    if (filterRole !== 'all' && u.role !== filterRole) return false;
+    if (filterStatus === 'online' && !u.isOnline) return false;
+    if (filterStatus === 'offline' && u.isOnline) return false;
+    if (userSearch.trim()) {
+      const q = userSearch.trim().toLowerCase();
+      const match =
+        String(u.name || '').toLowerCase().includes(q) ||
+        String(u.email || '').toLowerCase().includes(q) ||
+        String(u.phone || '').toLowerCase().includes(q);
+      if (!match) return false;
+    }
+    return true;
+  });
+
+  const exportUsersCsv = () => {
+    const headers = ['Name', 'Email', 'Phone', 'Role', 'Registered', 'Online', 'Last Login', 'Status'];
+    const rows = filteredUsers.map((u) => [
+      `"${String(u.name || '').replace(/"/g, '""')}"`,
+      `"${String(u.email || '').replace(/"/g, '""')}"`,
+      `"${String(u.phone || '').replace(/"/g, '""')}"`,
+      u.role || 'owner',
+      displayDate(u.createdAt),
+      u.isOnline ? 'Online' : 'Offline',
+      displayDateTime(u.lastLoginAt),
+      u.status === 'disabled' ? 'Disabled' : 'Active',
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `carcarex-users-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const displayDate = (dateStr) => {
     if (!dateStr) return 'Not recorded';
@@ -332,25 +369,104 @@ export const AdminDashboard = ({ showToast }) => {
   })();
 
   return (
-    <div className="container" style={{ paddingBottom: '60px' }}>
-      {/* Automotive Cinematic Video Hero */}
-      <AutomotiveHero
+    <div className="admin-shell-wrap" style={{ paddingBottom: '60px' }}>
+      <FullPageAutomotiveBackground
         videoSrc="/videos/admin-workshop.mp4"
         posterSrc="/posters/admin-poster.jpg"
-        badgeText="CarCareX Command Center"
-        badgeIcon="fa-shield-halved"
-        roleTag="System Administrator"
-        title={`Command Center — ${user?.name || 'Admin'}`}
-        subtitle="Live platform oversight: monitor workshop traffic, fleet records, service lifecycles, and user presence across the network."
-        animationType="workshop-radar"
-        actions={
-          <button type="button" className="btn btn-secondary" onClick={openPasswordModal}>
-            <i className="fa-solid fa-key"></i> Change Password
-          </button>
-        }
       />
 
-      <div className="grid-stats admin-kpi-grid">
+      <div className="admin-shell">
+        {/* Left Navigation Sidebar (matching reference layout) */}
+        <aside className="glass-card admin-left-rail" aria-label="Admin Sections">
+          <div className="admin-rail-nav">
+            <button
+              type="button"
+              className={`admin-rail-btn ${activeSection === 'users' ? 'active' : ''}`}
+              onClick={() => setActiveSection('users')}
+            >
+              <i className="fa-solid fa-table-cells-large"></i>
+              <span>Dashboard</span>
+            </button>
+            <button
+              type="button"
+              className="admin-rail-btn"
+              onClick={() => {
+                setActiveSection('users');
+                document.getElementById('admin-user-management-card')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              <i className="fa-solid fa-users-gear"></i>
+              <span>User Management</span>
+            </button>
+            <button
+              type="button"
+              className={`admin-rail-btn ${activeSection === 'email-monitoring' ? 'active' : ''}`}
+              onClick={() => setActiveSection('email-monitoring')}
+            >
+              <i className="fa-solid fa-envelope-circle-check"></i>
+              <span>Email &amp; OTP Monitoring</span>
+            </button>
+            <button
+              type="button"
+              className="admin-rail-btn"
+              onClick={openPasswordModal}
+            >
+              <i className="fa-solid fa-gear"></i>
+              <span>System Settings</span>
+            </button>
+          </div>
+
+          <div className="admin-rail-status-card">
+            <div className="admin-rail-status-row">
+              <span className="pulse-dot"></span>
+              <strong>System Status</strong>
+            </div>
+            <div className="admin-rail-status-sub">
+              {apiHealthy ? 'All Systems Operational' : 'Checking Connection...'}
+            </div>
+            <div className="admin-rail-sync">
+              <i className="fa-regular fa-clock"></i> Last Sync: {lastSyncAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </div>
+          </div>
+        </aside>
+
+        {/* Right Main Command Area */}
+        <div className="admin-main-column">
+          {/* Sleek Compact Command Center Banner with Continuous Light Sweep */}
+          <div className="glass-card admin-command-banner admin-command-banner-bar">
+            <div className="admin-cmd-light-sweep" aria-hidden="true" />
+            <div className="admin-cmd-left">
+              <div className="admin-cmd-shield">
+                <i className="fa-solid fa-shield-halved"></i>
+              </div>
+              <div>
+                <h1 className="admin-cmd-title">
+                  Command Center — {user?.name || 'CarCareX System Admin'}
+                </h1>
+                <p className="admin-cmd-sub">
+                  Your automotive service platform is running smoothly.
+                </p>
+              </div>
+            </div>
+            <div className="admin-cmd-right">
+              <span className="admin-cmd-pill is-online">
+                <span className="pulse-dot"></span> System Online
+              </span>
+              <span className="admin-cmd-meta">
+                <i className="fa-solid fa-warehouse" style={{ color: '#F59E0B' }}></i> Workshop: Active
+              </span>
+              <span className="admin-cmd-meta">
+                <i className="fa-solid fa-rotate" style={{ color: '#F59E0B' }}></i> Sync: {lastSyncAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </span>
+              <button type="button" className="btn btn-sm btn-secondary" onClick={openPasswordModal}>
+                <i className="fa-solid fa-key"></i> Change Password
+              </button>
+            </div>
+          </div>
+
+          {activeSection === 'users' && (
+            <>
+              <div className="grid-stats admin-kpi-grid">
         <StatCard
           className="admin-kpi-card"
           style={{ '--shine-delay': '0s' }}
@@ -576,29 +692,9 @@ export const AdminDashboard = ({ showToast }) => {
           </div>
         </div>
       </div>
+            </>
+          )}
 
-      <div className="admin-workspace-grid" style={{ marginTop: '24px' }}>
-        <aside className="glass-card admin-sidebar" aria-label="Admin Sections">
-          <div className="admin-sidebar-title">Admin Navigation</div>
-          <button
-            type="button"
-            className={`admin-sidebar-btn ${activeSection === 'users' ? 'active' : ''}`}
-            onClick={() => setActiveSection('users')}
-          >
-            <i className="fa-solid fa-users-gear"></i>
-            <span>Users &amp; Presence</span>
-          </button>
-          <button
-            type="button"
-            className={`admin-sidebar-btn ${activeSection === 'email-monitoring' ? 'active' : ''}`}
-            onClick={() => setActiveSection('email-monitoring')}
-          >
-            <i className="fa-solid fa-envelope-circle-check"></i>
-            <span>Email &amp; OTP Monitoring</span>
-          </button>
-        </aside>
-
-        <div style={{ minWidth: 0 }}>
           {activeSection === 'email-monitoring' ? (
             <div>
               <div className="admin-monitoring-stats">
@@ -771,32 +867,48 @@ export const AdminDashboard = ({ showToast }) => {
               </div>
             </div>
           ) : (
-            <div className="glass-card">
+            <div id="admin-user-management-card" className="glass-card admin-panel-card" style={{ marginTop: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                <h2 className="section-title" style={{ margin: 0 }}>
-                  <i className="fa-solid fa-users-gear"></i> User Accounts &amp; Presence Management
+                <h2 className="section-title" style={{ margin: 0, color: '#F8FAFC' }}>
+                  <i className="fa-solid fa-users-gear" style={{ color: '#F59E0B' }}></i> User Management
                 </h2>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button
-              className={`btn btn-sm ${filterRole === 'all' ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setFilterRole('all')}
-            >
-              All ({safeUsers.length})
-            </button>
-            <button
-              className={`btn btn-sm ${filterRole === 'owner' ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setFilterRole('owner')}
-            >
-              Owners ({safeUsers.filter((u) => u.role === 'owner').length})
-            </button>
-            <button
-              className={`btn btn-sm ${filterRole === 'center' ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setFilterRole('center')}
-            >
-              Service Technicians ({safeUsers.filter((u) => u.role === 'center').length})
-            </button>
-          </div>
-        </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Search users..."
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    style={{ width: '190px', padding: '6px 10px', fontSize: '0.8rem' }}
+                  />
+                  <select
+                    className="form-control"
+                    value={filterRole}
+                    onChange={(e) => setFilterRole(e.target.value)}
+                    aria-label="Filter by role"
+                    style={{ width: 'auto', padding: '6px 10px', fontSize: '0.8rem' }}
+                  >
+                    <option value="all">All Roles ({safeUsers.length})</option>
+                    <option value="owner">Owners ({safeUsers.filter((u) => u.role === 'owner').length})</option>
+                    <option value="center">Service Techs ({safeUsers.filter((u) => u.role === 'center').length})</option>
+                    <option value="admin">Admins ({adminUsersCount})</option>
+                  </select>
+                  <select
+                    className="form-control"
+                    value={filterStatus}
+                    onChange={(e) => setFilterStatus(e.target.value)}
+                    aria-label="Filter by online status"
+                    style={{ width: 'auto', padding: '6px 10px', fontSize: '0.8rem' }}
+                  >
+                    <option value="all">All Status</option>
+                    <option value="online">Online</option>
+                    <option value="offline">Offline</option>
+                  </select>
+                  <button type="button" className="btn btn-sm btn-primary" onClick={exportUsersCsv}>
+                    <i className="fa-solid fa-download"></i> Export
+                  </button>
+                </div>
+              </div>
 
         <div style={{ width: '100%', overflowX: 'auto', marginTop: '16px' }}>
           <table className="data-table admin-users-table">
