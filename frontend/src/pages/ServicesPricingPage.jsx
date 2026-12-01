@@ -14,21 +14,38 @@ const SERVICES_DARK_OVERLAY = 'linear-gradient(180deg, rgba(5, 8, 16, 0.72) 0%, 
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
+const SERVICE_PHOTO_MAP = {
+  wash_express: `${BASE_IMG}/front_view_of_garage_main.jpeg`,
+  wash_premium_foam_underbody: `${BASE_IMG}/front_view_of_garage_from_side_angle.jpeg`,
+  interior_deep_clean: '/images/services/interior_deep_clean.jpg',
+  exterior_machine_polish: `${BASE_IMG}/paint_booth_pic.jpeg`,
+  oil_labor_only: `${BASE_IMG}/lifted_cars_pic_1.jpeg`,
+  oil_package_semi_synthetic: '/images/services/oil_package_semi_synthetic.jpg',
+  oil_package_full_synthetic: '/images/services/oil_package_full_synthetic.jpg',
+  brake_service_all_wheels: `${BASE_IMG}/electronic_brake_actuator_assembly.jpeg`,
+  brake_pad_replacement_labor: '/images/services/brake_pad_replacement_labor.jpg',
+  brake_rotor_machining: '/images/services/brake_rotor_machining.jpg',
+  ac_checkup_gas_refill: `${BASE_IMG}/lifted_cars_pic_2.jpeg`,
+  ac_master_servicing: '/images/services/ac_master_servicing.jpg',
+  diagnostics_obd_scan: `${BASE_IMG}/car_lifters_with_cars_pic.jpeg`,
+  throttle_body_service: '/images/services/throttle_body_service.jpg',
+  battery_health_test: '/images/services/battery_health_test.jpg',
+  battery_replacement_labor: '/images/services/battery_replacement_labor.jpg',
+  alignment_3d_camber: `${BASE_IMG}/wheel_balancing_pic.jpeg`,
+  wheel_balancing_rotation: '/images/services/wheel_balancing_rotation.jpg',
+  suspension_full_inspection: '/posters/services-bg-1.jpg',
+  shock_absorber_replacement_labor: '/images/services/shock_absorber_replacement_labor.jpg',
+  periodic_tuneup_package: '/posters/technician-poster.jpg',
+  coolant_flush_replacement: '/posters/services-bg-2.jpg',
+  specialist_investigation: '/posters/services-bg-3.jpg',
+  hybrid_battery_service: `${BASE_IMG}/hybrid_battery_service.jpeg`,
+  hybrid_dealer_diagnosis: `${BASE_IMG}/fixing_battery_pack_with_machine_view.jpeg`,
+  hybrid_brake_booster: '/posters/admin-poster.jpg',
+};
+
 const getServicePhoto = (svc) => {
   const id = String(svc?.id || '').toLowerCase();
-  const cat = String(svc?.categoryId || '').toLowerCase();
-  const name = String(svc?.name || '').toLowerCase();
-
-  if (id.includes('battery') || name.includes('hybrid battery')) return `${BASE_IMG}/hybrid_battery_service.jpeg`;
-  if (id.includes('hybrid_dealer') || name.includes('hybrid')) return `${BASE_IMG}/fixing_battery_pack_with_machine_view.jpeg`;
-  if (id.includes('brake') || name.includes('brake') || cat.includes('brake')) return `${BASE_IMG}/electronic_brake_actuator_assembly.jpeg`;
-  if (id.includes('wheel') || id.includes('alignment') || name.includes('alignment') || name.includes('tyre')) return `${BASE_IMG}/wheel_balancing_pic.jpeg`;
-  if (id.includes('paint') || id.includes('dent') || name.includes('paint') || name.includes('polish') || cat.includes('detailing')) return `${BASE_IMG}/paint_booth_pic.jpeg`;
-  if (cat.includes('wash') || name.includes('wash') || name.includes('foam')) return `${BASE_IMG}/front_view_of_garage_main.jpeg`;
-  if (cat.includes('ac') || name.includes('ac ') || name.includes('a/c')) return `${BASE_IMG}/lifted_cars_pic_2.jpeg`;
-  if (cat.includes('engine') || name.includes('engine') || name.includes('oil') || name.includes('transmission')) return `${BASE_IMG}/lifted_cars_pic_1.jpeg`;
-  if (cat.includes('diag') || name.includes('inspection') || name.includes('diagnostic')) return `${BASE_IMG}/car_lifters_with_cars_pic.jpeg`;
-  return `${BASE_IMG}/front_view_of_garage_from_side_angle.jpeg`;
+  return SERVICE_PHOTO_MAP[id] || `${BASE_IMG}/front_view_of_garage_main.jpeg`;
 };
 
 const darkCardStyle = {
