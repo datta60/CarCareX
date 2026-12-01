@@ -5162,3 +5162,237 @@ body.has-dashboard-video .badge-completed {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   OWNER DASHBOARD — GLOSSY GLASSMORPHISM SUMMARY CARDS & EMERGENCY BEACON
+   ========================================================================== */
+
+.stat-card.stat-card-glossy,
+body.has-dashboard-video .stat-card.stat-card-glossy {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  min-height: 102px;
+  background: rgba(8, 12, 24, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-card.stat-card-glossy .stat-icon {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.stat-card.stat-card-glossy .stat-num {
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
+}
+
+.stat-card.stat-card-glossy .stat-label {
+  color: #cbd5e1;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+
+.stat-card-bg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.stat-card-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.74;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.stat-card.stat-card-glossy:hover .stat-card-bg-img {
+  transform: scale(1.04);
+  opacity: 0.84;
+}
+
+.stat-card-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(6, 10, 20, 0.94) 0%,
+    rgba(6, 10, 20, 0.80) 42%,
+    rgba(6, 10, 20, 0.22) 100%
+  );
+}
+
+.stat-card-gloss-sheen {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 32%,
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 18% 0%,
+      rgba(255, 255, 255, 0.14) 0%,
+      transparent 55%
+    );
+}
+
+/* Individual Card Accent Themes */
+.stat-card.stat-theme-gold,
+body.has-dashboard-video .stat-card.stat-theme-gold {
+  border-color: rgba(234, 179, 8, 0.42);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    0 0 22px rgba(234, 179, 8, 0.12),
+    inset 0 1px 0 rgba(254, 240, 138, 0.22);
+}
+
+.stat-card.stat-theme-gold:hover,
+body.has-dashboard-video .stat-card.stat-theme-gold:hover {
+  transform: translateY(-4px) translateZ(0);
+  border-color: rgba(234, 179, 8, 0.75);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.6),
+    0 0 28px rgba(234, 179, 8, 0.26),
+    inset 0 1px 0 rgba(254, 240, 138, 0.3);
+}
+
+.stat-card.stat-theme-orange,
+body.has-dashboard-video .stat-card.stat-theme-orange {
+  border-color: rgba(249, 115, 22, 0.42);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    0 0 24px rgba(249, 115, 22, 0.14),
+    inset 0 1px 0 rgba(254, 215, 170, 0.2);
+}
+
+.stat-card.stat-theme-orange:hover,
+body.has-dashboard-video .stat-card.stat-theme-orange:hover {
+  transform: translateY(-4px) translateZ(0);
+  border-color: rgba(249, 115, 22, 0.78);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.6),
+    0 0 28px rgba(249, 115, 22, 0.28),
+    inset 0 1px 0 rgba(254, 215, 170, 0.28);
+}
+
+.stat-card.stat-theme-blue,
+body.has-dashboard-video .stat-card.stat-theme-blue {
+  border-color: rgba(59, 130, 246, 0.44);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    0 0 24px rgba(59, 130, 246, 0.15),
+    inset 0 1px 0 rgba(191, 219, 254, 0.22);
+}
+
+.stat-card.stat-theme-blue:hover,
+body.has-dashboard-video .stat-card.stat-theme-blue:hover {
+  transform: translateY(-4px) translateZ(0);
+  border-color: rgba(59, 130, 246, 0.8);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.6),
+    0 0 30px rgba(59, 130, 246, 0.3),
+    inset 0 1px 0 rgba(191, 219, 254, 0.3);
+}
+
+.stat-card.stat-theme-red,
+body.has-dashboard-video .stat-card.stat-theme-red {
+  border-color: rgba(239, 68, 68, 0.42);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    0 0 20px rgba(239, 68, 68, 0.1),
+    inset 0 1px 0 rgba(254, 202, 202, 0.18);
+}
+
+.stat-card.stat-theme-red:hover,
+body.has-dashboard-video .stat-card.stat-theme-red:hover {
+  transform: translateY(-4px) translateZ(0);
+  border-color: rgba(239, 68, 68, 0.72);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(239, 68, 68, 0.24),
+    inset 0 1px 0 rgba(254, 202, 202, 0.26);
+}
+
+/* Urgent Alerts — Contained Right-Side Emergency Beacon */
+.urgent-beacon-stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 52%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.9) 34%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.9) 34%, #000 100%);
+}
+
+.urgent-beacon-ambient {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 60% 42%, rgba(239, 68, 68, 0.34) 0%, rgba(185, 28, 28, 0.12) 48%, transparent 76%);
+  transition: opacity 0.6s ease;
+}
+
+.urgent-beacon-stage.is-active .urgent-beacon-ambient {
+  opacity: 1;
+}
+
+.urgent-beacon-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  mix-blend-mode: screen;
+  transition: opacity 0.45s ease, filter 0.6s ease;
+}
+
+.urgent-beacon-media.is-static {
+  filter: grayscale(100%) brightness(0.75) contrast(1.1);
+}
+
+.urgent-beacon-media.is-live {
+  filter: grayscale(0%) brightness(1.08) saturate(1.25);
+}
+
+.urgent-beacon-media.is-visible {
+  opacity: 0.94;
+}
+
+.urgent-beacon-media.is-hidden {
+  opacity: 0;
+}
+
+.urgent-beacon-stage.is-paused .urgent-beacon-media.is-static.is-visible {
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card.stat-card-glossy,
+  .stat-card-bg-img,
+  .urgent-beacon-media,
+  .urgent-beacon-ambient {
+    transition: none;
+  }
+}

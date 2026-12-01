@@ -9,20 +9,38 @@ export const StatCard = ({
   trendText,
   trendUp = true,
   labelFirst = false,
+  bgImage,
+  cardTheme,
+  rightMedia,
 }) => {
   const bg = accentColor ? `${accentColor}22` : 'var(--color-gold-bg)';
   const color = accentColor || 'var(--color-gold)';
   const gradId = `spark-${String(label || icon).replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}`;
+  const themeClass = cardTheme ? `stat-card-glossy stat-theme-${cardTheme}` : '';
 
   return (
     <div
-      className={`glass-card stat-card ${className}`.trim()}
+      className={`glass-card stat-card ${themeClass} ${className}`.trim()}
       style={{ '--stat-accent': color, ...style }}
     >
-      <div className="stat-icon" style={{ background: bg, color }}>
+      {bgImage && (
+        <div className="stat-card-bg-wrap" aria-hidden="true">
+          <img src={bgImage} alt="" className="stat-card-bg-img" loading="lazy" />
+          <div className="stat-card-bg-scrim" />
+          <div className="stat-card-gloss-sheen" />
+        </div>
+      )}
+      {!bgImage && cardTheme && (
+        <div className="stat-card-bg-wrap" aria-hidden="true">
+          <div className="stat-card-bg-scrim" />
+          <div className="stat-card-gloss-sheen" />
+        </div>
+      )}
+      {rightMedia}
+      <div className="stat-icon" style={{ background: bg, color, position: 'relative', zIndex: 2 }}>
         <i className={`fa-solid ${icon}`}></i>
       </div>
-      <div className="stat-card-body">
+      <div className="stat-card-body" style={{ position: 'relative', zIndex: 2 }}>
         {labelFirst ? (
           <>
             <div className="stat-label">{label}</div>

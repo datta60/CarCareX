@@ -18,7 +18,23 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
   const [fetchError, setFetchError] = useState(false);
   const [modalType, setModalType] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(() => (typeof document !== 'undefined' ? document.hidden : false));
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false
+  );
   const pollingRef = useRef(null);
+
+  useEffect(() => {
+    const onVisibilityChange = () => setIsTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const onMotionChange = (e) => setPrefersReducedMotion(e.matches);
+    if (mq?.addEventListener) mq.addEventListener('change', onMotionChange);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (mq?.removeEventListener) mq.removeEventListener('change', onMotionChange);
+    };
+  }, []);
 
   // Catalogues (initialized with robust Bangladesh defaults, refreshed from backend API)
   const [brandCatalog, setBrandCatalog] = useState(DEFAULT_VEHICLE_CATALOGUE);
@@ -423,7 +439,9 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
     (a) => !['Completed'].includes(a.status)
   );
   const completedAppts = appointments.filter((a) => a.status === 'Completed');
-  const unresolvedAlerts = alerts.filter((a) => a.status === 'open');
+  const unreadUrgentAlerts = alerts.filter((a) => a.status === 'open' && !a.readByOwner);
+  const hasUnreadUrgentAlerts = unreadUrgentAlerts.length > 0;
+  const shouldPlayEmergencyBeacon = hasUnreadUrgentAlerts && !isTabHidden && !prefersReducedMotion;
 
   if (loading) {
     return (
@@ -507,32 +525,66 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
           icon="fa-car-side"
           number={vehicles.length}
           label="Registered Vehicles"
-          accentColor="var(--color-charcoal)"
+          accentColor="#EAB308"
+          cardTheme="gold"
+          bgImage="/images/owner-cards/registered-vehicles.jpg"
         />
         <StatCard
           icon="fa-screwdriver-wrench"
           number={activeAppts.length}
           label="Active Services"
-          accentColor="var(--color-warning)"
+          accentColor="#F97316"
+          cardTheme="orange"
+          bgImage="/images/owner-cards/active-services.jpg"
         />
         <StatCard
           icon="fa-circle-check"
           number={completedAppts.length}
           label="Completed Services"
-          accentColor="var(--color-success)"
+          accentColor="#3B82F6"
+          cardTheme="blue"
+          bgImage="/images/owner-cards/completed-services.jpg"
         />
         <div
           onClick={() => setModalType('urgent-alerts')}
           style={{ cursor: 'pointer' }}
           role="button"
           tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setModalType('urgent-alerts');
+            }
+          }}
           title="Click to view urgent alerts"
         >
           <StatCard
             icon="fa-triangle-exclamation"
-            number={unresolvedAlerts.length}
+            number={unreadUrgentAlerts.length}
             label="Urgent Alerts"
-            accentColor="var(--color-danger)"
+            accentColor="#EF4444"
+            cardTheme="red"
+            className={hasUnreadUrgentAlerts ? 'is-alert-active' : 'is-alert-idle'}
+            rightMedia={
+              <div
+                className={`urgent-beacon-stage ${hasUnreadUrgentAlerts ? 'is-active' : 'is-paused'}`}
+                aria-hidden="true"
+              >
+                <div className="urgent-beacon-ambient" />
+                <img
+                  src="/images/owner-cards/urgent-beacon-static.jpg"
+                  alt=""
+                  className={`urgent-beacon-media is-static ${shouldPlayEmergencyBeacon ? 'is-hidden' : 'is-visible'}`}
+                />
+                {hasUnreadUrgentAlerts && (
+                  <img
+                    src="/videos/urgent-beacon.gif"
+                    alt=""
+                    className={`urgent-beacon-media is-live ${shouldPlayEmergencyBeacon ? 'is-visible' : 'is-hidden'}`}
+                  />
+                )}
+              </div>
+            }
           />
         </div>
       </div>
