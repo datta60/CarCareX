@@ -4173,15 +4173,15 @@ body.has-dashboard-video .badge-completed {
 
 .about-ceo-halo-video-wrap {
   position: absolute;
-  width: 285px;
-  height: 285px;
-  border-radius: 50%;
+  width: 244px;
+  height: 282px;
+  border-radius: 22px;
   overflow: hidden;
   z-index: 1;
-  filter: blur(14px) saturate(1.4) brightness(1.15);
-  opacity: 0.9;
-  mask-image: radial-gradient(circle, #000 45%, transparent 74%);
-  -webkit-mask-image: radial-gradient(circle, #000 45%, transparent 74%);
+  filter: blur(4px) saturate(1.35) brightness(1.18);
+  opacity: 0.95;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 32px rgba(217, 70, 239, 0.42), 0 0 18px rgba(245, 158, 11, 0.28);
   pointer-events: none;
 }
 
