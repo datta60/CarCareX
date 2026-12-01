@@ -339,7 +339,8 @@ You can type **"CarCareX features"**, **"book service"**, or ask about any vehic
         className="chatbot-toggle-btn"
         id="chatbot-toggle"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Toggle AI Support Assistant"
+        aria-label="Open AI Chat Support"
+        title="AI Chat Support"
       >
         <span className="chatbot-toggle-icon">
           <video
@@ -354,8 +355,7 @@ You can type **"CarCareX features"**, **"book service"**, or ask about any vehic
             aria-hidden="true"
           />
         </span>
-        <span className="chatbot-toggle-text">Chat Support</span>
-        <span className="chatbot-toggle-pulse"></span>
+        <span className="chatbot-toggle-pulse" aria-hidden="true"></span>
       </button>
 
       <div className={`chatbot-window ${isOpen ? '' : 'hidden'}`} id="chatbot-window">
