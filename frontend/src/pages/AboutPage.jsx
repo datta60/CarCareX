@@ -257,8 +257,20 @@ export const AboutPage = ({ onNavigate }) => {
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
               >
+                <video
+                  src="/videos/ceo-motion-bg.mp4"
+                  poster="/posters/ceo-motion-bg.jpg"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  className="about-ceo-motion-video"
+                  aria-hidden="true"
+                />
+                <div className="about-ceo-motion-vignette" aria-hidden="true" />
                 <img
-                  src={`${BASE_IMG}/owner_pic.jpeg`}
+                  src="/posters/ceo-cutout.png"
                   alt="Md Delour Hossen Nion — Founder & CEO of Speed Auto Care"
                   className="about-founder-portrait"
                 />
