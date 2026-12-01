@@ -342,7 +342,17 @@ You can type **"CarCareX features"**, **"book service"**, or ask about any vehic
         aria-label="Toggle AI Support Assistant"
       >
         <span className="chatbot-toggle-icon">
-          <i className="fa-solid fa-headset"></i>
+          <video
+            src="/videos/chat-bot-avatar.mp4"
+            poster="/posters/chat-bot-avatar.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            className="chatbot-toggle-video"
+            aria-hidden="true"
+          />
         </span>
         <span className="chatbot-toggle-text">Chat Support</span>
         <span className="chatbot-toggle-pulse"></span>
