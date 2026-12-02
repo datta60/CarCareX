@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import API from '../api/client';
 import Logo from '../components/Logo';
+import Modal from '../components/Modal';
 import heroCar from '../assets/carcarex_hero_car.jpg';
 
 // Display label → backend role value mapping (public registration only allows Owner & Technician)
@@ -28,6 +29,8 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
   const [loading, setLoading]         = useState(false);
   const [errorMsg, setErrorMsg]       = useState('');
   const [activeBrandIdx, setActiveBrandIdx] = useState(0);
+  const [infoModal, setInfoModal] = useState(null);
+  const [trackStats, setTrackStats] = useState({ years: 9, cars: 20, cats: 35, clients: 14 });
 
   const videoRef = useRef(null);
   const brandVideoRef = useRef(null);
@@ -71,6 +74,30 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
     }, 12000);
     return () => clearTimeout(timer);
   }, [activeBrandIdx]);
+
+  // Looping Time-Machine count-up animation for Proven Track Record
+  useEffect(() => {
+    let rafId;
+    const cycleMs = 4000;
+    const countMs = 1400;
+    const start = performance.now();
+
+    const tick = (now) => {
+      const elapsed = (now - start) % cycleMs;
+      const t = Math.min(1, elapsed / countMs);
+      const ease = 1 - Math.pow(1 - t, 3);
+      setTrackStats({
+        years: Math.max(1, Math.round(9 * ease)),
+        cars: Math.max(1, Math.round(20 * ease)),
+        cats: Math.max(1, Math.round(35 * ease)),
+        clients: Math.max(1, Math.round(14 * ease)),
+      });
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
 
   const handleLoadedData = () => {
     setIsVideoLoaded(true);
@@ -332,7 +359,21 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             >
               <i className="fa-solid fa-calendar-check"></i> Book Service
             </button>
+          </div>
 
+          <div className="auth-hero-pills">
+            <span className="auth-hero-pill">
+              <i className="fa-solid fa-shield-halved"></i> Verified Workshops
+            </span>
+            <span className="auth-hero-pill">
+              <i className="fa-solid fa-file-invoice-dollar"></i> Digital Service Records
+            </span>
+            <span className="auth-hero-pill">
+              <i className="fa-solid fa-satellite-dish"></i> Live Repair Tracking
+            </span>
+          </div>
+
+          <div className="auth-hero-call-wrap">
             <a
               href="tel:+8801316992803"
               className="auth-hero-call-btn"
@@ -345,21 +386,64 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             </a>
           </div>
 
-          <div className="auth-hero-pills">
-            <span className="auth-hero-pill">
-              <i className="fa-solid fa-shield-halved"></i> Verified Workshops
-            </span>
-            <span className="auth-hero-pill">
-              <i className="fa-solid fa-satellite-dish"></i> Live Repair Tracking
-            </span>
-            <span className="auth-hero-pill">
-              <i className="fa-solid fa-file-invoice-dollar"></i> Digital Service Records
-            </span>
+          {/* Bottom-Left Social & Maps Glass Buttons */}
+          <div className="auth-left-social-stack">
+            <a
+              href="https://www.facebook.com/speedautocare.SAC"
+              target="_blank"
+              rel="noreferrer"
+              className="auth-glass-social-btn is-fb"
+            >
+              <i className="fa-brands fa-facebook"></i>
+              <span>Facebook</span>
+            </a>
+            <a
+              href="https://youtube.com/@speedautocare-r9d"
+              target="_blank"
+              rel="noreferrer"
+              className="auth-glass-social-btn is-yt"
+            >
+              <i className="fa-brands fa-youtube"></i>
+              <span>YouTube</span>
+            </a>
+            <a
+              href="https://maps.google.com/?q=House+2542+100+Feet+Road+Notunbazar+Dhaka"
+              target="_blank"
+              rel="noreferrer"
+              className="auth-glass-social-btn is-maps"
+            >
+              <i className="fa-solid fa-location-dot"></i>
+              <span>Google Maps</span>
+            </a>
           </div>
         </div>
 
-        {/* RIGHT: Proven Track Record + Floating Glassmorphism Authentication Card */}
+        {/* RIGHT: 3 Top-Right Glass Buttons + Proven Track Record + Sign In Card + Sequential Brand Videos */}
         <div className="auth-card-wrapper">
+          <div className="auth-top-right-glass-bar">
+            <button
+              type="button"
+              className="auth-top-glass-btn"
+              onClick={() => setInfoModal('feedback')}
+            >
+              Client Feedback
+            </button>
+            <button
+              type="button"
+              className="auth-top-glass-btn"
+              onClick={() => setInfoModal('why')}
+            >
+              Why Choose Us ?
+            </button>
+            <button
+              type="button"
+              className="auth-top-glass-btn"
+              onClick={() => setInfoModal('help')}
+            >
+              Need help with your hybrid?
+            </button>
+          </div>
+
           <div className="auth-right-track-record" aria-label="Proven Track Record">
             <div className="auth-track-header">
               <span className="auth-track-kicker">PROVEN TRACK RECORD</span>
@@ -367,19 +451,19 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             </div>
             <div className="auth-track-metrics">
               <div className="auth-track-cell">
-                <strong>9+</strong>
+                <strong>{trackStats.years}+</strong>
                 <span>Years Exp.</span>
               </div>
               <div className="auth-track-cell">
-                <strong>20K+</strong>
+                <strong>{trackStats.cars}K+</strong>
                 <span>Cars Serviced</span>
               </div>
               <div className="auth-track-cell">
-                <strong>35+</strong>
+                <strong>{trackStats.cats}+</strong>
                 <span>Categories</span>
               </div>
               <div className="auth-track-cell">
-                <strong>14K+</strong>
+                <strong>{trackStats.clients}K+</strong>
                 <span>Happy Clients</span>
               </div>
             </div>
@@ -698,180 +782,127 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
               </form>
             )}
           </div>
+
+          {/* Bottom-Right Sequential Brand Video Strip (3 visible cards, auto-advances serial-wise) */}
+          <div className="auth-brand-strip-wrap" aria-label="Car brands serviced">
+            <div className="auth-brand-strip-grid">
+              {[0, 1, 2].map((offset) => {
+                const idx = (activeBrandIdx + offset) % BRAND_VIDEO_ITEMS.length;
+                const item = BRAND_VIDEO_ITEMS[idx];
+                const isPlayingCard = offset === 0;
+                return (
+                  <button
+                    key={`${item.name}-${idx}`}
+                    type="button"
+                    className={`auth-brand-mini-card ${isPlayingCard ? 'is-playing' : ''}`}
+                    onClick={() => setActiveBrandIdx(idx)}
+                    title={`${item.name} — ${item.tag}`}
+                  >
+                    <div className="auth-brand-mini-media">
+                      {isPlayingCard ? (
+                        <video
+                          key={item.name}
+                          ref={brandVideoRef}
+                          src={item.videoSrc}
+                          poster={item.posterSrc}
+                          autoPlay
+                          muted
+                          playsInline
+                          preload="auto"
+                          onEnded={() => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length)}
+                          onError={() => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length)}
+                        />
+                      ) : (
+                        <img src={item.posterSrc} alt={item.name} loading="lazy" />
+                      )}
+                      {isPlayingCard && <span className="auth-brand-playing-dot" />}
+                    </div>
+                    <div className="auth-brand-mini-name">{item.name}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* ── 3. SPEED AUTO CARE HOME SECTIONS (Translucent Glass over Live Background Video) ── */}
-      <div className="auth-home-sections">
-        {/* Sequential Brand Video Showcase */}
-        <section className="auth-home-section auth-glass-panel">
-          <div className="auth-section-header">
-            <span className="auth-section-kicker">
-              <i className="fa-solid fa-car-rear"></i> Multi-Brand Workshop
-            </span>
-            <h2>Servicing all major hybrid &amp; electric brands</h2>
-          </div>
+      {/* Shining WhatsApp Floating Logo beside Robot Chat */}
+      <a
+        href="https://wa.me/8801316992803"
+        target="_blank"
+        rel="noreferrer"
+        className="auth-floating-wa-btn"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp (+880 1316-992803)"
+      >
+        <i className="fa-brands fa-whatsapp"></i>
+      </a>
 
-          <div className="brand-video-showcase">
-            <div className="brand-video-stage">
-              <video
-                key={BRAND_VIDEO_ITEMS[activeBrandIdx].name}
-                ref={brandVideoRef}
-                src={BRAND_VIDEO_ITEMS[activeBrandIdx].videoSrc}
-                poster={BRAND_VIDEO_ITEMS[activeBrandIdx].posterSrc}
-                autoPlay
-                muted
-                playsInline
-                preload="auto"
-                onEnded={() => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length)}
-                onError={() => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length)}
-                className="brand-video-player"
-              />
-              <div className="brand-video-overlay" />
-              <div className="brand-video-hud">
-                <span className="brand-video-counter">
-                  <span className="brand-live-dot" /> {activeBrandIdx + 1} / {BRAND_VIDEO_ITEMS.length}
-                </span>
-                <div className="brand-video-title-wrap">
-                  <h3 className="brand-video-company">{BRAND_VIDEO_ITEMS[activeBrandIdx].name}</h3>
-                  <p className="brand-video-sub">{BRAND_VIDEO_ITEMS[activeBrandIdx].tag}</p>
-                </div>
-              </div>
-            </div>
+      {/* Modals for Top-Right 3 Glass Buttons */}
+      <Modal
+        isOpen={infoModal === 'feedback'}
+        onClose={() => setInfoModal(null)}
+        title="Client Feedback — What Our Clients Say"
+      >
+        <div style={{ textAlign: 'center', padding: '8px 4px' }}>
+          <div style={{ color: '#facc15', fontSize: '1.2rem', letterSpacing: '3px', marginBottom: '10px' }}>★★★★★</div>
+          <p style={{ fontSize: '0.96rem', lineHeight: 1.65, color: '#f1f5f9', fontStyle: 'italic', marginBottom: '14px' }}>
+            &ldquo;Honest diagnosis, fair price, and my hybrid battery has been working perfectly for over a year.
+            The whole Speed Auto Care team actually knows hybrid systems — most workshops in Dhaka just guess.&rdquo;
+          </p>
+          <strong style={{ color: '#f2b84b', display: 'block' }}>Raju</strong>
+          <span style={{ fontSize: '0.82rem', color: '#94a3b8' }}>Toyota Aqua owner</span>
+        </div>
+      </Modal>
 
-            <div className="brand-selector-strip" role="tablist" aria-label="Car brands serviced">
-              {BRAND_VIDEO_ITEMS.map((item, idx) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === activeBrandIdx}
-                  className={`brand-selector-pill ${idx === activeBrandIdx ? 'is-active' : ''}`}
-                  onClick={() => setActiveBrandIdx(idx)}
-                >
-                  {item.name}
-                </button>
-              ))}
-            </div>
+      <Modal
+        isOpen={infoModal === 'why'}
+        onClose={() => setInfoModal(null)}
+        title="Why Choose Us — Speed Auto Care"
+      >
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
+          <div className="auth-why-card">
+            <h3><span className="auth-why-star">✦</span> Hybrid Specialists</h3>
+            <p>A team trained specifically on Toyota, Honda, Lexus and Nissan hybrid systems.</p>
           </div>
-        </section>
+          <div className="auth-why-card">
+            <h3><span className="auth-why-star">✦</span> Dealer-Level Tools</h3>
+            <p>Manufacturer-grade diagnostic tools — not a generic OBD scanner.</p>
+          </div>
+          <div className="auth-why-card">
+            <h3><span className="auth-why-star">✦</span> Transparent Quotes</h3>
+            <p>Written quote before any work starts. No hidden fees, no surprises at pickup.</p>
+          </div>
+          <div className="auth-why-card">
+            <h3><span className="auth-why-star">✦</span> Quick Turnaround</h3>
+            <p>Most routine jobs are completed same day so you don&apos;t lose your car for a week.</p>
+          </div>
+        </div>
+      </Modal>
 
-        {/* Client Testimonial */}
-        <section className="auth-home-section auth-glass-panel">
-          <div className="auth-section-header">
-            <span className="auth-section-kicker">Client Feedback</span>
-            <h2>What Our Clients Say</h2>
-          </div>
-          <div className="auth-testimonial-card">
-            <div className="auth-testimonial-stars" aria-label="5 out of 5 stars">★★★★★</div>
-            <blockquote>
-              &ldquo;Honest diagnosis, fair price, and my hybrid battery has been working perfectly for over a year.
-              The whole Speed Auto Care team actually knows hybrid systems — most workshops in Dhaka just guess.&rdquo;
-            </blockquote>
-            <div className="auth-testimonial-author">
-              <strong>Raju</strong>
-              <span>Toyota Aqua owner</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Why Choose Us */}
-        <section className="auth-home-section auth-glass-panel">
-          <div className="auth-section-header">
-            <span className="auth-section-kicker">Why Speed Auto Care</span>
-            <h2>Why Choose Us</h2>
-            <p>Equipment, experience and honest pricing — the three things every car owner in Dhaka asks for.</p>
-          </div>
-          <div className="auth-why-grid">
-            <div className="auth-why-card">
-              <h3><span className="auth-why-star">✦</span> Hybrid Specialists</h3>
-              <p>A team trained specifically on Toyota, Honda, Lexus and Nissan hybrid systems.</p>
-            </div>
-            <div className="auth-why-card">
-              <h3><span className="auth-why-star">✦</span> Dealer-Level Tools</h3>
-              <p>Manufacturer-grade diagnostic tools — not a generic OBD scanner.</p>
-            </div>
-            <div className="auth-why-card">
-              <h3><span className="auth-why-star">✦</span> Transparent Quotes</h3>
-              <p>Written quote before any work starts. No hidden fees, no surprises at pickup.</p>
-            </div>
-            <div className="auth-why-card">
-              <h3><span className="auth-why-star">✦</span> Quick Turnaround</h3>
-              <p>Most routine jobs are completed same day so you don&apos;t lose your car for a week.</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Bottom CTA Band */}
-        <section className="auth-home-section auth-cta-band auth-glass-panel">
-          <div>
-            <h2>Need help with your hybrid?</h2>
-            <p>Send us a message or call +880 1316-992803 — Every day, 9:00 AM – 7:00 PM.</p>
-          </div>
-          <div className="auth-cta-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                switchTab('login');
-                document.querySelector('.auth-card-wrapper')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }}
-            >
-              <i className="fa-solid fa-calendar-check"></i> Book an Appointment
-            </button>
-            <a href="tel:+8801316992803" className="btn btn-secondary">
-              <i className="fa-solid fa-phone"></i> +880 1316-992803
+      <Modal
+        isOpen={infoModal === 'help'}
+        onClose={() => setInfoModal(null)}
+        title="Need help with your hybrid?"
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <p style={{ margin: 0, color: '#e2e8f0', lineHeight: 1.55, fontSize: '0.92rem' }}>
+            Send us a message or call <strong style={{ color: '#f2b84b' }}>+880 1316-992803</strong> — Every day, 9:00 AM – 7:00 PM.
+          </p>
+          <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.82rem' }}>
+            <i className="fa-solid fa-location-dot" style={{ color: '#f2b84b', marginRight: '6px' }}></i>
+            House No # 2542, 100 Feet Road, Madani Avenue, Notunbazar, Vatara, Dhaka-1212
+          </p>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '6px' }}>
+            <a href="tel:+8801316992803" className="btn btn-primary" style={{ flex: 1 }}>
+              <i className="fa-solid fa-phone"></i> Call +880 1316-992803
+            </a>
+            <a href="https://wa.me/8801316992803" target="_blank" rel="noreferrer" className="btn btn-secondary" style={{ flex: 1 }}>
+              <i className="fa-brands fa-whatsapp"></i> WhatsApp Support
             </a>
           </div>
-        </section>
-
-        {/* Footer */}
-        <footer className="auth-home-footer auth-glass-panel">
-          <div className="auth-footer-grid">
-            <div>
-              <h3>Speed Auto Care</h3>
-              <p>
-                Hybrid &amp; electric vehicle specialist workshop in 100 Feet, Notunbazar, Dhaka.
-                Dealer-level diagnosis, genuine parts, honest pricing — since 2017.
-              </p>
-              <div className="auth-footer-socials">
-                <a href="https://www.facebook.com/speedautocare.SAC" target="_blank" rel="noreferrer" aria-label="Facebook">
-                  <i className="fa-brands fa-facebook-f"></i>
-                </a>
-                <a href="https://youtube.com/@speedautocare-r9d" target="_blank" rel="noreferrer" aria-label="YouTube">
-                  <i className="fa-brands fa-youtube"></i>
-                </a>
-                <a href="https://wa.me/8801316992803" target="_blank" rel="noreferrer" aria-label="WhatsApp">
-                  <i className="fa-brands fa-whatsapp"></i>
-                </a>
-              </div>
-            </div>
-
-            <div>
-              <h4>Quick Links</h4>
-              <ul className="auth-footer-links">
-                <li><a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Home / Sign In</a></li>
-                <li><a href="tel:+8801316992803">Emergency Call</a></li>
-                <li><a href="https://wa.me/8801316992803" target="_blank" rel="noreferrer">WhatsApp Support</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4>Contact Us</h4>
-              <ul className="auth-footer-contact">
-                <li><i className="fa-solid fa-location-dot"></i> House No # 2542, 100 Feet Road, Madani Avenue, Notunbazar, Vatara, Dhaka-1212</li>
-                <li><i className="fa-solid fa-phone"></i> <a href="tel:+8801316992803">+880 1316-992803</a></li>
-                <li><i className="fa-solid fa-envelope"></i> <a href="mailto:speedautocare.sac@gmail.com">speedautocare.sac@gmail.com</a></li>
-                <li><i className="fa-solid fa-clock"></i> Every day, 9:00 AM – 7:00 PM</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="auth-footer-bottom">
-            <span>&copy; 2017–2026 Speed Auto Care. All rights reserved.</span>
-          </div>
-        </footer>
-      </div>
+        </div>
+      </Modal>
     </div>
   );
 };
