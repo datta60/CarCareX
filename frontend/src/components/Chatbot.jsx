@@ -53,6 +53,12 @@ What would you like to know today?`,
     if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isOpen]);
 
+  useEffect(() => {
+    const onToggle = () => setIsOpen((prev) => !prev);
+    window.addEventListener('carcarex-toggle-chatbot', onToggle);
+    return () => window.removeEventListener('carcarex-toggle-chatbot', onToggle);
+  }, []);
+
   const getResponse = (raw) => {
     const text = normalize(raw);
 

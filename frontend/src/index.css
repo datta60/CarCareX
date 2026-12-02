@@ -1723,10 +1723,22 @@ body.is-auth-page .main-container.auth-main-container {
   bottom: 26px !important;
 }
 
+#chatbot-container.auth-mode .chatbot-fab-dock {
+  display: none !important;
+}
+
 #chatbot-container.auth-mode .chatbot-window {
   left: 62px !important;
   right: auto !important;
   bottom: 0 !important;
+}
+
+.auth-inflow-support-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
 }
 
 .chatbot-toggle-btn {

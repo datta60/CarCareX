@@ -412,6 +412,42 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
               <i className="fa-solid fa-location-dot"></i>
               <span>Google Maps</span>
             </a>
+
+            {/* WhatsApp & Chat Support inside left column directly below Google Maps */}
+            <div className="auth-inflow-support-dock">
+              <a
+                href="https://wa.me/8801316992803"
+                target="_blank"
+                rel="noreferrer"
+                className="global-floating-wa-btn"
+                aria-label="Chat on WhatsApp"
+                title="Chat on WhatsApp (+880 1316-992803)"
+              >
+                <i className="fa-brands fa-whatsapp"></i>
+              </a>
+              <button
+                type="button"
+                className="chatbot-toggle-btn"
+                onClick={() => window.dispatchEvent(new CustomEvent('carcarex-toggle-chatbot'))}
+                aria-label="Open AI Chat Support"
+                title="AI Chat Support"
+              >
+                <span className="chatbot-toggle-icon">
+                  <video
+                    src="/videos/chat-bot-avatar.mp4"
+                    poster="/posters/chat-bot-avatar.jpg"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    className="chatbot-toggle-video"
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="chatbot-toggle-pulse" aria-hidden="true"></span>
+              </button>
+            </div>
           </div>
         </div>
 
