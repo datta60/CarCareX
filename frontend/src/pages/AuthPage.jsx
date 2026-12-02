@@ -427,16 +427,16 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
           <button
             type="button"
             className="auth-top-glass-btn"
-            onClick={() => setInfoModal('feedback')}
+            onClick={() => setInfoModal('help')}
           >
-            Client Feedback
+            Need help with your hybrid?
           </button>
           <button
             type="button"
             className="auth-top-glass-btn"
-            onClick={() => setInfoModal('help')}
+            onClick={() => setInfoModal('feedback')}
           >
-            Need help with your hybrid?
+            Client Feedback
           </button>
         </div>
 

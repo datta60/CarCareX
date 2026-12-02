@@ -1678,17 +1678,18 @@ body.is-auth-page .main-container.auth-main-container {
 .auth-header h1 span { color: var(--color-gold); }
 .auth-header p { color: var(--color-muted); font-size: 0.9rem; margin-top: 6px; }
 
-/* ── 21. CHATBOT WIDGET REDESIGN (Bottom-Left alongside WhatsApp) ────── */
+/* ── 21. CHATBOT WIDGET REDESIGN (Bottom-Left Vertical Stack with WhatsApp) ── */
 #chatbot-container {
   position: fixed;
-  bottom: 18px;
-  left: 18px;
+  bottom: 16px;
+  left: 24px;
   right: auto;
   z-index: 45;
 }
 
 .chatbot-fab-dock {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 10px;
 }
@@ -1717,15 +1718,15 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 #chatbot-container.auth-mode {
-  left: 18px !important;
+  left: 24px !important;
   right: auto !important;
-  bottom: 18px !important;
+  bottom: 16px !important;
 }
 
 #chatbot-container.auth-mode .chatbot-window {
-  left: 0 !important;
+  left: 62px !important;
   right: auto !important;
-  bottom: 62px !important;
+  bottom: 0 !important;
 }
 
 .chatbot-toggle-btn {
@@ -1738,11 +1739,21 @@ body.is-auth-page .main-container.auth-main-container {
   padding: 0;
   border-radius: 50%;
   background: transparent;
-  border: none;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+  animation: chatLogoShine 2.4s ease-in-out infinite;
   cursor: pointer;
   flex-shrink: 0;
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+}
+
+@keyframes chatLogoShine {
+  0%, 100% {
+    box-shadow: 0 4px 16px rgba(37, 211, 102, 0.42), 0 0 0 0 rgba(37, 211, 102, 0.55);
+  }
+  50% {
+    box-shadow: 0 6px 24px rgba(37, 211, 102, 0.8), 0 0 0 8px rgba(37, 211, 102, 0);
+  }
 }
 
 .chatbot-toggle-btn:hover {
@@ -6231,36 +6242,37 @@ body.is-auth-page .auth-page-shell,
 .auth-glass-social-btn.is-yt i { color: #ff0000; font-size: 1rem; }
 .auth-glass-social-btn.is-maps i { color: #34d399; font-size: 1rem; }
 
-/* Top-Right 3 Glass Body Buttons in Top Navbar Zone (aligned with right column) */
+/* Top-Right 3 Glass Body Buttons in Top Navbar Zone (1 single row, never touching navbar border) */
 .auth-top-right-glass-bar {
   position: fixed;
-  top: 10px;
+  top: 18px;
   right: clamp(36px, 4.5vw, 64px);
   z-index: 120;
   width: 385px;
   max-width: calc(100vw - 32px);
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .auth-top-glass-btn {
   position: relative;
   isolation: isolate;
-  padding: 6px 10px;
-  border-radius: 9px;
+  padding: 5px 7px;
+  border-radius: 8px;
   background: rgba(10, 15, 28, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f8fafc;
-  font-size: 0.69rem;
+  font-size: 0.60rem;
   font-weight: 700;
+  line-height: 1.1;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
