@@ -346,6 +346,18 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             and a full mechanical workshop - all under one roof in 100 Feet, Notunbazar, Dhaka.
           </p>
 
+          <div className="auth-hero-pills auth-hero-pills-vertical">
+            <span className="auth-hero-pill">
+              <i className="fa-solid fa-shield-halved"></i> Verified Workshops
+            </span>
+            <span className="auth-hero-pill">
+              <i className="fa-solid fa-file-invoice-dollar"></i> Digital Service Records
+            </span>
+            <span className="auth-hero-pill">
+              <i className="fa-solid fa-satellite-dish"></i> Live Repair Tracking
+            </span>
+          </div>
+
           <div className="auth-hero-cta-row">
             <button
               type="button"
@@ -361,19 +373,8 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             </button>
           </div>
 
-          <div className="auth-hero-pills">
-            <span className="auth-hero-pill">
-              <i className="fa-solid fa-shield-halved"></i> Verified Workshops
-            </span>
-            <span className="auth-hero-pill">
-              <i className="fa-solid fa-file-invoice-dollar"></i> Digital Service Records
-            </span>
-            <span className="auth-hero-pill">
-              <i className="fa-solid fa-satellite-dish"></i> Live Repair Tracking
-            </span>
-          </div>
-
-          <div className="auth-hero-call-wrap">
+          {/* Call + Social & Maps Glass Buttons */}
+          <div className="auth-left-social-stack">
             <a
               href="tel:+8801316992803"
               className="auth-hero-call-btn"
@@ -384,10 +385,6 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
               </span>
               <span>Call +880 1316-992803</span>
             </a>
-          </div>
-
-          {/* Bottom-Left Social & Maps Glass Buttons */}
-          <div className="auth-left-social-stack">
             <a
               href="https://www.facebook.com/speedautocare.SAC"
               target="_blank"
@@ -418,31 +415,33 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
           </div>
         </div>
 
-        {/* RIGHT: 3 Top-Right Glass Buttons + Proven Track Record + Sign In Card + Sequential Brand Videos */}
+        {/* Top-Right Glass Body Buttons (in top navbar zone, aligned with right column) */}
+        <div className="auth-top-right-glass-bar" aria-label="Workshop highlights">
+          <button
+            type="button"
+            className="auth-top-glass-btn"
+            onClick={() => setInfoModal('why')}
+          >
+            Why Choose Us ?
+          </button>
+          <button
+            type="button"
+            className="auth-top-glass-btn"
+            onClick={() => setInfoModal('feedback')}
+          >
+            Client Feedback
+          </button>
+          <button
+            type="button"
+            className="auth-top-glass-btn"
+            onClick={() => setInfoModal('help')}
+          >
+            Need help with your hybrid?
+          </button>
+        </div>
+
+        {/* RIGHT: Proven Track Record + Sign In Card + Sequential Brand Videos */}
         <div className="auth-card-wrapper">
-          <div className="auth-top-right-glass-bar">
-            <button
-              type="button"
-              className="auth-top-glass-btn"
-              onClick={() => setInfoModal('feedback')}
-            >
-              Client Feedback
-            </button>
-            <button
-              type="button"
-              className="auth-top-glass-btn"
-              onClick={() => setInfoModal('why')}
-            >
-              Why Choose Us ?
-            </button>
-            <button
-              type="button"
-              className="auth-top-glass-btn"
-              onClick={() => setInfoModal('help')}
-            >
-              Need help with your hybrid?
-            </button>
-          </div>
 
           <div className="auth-right-track-record" aria-label="Proven Track Record">
             <div className="auth-track-header">

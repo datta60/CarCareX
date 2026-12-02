@@ -1339,7 +1339,7 @@ body.is-auth-page .main-container.auth-main-container {
 .auth-hero-branding {
   flex: 0 1 48%;
   max-width: 440px;
-  padding-top: 8px;
+  padding-top: 24px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -1402,17 +1402,22 @@ body.is-auth-page .main-container.auth-main-container {
 
 /* Floating Glassmorphism Authentication Card */
 .auth-card-wrapper {
-  flex: 0 0 auto;
+  flex: 0 0 385px;
+  width: 385px;
+  max-width: 100%;
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 10px;
   box-sizing: border-box;
 }
 
 .auth-glass-card {
-  width: 385px;
-  max-width: 400px;
-  max-height: calc(100vh - 120px);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  max-height: calc(100vh - 220px);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(217, 164, 65, 0.4) transparent;
@@ -6150,16 +6155,20 @@ body.is-auth-page .auth-page-shell,
    AUTH PAGE BLUEPRINT — GLASS BUTTONS, SOCIAL STACK, SHINING WA, 3-CARD VIDEO STRIP
    ========================================================================== */
 
-.auth-hero-call-wrap {
-  margin-top: 12px;
+.auth-hero-pills-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 4px;
 }
 
 .auth-left-social-stack {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  margin-top: 18px;
+  gap: 7px;
+  margin-top: 6px;
 }
 
 .auth-glass-social-btn {
@@ -6191,34 +6200,94 @@ body.is-auth-page .auth-page-shell,
 .auth-glass-social-btn.is-yt i { color: #ff0000; font-size: 1rem; }
 .auth-glass-social-btn.is-maps i { color: #34d399; font-size: 1rem; }
 
-/* Top-Right 3 Glass Body Buttons */
+/* Top-Right 3 Glass Body Buttons in Top Navbar Zone (aligned with right column) */
 .auth-top-right-glass-bar {
+  position: fixed;
+  top: 10px;
+  right: clamp(36px, 4.5vw, 64px);
+  z-index: 120;
+  width: 385px;
+  max-width: calc(100vw - 32px);
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   gap: 6px;
 }
 
 .auth-top-glass-btn {
-  padding: 6px 11px;
+  position: relative;
+  isolation: isolate;
+  padding: 6px 10px;
   border-radius: 9px;
-  background: rgba(10, 15, 28, 0.58);
+  background: rgba(10, 15, 28, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f8fafc;
-  font-size: 0.72rem;
+  font-size: 0.69rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: all 0.2s ease;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.auth-top-glass-btn::before,
+.auth-top-glass-btn::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--nav-beam-angle),
+    transparent 0deg,
+    rgba(255, 255, 255, 0.25) 22deg,
+    #ffffff 58deg,
+    rgba(242, 184, 75, 0.92) 74deg,
+    transparent 108deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.25) 202deg,
+    #ffffff 238deg,
+    rgba(242, 184, 75, 0.92) 254deg,
+    transparent 288deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: navWhiteNeonSweep 4.5s linear infinite;
+}
+
+.auth-top-glass-btn::before {
+  z-index: 2;
+}
+
+.auth-top-glass-btn::after {
+  z-index: 1;
+  filter: blur(4px);
+  opacity: 0.65;
 }
 
 .auth-top-glass-btn:hover {
-  background: rgba(242, 184, 75, 0.2);
-  border-color: rgba(242, 184, 75, 0.65);
+  background: rgba(242, 184, 75, 0.22);
   color: #fde047;
   transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .auth-top-right-glass-bar {
+    position: static;
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .auth-card-wrapper {
+    width: 100%;
+    flex: 1 1 auto;
+  }
 }
 
 /* Bottom-Right 3-Card Sequential Brand Video Strip */
