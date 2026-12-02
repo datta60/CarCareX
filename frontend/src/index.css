@@ -1678,12 +1678,12 @@ body.is-auth-page .main-container.auth-main-container {
 .auth-header h1 span { color: var(--color-gold); }
 .auth-header p { color: var(--color-muted); font-size: 0.9rem; margin-top: 6px; }
 
-/* ── 21. CHATBOT WIDGET REDESIGN (Bottom-Right alongside WhatsApp) ────── */
+/* ── 21. CHATBOT WIDGET REDESIGN (Bottom-Left alongside WhatsApp) ────── */
 #chatbot-container {
   position: fixed;
   bottom: 18px;
-  right: 18px;
-  left: auto;
+  left: 18px;
+  right: auto;
   z-index: 45;
 }
 
@@ -1699,7 +1699,7 @@ body.is-auth-page .main-container.auth-main-container {
   border-radius: 50%;
   background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
   color: #ffffff;
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1708,6 +1708,7 @@ body.is-auth-page .main-container.auth-main-container {
   box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
   animation: waLogoShine 2.4s ease-in-out infinite;
   transition: transform 0.2s ease;
+  flex-shrink: 0;
 }
 
 .global-floating-wa-btn:hover {
@@ -1716,15 +1717,15 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 #chatbot-container.auth-mode {
-  left: auto !important;
-  right: 18px !important;
+  left: 18px !important;
+  right: auto !important;
   bottom: 18px !important;
 }
 
 #chatbot-container.auth-mode .chatbot-window {
-  left: auto !important;
-  right: 0 !important;
-  bottom: 68px !important;
+  left: 0 !important;
+  right: auto !important;
+  bottom: 62px !important;
 }
 
 .chatbot-toggle-btn {
@@ -1732,14 +1733,15 @@ body.is-auth-page .main-container.auth-main-container {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
+  width: 46px;
+  height: 46px;
   padding: 0;
   border-radius: 50%;
   background: transparent;
   border: none;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
   cursor: pointer;
+  flex-shrink: 0;
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
 }
 
@@ -1794,9 +1796,9 @@ body.is-auth-page .main-container.auth-main-container {
 
 .chatbot-window {
   position: absolute;
-  bottom: 68px;
-  right: 0;
-  left: auto;
+  bottom: 62px;
+  left: 0;
+  right: auto;
   width: 380px;
   max-width: calc(100vw - 32px);
   border-radius: var(--radius-lg);
@@ -2143,10 +2145,10 @@ body.is-auth-page .main-container.auth-main-container {
   .dashboard-header { flex-direction: column; align-items: flex-start; }
   .dashboard-header h1 { font-size: 1.35rem; }
 
-  #chatbot-container { bottom: 16px; right: 16px; left: auto; }
-  #chatbot-container.auth-mode { bottom: 16px; right: 16px; left: auto !important; }
-  .chatbot-window { width: calc(100vw - 32px); right: 0; left: auto; }
-  #chatbot-container.auth-mode .chatbot-window { left: auto !important; right: 0 !important; width: calc(100vw - 32px); }
+  #chatbot-container { bottom: 16px; left: 16px; right: auto; }
+  #chatbot-container.auth-mode { bottom: 16px; left: 16px !important; right: auto !important; }
+  .chatbot-window { width: calc(100vw - 32px); left: 0; right: auto; }
+  #chatbot-container.auth-mode .chatbot-window { left: 0 !important; right: auto !important; width: calc(100vw - 32px); }
   .toast-container { bottom: 16px; right: 16px; left: 16px; max-width: none; }
 }
 
