@@ -335,28 +335,41 @@ You can type **"Speed Auto Care features"**, **"book service"**, or ask about an
 
   return (
     <div id="chatbot-container" className={isAuthPage ? 'auth-mode' : ''}>
-      <button
-        className="chatbot-toggle-btn"
-        id="chatbot-toggle"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label="Open AI Chat Support"
-        title="AI Chat Support"
-      >
-        <span className="chatbot-toggle-icon">
-          <video
-            src="/videos/chat-bot-avatar.mp4"
-            poster="/posters/chat-bot-avatar.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            className="chatbot-toggle-video"
-            aria-hidden="true"
-          />
-        </span>
-        <span className="chatbot-toggle-pulse" aria-hidden="true"></span>
-      </button>
+      <div className="chatbot-fab-dock">
+        <a
+          href="https://wa.me/8801316992803"
+          target="_blank"
+          rel="noreferrer"
+          className="global-floating-wa-btn"
+          aria-label="Chat on WhatsApp"
+          title="Chat on WhatsApp (+880 1316-992803)"
+        >
+          <i className="fa-brands fa-whatsapp"></i>
+        </a>
+
+        <button
+          className="chatbot-toggle-btn"
+          id="chatbot-toggle"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-label="Open AI Chat Support"
+          title="AI Chat Support"
+        >
+          <span className="chatbot-toggle-icon">
+            <video
+              src="/videos/chat-bot-avatar.mp4"
+              poster="/posters/chat-bot-avatar.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              className="chatbot-toggle-video"
+              aria-hidden="true"
+            />
+          </span>
+          <span className="chatbot-toggle-pulse" aria-hidden="true"></span>
+        </button>
+      </div>
 
       <div className={`chatbot-window ${isOpen ? '' : 'hidden'}`} id="chatbot-window">
         <div className="chatbot-header">

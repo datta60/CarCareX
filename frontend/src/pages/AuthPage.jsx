@@ -825,18 +825,6 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
         </div>
       </div>
 
-      {/* Shining WhatsApp Floating Logo beside Robot Chat */}
-      <a
-        href="https://wa.me/8801316992803"
-        target="_blank"
-        rel="noreferrer"
-        className="auth-floating-wa-btn"
-        aria-label="Chat on WhatsApp"
-        title="Chat on WhatsApp (+880 1316-992803)"
-      >
-        <i className="fa-brands fa-whatsapp"></i>
-      </a>
-
       {/* Modals for Top-Right 3 Glass Buttons */}
       <Modal
         isOpen={infoModal === 'feedback'}
