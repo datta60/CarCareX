@@ -1327,7 +1327,7 @@ body.is-auth-page .main-container.auth-main-container {
   width: 100%;
   max-width: 100%;
   margin: 0;
-  padding: 68px clamp(36px, 4.5vw, 64px) 28px;
+  padding: 84px clamp(36px, 4.5vw, 64px) 28px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -1339,7 +1339,7 @@ body.is-auth-page .main-container.auth-main-container {
 .auth-hero-branding {
   flex: 0 1 48%;
   max-width: 440px;
-  padding-top: 24px;
+  padding-top: 4px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
