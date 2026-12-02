@@ -1678,11 +1678,11 @@ body.is-auth-page .main-container.auth-main-container {
 .auth-header h1 span { color: var(--color-gold); }
 .auth-header p { color: var(--color-muted); font-size: 0.9rem; margin-top: 6px; }
 
-/* ── 21. CHATBOT WIDGET REDESIGN (Bottom-Left Vertical Stack with WhatsApp) ── */
+/* ── 21. CHATBOT WIDGET REDESIGN (Bottom-Left Vertical Stack aligned with Hero Grid) ── */
 #chatbot-container {
   position: fixed;
-  bottom: 16px;
-  left: 24px;
+  bottom: 26px;
+  left: clamp(36px, 4.5vw, 64px);
   right: auto;
   z-index: 45;
 }
@@ -1718,9 +1718,9 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 #chatbot-container.auth-mode {
-  left: 24px !important;
+  left: clamp(36px, 4.5vw, 64px) !important;
   right: auto !important;
-  bottom: 16px !important;
+  bottom: 26px !important;
 }
 
 #chatbot-container.auth-mode .chatbot-window {
