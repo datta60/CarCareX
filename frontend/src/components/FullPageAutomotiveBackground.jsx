@@ -86,7 +86,7 @@ export const FullPageAutomotiveBackground = ({
                 muted
                 loop
                 playsInline
-                preload="auto"
+                preload="metadata"
                 onLoadedMetadata={(e) => {
                   e.target.defaultMuted = true;
                   e.target.muted = true;

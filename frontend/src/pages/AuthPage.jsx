@@ -882,7 +882,7 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                       muted
                       loop
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                     />
                     <span className="auth-brand-playing-dot" />
                   </div>

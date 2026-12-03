@@ -1,20 +1,38 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import Navbar from './components/Navbar';
 import Chatbot from './components/Chatbot';
 import Toast from './components/Toast';
-import AuthPage from './pages/AuthPage';
-import OwnerDashboard from './pages/OwnerDashboard';
-import CenterDashboard from './pages/CenterDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import MessagesPage from './pages/MessagesPage';
-import ServicesPricingPage from './pages/ServicesPricingPage';
-import OffersPage from './pages/OffersPage';
-import PartsPage from './pages/PartsPage';
-import AboutPage from './pages/AboutPage';
-import ContactPage from './pages/ContactPage';
+
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const OwnerDashboard = lazy(() => import('./pages/OwnerDashboard'));
+const CenterDashboard = lazy(() => import('./pages/CenterDashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const MessagesPage = lazy(() => import('./pages/MessagesPage'));
+const ServicesPricingPage = lazy(() => import('./pages/ServicesPricingPage'));
+const OffersPage = lazy(() => import('./pages/OffersPage'));
+const PartsPage = lazy(() => import('./pages/PartsPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+
+const PageLoaderFallback = () => (
+  <div
+    style={{
+      minHeight: '55vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: '#cbd5e1',
+      fontSize: '0.92rem',
+      gap: '10px',
+    }}
+  >
+    <i className="fa-solid fa-spinner fa-spin" style={{ color: '#f2b84b' }}></i>
+    <span>Loading page...</span>
+  </div>
+);
 
 function AppContent() {
   const { user, isAuthenticated } = useAuth();
@@ -78,6 +96,7 @@ function AppContent() {
 
       {/* Main View Router */}
       <main className={`main-container ${activeRoute === '/auth' ? 'auth-main-container' : ''}`} id="app-view">
+        <Suspense fallback={<PageLoaderFallback />}>
         {activeRoute === '/auth' && (
           <AuthPage
             onAuthSuccess={(authUser) => {
@@ -147,6 +166,7 @@ function AppContent() {
         {activeRoute === '/messages' && isAuthenticated && (
           <MessagesPage showToast={showToast} />
         )}
+        </Suspense>
       </main>
 
       {/* AI Floating Chatbot */}
