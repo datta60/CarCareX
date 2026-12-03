@@ -313,10 +313,38 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             <span className="auth-hero-brand-tag">
               <span className="brand-speed">Speed</span>{' '}
               <span className="brand-autocare">Auto Care</span>
-              <span className="brand-verified-badge" title="Verified Workshop" aria-label="Verified Workshop">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" fill="#1D9BF0" />
-                  <path d="M8.5 12.2L10.8 14.5L15.8 9.5" stroke="#FFFFFF" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+              <span className="brand-verified-badge is-animated-rosette" title="Verified Workshop" aria-label="Verified Workshop">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                  <g className="verified-white-outline" fill="#FFFFFF">
+                    <circle cx="12" cy="12" r="7.25" />
+                    <circle cx="7.62" cy="7.62" r="4.65" />
+                    <circle cx="5.8" cy="12" r="4.65" />
+                    <circle cx="7.62" cy="16.38" r="4.65" />
+                    <circle cx="12" cy="18.2" r="4.65" />
+                    <circle cx="16.38" cy="16.38" r="4.65" />
+                    <circle cx="18.2" cy="12" r="4.65" />
+                    <circle cx="16.38" cy="7.62" r="4.65" />
+                    <circle cx="12" cy="5.8" r="4.65" />
+                  </g>
+                  <g className="verified-blue-rosette" fill="#1D9BF0">
+                    <circle className="verified-center" cx="12" cy="12" r="6.2" />
+                    <circle className="verified-lobe" style={{ '--lobe-i': 0 }} cx="7.62" cy="7.62" r="3.6" />
+                    <circle className="verified-lobe" style={{ '--lobe-i': 1 }} cx="5.8" cy="12" r="3.6" />
+                    <circle className="verified-lobe" style={{ '--lobe-i': 2 }} cx="7.62" cy="16.38" r="3.6" />
+                    <circle className="verified-lobe" style={{ '--lobe-i': 3 }} cx="12" cy="18.2" r="3.6" />
+                    <circle className="verified-lobe" style={{ '--lobe-i': 4 }} cx="16.38" cy="16.38" r="3.6" />
+                    <circle className="verified-lobe" style={{ '--lobe-i': 5 }} cx="18.2" cy="12" r="3.6" />
+                    <circle className="verified-lobe" style={{ '--lobe-i': 6 }} cx="16.38" cy="7.62" r="3.6" />
+                    <circle className="verified-lobe" style={{ '--lobe-i': 7 }} cx="12" cy="5.8" r="3.6" />
+                  </g>
+                  <path
+                    className="verified-check-stroke"
+                    d="M7.8 12.2L10.7 15.1L16.5 9.1"
+                    stroke="#FFFFFF"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </span>
             </span>

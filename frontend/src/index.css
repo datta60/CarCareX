@@ -5602,7 +5602,111 @@ body.has-dashboard-video .stat-card.stat-theme-red:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 2px 6px rgba(29, 155, 240, 0.5));
+  filter: drop-shadow(0 2px 6px rgba(29, 155, 240, 0.45));
+}
+
+.brand-verified-badge.is-animated-rosette {
+  filter: none;
+}
+
+.brand-verified-badge.is-animated-rosette .verified-white-outline {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: verifiedWhiteOutlinePop 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.brand-verified-badge.is-animated-rosette .verified-center {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: verifiedCenterFill 4.6s ease-out infinite;
+}
+
+.brand-verified-badge.is-animated-rosette .verified-lobe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: verifiedLobePop 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-delay: calc(var(--lobe-i, 0) * 0.055s);
+}
+
+.brand-verified-badge.is-animated-rosette .verified-check-stroke {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: verifiedCheckDraw 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes verifiedLobePop {
+  0%, 3% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  11%, 82% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  90%, 100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes verifiedCenterFill {
+  0%, 5% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  16%, 82% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  90%, 100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes verifiedCheckDraw {
+  0%, 8% {
+    stroke-dashoffset: 16;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  25%, 82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  90%, 100% {
+    stroke-dashoffset: 16;
+    opacity: 0;
+  }
+}
+
+@keyframes verifiedWhiteOutlinePop {
+  0%, 20% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  27%, 82% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  90%, 100% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-verified-badge.is-animated-rosette .verified-white-outline,
+  .brand-verified-badge.is-animated-rosette .verified-center,
+  .brand-verified-badge.is-animated-rosette .verified-lobe,
+  .brand-verified-badge.is-animated-rosette .verified-check-stroke {
+    animation: none;
+    opacity: 1;
+    transform: scale(1);
+    stroke-dashoffset: 0;
+  }
 }
 
 /* Compact Proven Track Record Strip right above the Sign In card */
