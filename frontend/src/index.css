@@ -1417,10 +1417,7 @@ body.is-auth-page .main-container.auth-main-container {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  max-height: calc(100vh - 220px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(217, 164, 65, 0.4) transparent;
+  overflow-y: visible;
   background: rgba(15, 20, 32, 0.72);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -6345,29 +6342,45 @@ body.is-auth-page .auth-page-shell,
   }
 }
 
-/* Bottom-Right 3-Card Sequential Brand Video Strip */
+/* Bottom-Right 3-Card Sequential Brand Video Strip (Taller Portrait Cards 82px-150px wide, 220px-320px tall) */
 .auth-brand-strip-wrap {
   width: 100%;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .auth-brand-strip-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, clamp(82px, 8vw, 122px));
+  justify-content: space-between;
   gap: 8px;
 }
 
 .auth-brand-mini-card {
+  width: 100%;
+  min-width: 82px;
+  max-width: 150px;
   display: flex;
   flex-direction: column;
   padding: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
-  background: rgba(8, 12, 24, 0.78);
+  background: rgba(8, 12, 24, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.16);
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   text-align: center;
+  animation: brandCardSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes brandCardSlideIn {
+  from {
+    opacity: 0.55;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .auth-brand-mini-card.is-playing {
@@ -6383,7 +6396,9 @@ body.is-auth-page .auth-page-shell,
 .auth-brand-mini-media {
   position: relative;
   width: 100%;
-  height: 150px;
+  height: clamp(220px, 20vw, 285px);
+  min-height: 220px;
+  max-height: 320px;
   background: #050811;
   overflow: hidden;
 }
@@ -6393,7 +6408,14 @@ body.is-auth-page .auth-page-shell,
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-brand-mini-card {
+    animation: none;
+  }
 }
 
 .auth-brand-playing-dot {

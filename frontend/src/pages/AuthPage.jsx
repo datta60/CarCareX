@@ -11,6 +11,10 @@ const ROLE_OPTIONS = [
   { value: 'center', label: 'Service Technician', icon: 'fa-screwdriver-wrench', desc: 'Operate a service workshop' },
 ];
 
+/**
+ * Extendable list of car brands & sequential video clips shown on the Home Page.
+ * Add more entries here ({ name, videoSrc, posterSrc, tag }) to include them in the infinite carousel.
+ */
 const BRAND_VIDEO_ITEMS = [
   { name: 'Honda', videoSrc: '/videos/brands/honda.mp4', posterSrc: '/posters/brands/honda.jpg', tag: 'Hybrid & Civic / Vezel Care' },
   { name: 'Mercedes', videoSrc: '/videos/brands/honda.mp4', posterSrc: '/posters/brands/honda.jpg', tag: 'Luxury & EQ Hybrid Specialists' },
