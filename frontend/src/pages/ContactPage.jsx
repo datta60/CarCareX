@@ -2,8 +2,9 @@ import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import API from '../api/client';
-import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
 import Logo from '../components/Logo';
+
+const CONTACT_BG_VIDEOS = ['/videos/contact-bg-1.mp4', '/videos/contact-bg-2.mp4'];
 
 export const ContactPage = ({ onNavigate, showToast }) => {
   const { user } = useAuth();
@@ -14,6 +15,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
   const [phone, setPhone] = useState(user?.phone || '');
   const [message, setMessage] = useState('');
   const [sendPhase, setSendPhase] = useState('idle'); // 'idle' | 'sending' | 'sent'
+  const [activeBgIdx, setActiveBgIdx] = useState(0);
   const resetTimerRef = useRef(null);
 
   useEffect(() => {
@@ -66,7 +68,57 @@ export const ContactPage = ({ onNavigate, showToast }) => {
 
   return (
     <div className="container" style={{ paddingBottom: '60px', position: 'relative' }}>
-      <FullPageAutomotiveBackground />
+      {/* Dedicated Contact Page Dual-Video Fullscreen Background */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: -1,
+          overflow: 'hidden',
+          background: '#070b14',
+          pointerEvents: 'none',
+        }}
+      >
+        {CONTACT_BG_VIDEOS.map((src, idx) => (
+          <video
+            key={src}
+            src={src}
+            autoPlay
+            muted
+            playsInline
+            onEnded={() => {
+              if (idx === activeBgIdx) {
+                setActiveBgIdx((prev) => (prev + 1) % CONTACT_BG_VIDEOS.length);
+              }
+            }}
+            loop={false}
+            ref={(el) => {
+              if (el && idx === activeBgIdx && el.paused) {
+                el.currentTime = 0;
+                el.play().catch(() => {});
+              }
+            }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              opacity: idx === activeBgIdx ? 0.62 : 0,
+              transition: 'opacity 1.1s ease-in-out',
+            }}
+          />
+        ))}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'linear-gradient(180deg, rgba(6, 10, 20, 0.58) 0%, rgba(6, 10, 20, 0.48) 45%, rgba(6, 10, 20, 0.72) 100%)',
+          }}
+        />
+      </div>
 
       {/* Fixed HD Mint-Green Glassmorphism Workshop Signboard */}
       <div
