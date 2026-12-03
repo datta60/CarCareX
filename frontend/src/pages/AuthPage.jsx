@@ -27,6 +27,25 @@ const BRAND_VIDEO_ITEMS = [
   { name: 'Toyota', videoSrc: '/videos/brands/toyota.mp4', posterSrc: '/posters/brands/toyota.jpg', tag: 'Prius, Aqua, Axio & Harrier Experts' },
 ];
 
+const WAVE_COL_INDICES = Array.from({ length: 11 }, (_, i) => i);
+
+const WaveButtonLoader = ({ label }) => (
+  <span className="auth-wave-btn-content">
+    <span className="auth-wave-loader" aria-hidden="true">
+      {WAVE_COL_INDICES.map((idx) => (
+        <span key={idx} className="auth-wave-col" style={{ '--col-i': idx }}>
+          <span className="auth-wave-pair">
+            <span className="auth-wave-dot is-top" />
+            <span className="auth-wave-stem" />
+            <span className="auth-wave-dot is-bottom" />
+          </span>
+        </span>
+      ))}
+    </span>
+    <span className="auth-wave-label">{label}</span>
+  </span>
+);
+
 export const AuthPage = ({ onAuthSuccess, showToast }) => {
   const { login } = useAuth();
   const [activeTab, setActiveTab]     = useState('login');
@@ -638,11 +657,11 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
 
                 <button
                   type="submit"
-                  className="btn btn-primary btn-block btn-lg"
+                  className={`btn btn-primary btn-block btn-lg auth-submit-wave-btn${loading ? ' is-wave-loading' : ''}`}
                   disabled={loading || otpCode.length !== 6}
                 >
                   {loading ? (
-                    <><i className="fa-solid fa-spinner fa-spin"></i> Verifying...</>
+                    <WaveButtonLoader label="Verifying..." />
                   ) : (
                     <><i className="fa-solid fa-shield-check"></i> Verify Email</>
                   )}
@@ -701,12 +720,12 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
 
                 <button
                   type="submit"
-                  className="btn btn-primary btn-block btn-lg"
+                  className={`btn btn-primary btn-block btn-lg auth-submit-wave-btn${loading ? ' is-wave-loading' : ''}`}
                   disabled={loading}
                   style={{ marginTop: '10px' }}
                 >
                   {loading ? (
-                    <><i className="fa-solid fa-spinner fa-spin"></i> Signing In...</>
+                    <WaveButtonLoader label="Signing In..." />
                   ) : (
                     <><i className="fa-solid fa-right-to-bracket"></i> Sign In</>
                   )}
@@ -832,12 +851,12 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
 
                 <button
                   type="submit"
-                  className="btn btn-primary btn-block btn-lg"
+                  className={`btn btn-primary btn-block btn-lg auth-submit-wave-btn${loading ? ' is-wave-loading' : ''}`}
                   disabled={loading}
                   style={{ marginTop: '10px' }}
                 >
                   {loading ? (
-                    <><i className="fa-solid fa-spinner fa-spin"></i> Creating Account...</>
+                    <WaveButtonLoader label="Creating Account..." />
                   ) : (
                     <><i className="fa-solid fa-user-plus"></i> Create Account</>
                   )}
