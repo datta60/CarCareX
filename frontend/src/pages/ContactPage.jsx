@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import API from '../api/client';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
 import Logo from '../components/Logo';
 
@@ -12,23 +13,55 @@ export const ContactPage = ({ onNavigate, showToast }) => {
   const [email, setEmail] = useState(user?.email || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [message, setMessage] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [sendPhase, setSendPhase] = useState('idle'); // 'idle' | 'sending' | 'sent'
+  const resetTimerRef = useRef(null);
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    };
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (sendPhase !== 'idle') return;
     if (!name.trim() || !email.trim() || !message.trim()) {
       showToast?.(t('Please fill in your name, email, and message.', 'অনুগ্রহ করে নাম, ইমেইল এবং বার্তা লিখুন।'), 'error');
       return;
     }
-    setSubmitted(true);
-    showToast?.(
-      t(
-        'Thank you! Your message has been noted. We reply by phone or email during business hours (9:00 AM – 7:00 PM).',
-        'ধন্যবাদ! আপনার বার্তা গ্রহণ করা হয়েছে। অফিস সময়ে (সকাল ৯টা – সন্ধ্যা ৭টা) ফোন বা ইমেইলে উত্তর দেওয়া হবে।'
-      ),
-      'success'
-    );
-    setMessage('');
+
+    setSendPhase('sending');
+    const startedAt = Date.now();
+    try {
+      if (user?.role === 'owner') {
+        const formatted = `[Contact Form] Name: ${name.trim()} | Email: ${email.trim()}${phone.trim() ? ` | Phone: ${phone.trim()}` : ''}\n${message.trim()}`;
+        await API.post('/messages', { text: formatted });
+      }
+
+      const elapsed = Date.now() - startedAt;
+      const minAnimMs = 1350;
+      if (elapsed < minAnimMs) {
+        await new Promise((r) => setTimeout(r, minAnimMs - elapsed));
+      }
+
+      setSendPhase('sent');
+      setMessage('');
+      showToast?.(
+        t(
+          'Message sent! Our workshop team will reply by phone, email, or Portal Chat.',
+          'বার্তা পাঠানো হয়েছে! আমাদের ওয়ার্কশপ টিম দ্রুত উত্তর দেবে।'
+        ),
+        'success'
+      );
+
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => {
+        setSendPhase('idle');
+      }, 2800);
+    } catch (err) {
+      setSendPhase('idle');
+      showToast?.(err.message || t('Failed to send message', 'বার্তা পাঠানো যায়নি'), 'error');
+    }
   };
 
   return (
@@ -279,7 +312,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             {t("We'll reply by phone or email during business hours.", 'অফিস সময়ে ফোন বা ইমেইলে আমরা দ্রুত উত্তর দেবো।')}
           </p>
 
-          {submitted && (
+          {sendPhase === 'sent' && (
             <div
               style={{
                 marginBottom: '14px',
@@ -292,7 +325,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
               }}
             >
               <i className="fa-solid fa-circle-check" style={{ marginRight: '6px' }}></i>
-              {t('Message received! You can also chat live in Portal Chat or WhatsApp.', 'বার্তা গৃহীত হয়েছে! চাইলে পোর্টাল চ্যাট বা হোয়াটসঅ্যাপেও কথা বলতে পারেন।')}
+              {t('Message sent! You can also chat live in Portal Chat or WhatsApp.', 'বার্তা পাঠানো হয়েছে! চাইলে পোর্টাল চ্যাট বা হোয়াটসঅ্যাপেও কথা বলতে পারেন।')}
             </div>
           )}
 
@@ -343,9 +376,34 @@ export const ContactPage = ({ onNavigate, showToast }) => {
               />
             </div>
 
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '8px' }}>
-              <button type="submit" className="btn btn-primary">
-                <i className="fa-solid fa-paper-plane"></i> {t('Send Message', 'বার্তা পাঠান')}
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginTop: '8px' }}>
+              <button
+                type="submit"
+                disabled={sendPhase !== 'idle'}
+                className={`contact-send-morph-btn is-${sendPhase}`}
+                aria-label={sendPhase === 'sent' ? 'Message sent' : 'Send message'}
+              >
+                <span className="contact-send-pill">
+                  <span className="contact-send-idle-text">
+                    {t('Send message', 'বার্তা পাঠান')}
+                  </span>
+                </span>
+                <span className="contact-send-sent-wrap" aria-hidden={sendPhase !== 'sent'}>
+                  <svg className="contact-send-check-svg" viewBox="0 0 36 32" width="22" height="20" fill="none">
+                    <path
+                      className="contact-send-check-path"
+                      d="M7 14L17.5 25L29 9"
+                      stroke="#F36523"
+                      strokeWidth="4.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <circle className="contact-send-spark" cx="29" cy="9" r="2.8" fill="#F36523" />
+                  </svg>
+                  <span className="contact-send-sent-text">
+                    {t('Message sent', 'বার্তা পাঠানো হয়েছে')}
+                  </span>
+                </span>
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => onNavigate('/messages')}>
                 <i className="fa-solid fa-comments"></i> {t('Open Portal Chat', 'পোর্টাল চ্যাট খুলুন')}

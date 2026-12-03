@@ -6880,3 +6880,167 @@ body.is-auth-page .auth-page-shell,
     height: 12px;
   }
 }
+
+/* ==========================================================================
+   CONTACT PAGE SEND BUTTON MORPH ANIMATION (Pinterest pin/432204895490937773)
+   ========================================================================== */
+
+.contact-send-morph-btn {
+  position: relative;
+  width: 176px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.contact-send-morph-btn:disabled {
+  cursor: default;
+}
+
+.contact-send-pill {
+  position: relative;
+  width: 176px;
+  height: 44px;
+  border-radius: 9999px;
+  background: #f36523;
+  box-shadow: 0 6px 18px rgba(243, 101, 35, 0.38), 0 4px 12px rgba(0, 0, 0, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition:
+    width 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    height 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.22s ease,
+    filter 0.22s ease,
+    opacity 0.2s ease;
+}
+
+.contact-send-morph-btn.is-idle:hover .contact-send-pill {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+.contact-send-morph-btn.is-idle:active .contact-send-pill {
+  transform: scale(0.96);
+}
+
+.contact-send-idle-text {
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: opacity 0.16s ease;
+}
+
+/* Sending: collapse pill into bouncing #F36523 dot */
+.contact-send-morph-btn.is-sending .contact-send-pill {
+  width: 30px;
+  height: 30px;
+  animation: contactDotBounce 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.contact-send-morph-btn.is-sending .contact-send-idle-text {
+  opacity: 0;
+}
+
+/* Sent: hide dot, draw #F36523 V checkmark + flying spark + "Message sent" */
+.contact-send-morph-btn.is-sent .contact-send-pill {
+  width: 30px;
+  height: 30px;
+  opacity: 0;
+  transform: scale(0.4);
+  pointer-events: none;
+}
+
+.contact-send-sent-wrap {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.contact-send-morph-btn.is-sent .contact-send-sent-wrap {
+  opacity: 1;
+}
+
+.contact-send-check-path {
+  stroke-dasharray: 42;
+  stroke-dashoffset: 42;
+}
+
+.contact-send-morph-btn.is-sent .contact-send-check-path {
+  animation: contactCheckReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.contact-send-spark {
+  opacity: 0;
+}
+
+.contact-send-morph-btn.is-sent .contact-send-spark {
+  animation: contactSparkFly 0.52s ease-out forwards;
+}
+
+.contact-send-sent-text {
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.contact-send-morph-btn.is-sent .contact-send-sent-text {
+  animation: contactSentTextIn 0.32s ease-out 0.16s forwards;
+}
+
+@keyframes contactDotBounce {
+  0%   { transform: translateY(0) scale(1); }
+  25%  { transform: translateY(8px) scale(1.06, 0.92); }
+  55%  { transform: translateY(-10px) scale(0.95, 1.05); }
+  80%  { transform: translateY(6px) scale(1.04, 0.94); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes contactCheckReveal {
+  0%   { stroke-dashoffset: 42; transform: scale(1.25); }
+  70%  { stroke-dashoffset: 0; transform: scale(1.08); }
+  100% { stroke-dashoffset: 0; transform: scale(1); }
+}
+
+@keyframes contactSparkFly {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(12px, -12px) scale(0.2); }
+}
+
+@keyframes contactSentTextIn {
+  0%   { opacity: 0; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-send-morph-btn.is-sending .contact-send-pill,
+  .contact-send-morph-btn.is-sent .contact-send-check-path,
+  .contact-send-morph-btn.is-sent .contact-send-spark,
+  .contact-send-morph-btn.is-sent .contact-send-sent-text {
+    animation: none;
+  }
+  .contact-send-morph-btn.is-sent .contact-send-check-path {
+    stroke-dashoffset: 0;
+  }
+  .contact-send-morph-btn.is-sent .contact-send-sent-text {
+    opacity: 1;
+    transform: none;
+  }
+}
