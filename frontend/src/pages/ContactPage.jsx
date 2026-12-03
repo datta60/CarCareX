@@ -18,7 +18,9 @@ export const ContactPage = ({ onNavigate, showToast }) => {
   const resetTimerRef = useRef(null);
 
   useEffect(() => {
+    document.body.classList.add('has-dashboard-video');
     return () => {
+      document.body.classList.remove('has-dashboard-video');
       if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
     };
   }, []);
@@ -67,7 +69,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
 
   return (
     <div className="container" style={{ paddingBottom: '60px', position: 'relative' }}>
-      {/* Dedicated Contact Page Crisp 2-Video Collage Background */}
+      {/* Dedicated Contact Page Seamless 3-Panel HD Video Collage Background */}
       <div
         aria-hidden="true"
         style={{
@@ -78,35 +80,83 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           background: '#050811',
           pointerEvents: 'none',
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '3px',
+          gridTemplateColumns: '1fr 1.8fr 1fr',
+          gap: 0,
         }}
       >
-        {CONTACT_BG_VIDEOS.map((src) => (
-          <div key={src} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
-            <video
-              src={src}
-              autoPlay
-              loop
-              muted
-              playsInline
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                display: 'block',
-                opacity: 1,
-                filter: 'contrast(1.06) saturate(1.1) brightness(0.9)',
-              }}
-            />
-          </div>
-        ))}
+        {/* Left Panel (1): pin.it/77g4zcT5G */}
+        <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
+          <video
+            src={CONTACT_BG_VIDEOS[0]}
+            autoPlay
+            loop
+            muted
+            playsInline
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              display: 'block',
+              filter: 'contrast(1.06) saturate(1.1) brightness(0.95)',
+            }}
+          />
+        </div>
+
+        {/* Middle Panel: pin.it/28UkiLbDP with soft feathered edges so it blends seamlessly */}
+        <div
+          style={{
+            position: 'relative',
+            width: '112%',
+            marginLeft: '-6%',
+            height: '100%',
+            overflow: 'hidden',
+            zIndex: 1,
+            WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%)',
+            maskImage: 'linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%)',
+          }}
+        >
+          <video
+            src={CONTACT_BG_VIDEOS[1]}
+            autoPlay
+            loop
+            muted
+            playsInline
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              display: 'block',
+              filter: 'contrast(1.06) saturate(1.1) brightness(0.95)',
+            }}
+          />
+        </div>
+
+        {/* Right Panel (1): pin.it/77g4zcT5G mirrored for seamless symmetry */}
+        <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
+          <video
+            src={CONTACT_BG_VIDEOS[0]}
+            autoPlay
+            loop
+            muted
+            playsInline
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              display: 'block',
+              transform: 'scaleX(-1)',
+              filter: 'contrast(1.06) saturate(1.1) brightness(0.95)',
+            }}
+          />
+        </div>
+
         <div
           style={{
             position: 'absolute',
             inset: 0,
+            zIndex: 2,
             background:
-              'linear-gradient(180deg, rgba(6, 10, 20, 0.24) 0%, rgba(6, 10, 20, 0.16) 50%, rgba(6, 10, 20, 0.34) 100%)',
+              'linear-gradient(180deg, rgba(6, 10, 20, 0.22) 0%, rgba(6, 10, 20, 0.14) 50%, rgba(6, 10, 20, 0.3) 100%)',
           }}
         />
       </div>
