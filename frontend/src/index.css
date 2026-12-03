@@ -1714,11 +1714,11 @@ body.is-auth-page .main-container.auth-main-container {
 .auth-header h1 span { color: var(--color-gold); }
 .auth-header p { color: var(--color-muted); font-size: 0.9rem; margin-top: 6px; }
 
-/* ── 21. CHATBOT WIDGET REDESIGN (Bottom-Left Vertical Stack aligned with Hero Grid) ── */
+/* ── 21. CHATBOT WIDGET REDESIGN (Bottom-Left Edge Dock, clear of dashboard cards) ── */
 #chatbot-container {
   position: fixed;
-  bottom: 26px;
-  left: clamp(36px, 4.5vw, 64px);
+  bottom: 18px;
+  left: 8px;
   right: auto;
   z-index: 45;
 }
@@ -1727,16 +1727,16 @@ body.is-auth-page .main-container.auth-main-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .global-floating-wa-btn {
-  width: 46px;
-  height: 46px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
   color: #ffffff;
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1782,8 +1782,8 @@ body.is-auth-page .main-container.auth-main-container {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border-radius: 50%;
   background: transparent;
@@ -3672,7 +3672,14 @@ body.has-dashboard-video .badge-completed {
 .admin-shell-wrap {
   position: relative;
   width: 100%;
-  padding-top: 16px;
+  padding: 16px 12px 0 48px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .admin-shell-wrap {
+    padding: 12px 0 0;
+  }
 }
 
 .admin-shell {
