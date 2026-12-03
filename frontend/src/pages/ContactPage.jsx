@@ -235,7 +235,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
         </div>
       </div>
 
-      {/* 4 Contact Info Cards */}
+      {/* 4 Glossy Glass Contact Info Cards */}
       <div
         style={{
           display: 'grid',
@@ -244,51 +244,117 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           marginBottom: '22px',
         }}
       >
-        <div className="glass-card" style={{ padding: '18px' }}>
-          <div style={{ color: 'var(--color-gold)', fontSize: '1.25rem', marginBottom: '8px' }}>
-            <i className="fa-solid fa-phone"></i>
+        {/* 1. Phone & WhatsApp Card */}
+        <a
+          href="tel:+8801316992803"
+          className="glass-card contact-gloss-card is-phone"
+          style={{ textDecoration: 'none' }}
+        >
+          <img
+            src="/images/email-card-bg.gif"
+            alt=""
+            aria-hidden="true"
+            className="contact-gloss-bg-media"
+          />
+          <div className="contact-gloss-scrim" aria-hidden="true" />
+          <div className="contact-gloss-content">
+            <div className="contact-gloss-icon-badge is-phone" aria-hidden="true">
+              <i className="fa-brands fa-whatsapp"></i>
+            </div>
+            <div className="contact-gloss-kicker">
+              {t('Phone & WhatsApp', 'ফোন ও হোয়াটসঅ্যাপ')}
+            </div>
+            <div className="contact-gloss-value">
+              +880 1316-992803
+            </div>
           </div>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-muted)', letterSpacing: '0.06em' }}>
-            {t('Phone & WhatsApp', 'ফোন ও হোয়াটসঅ্যাপ')}
-          </div>
-          <a href="tel:+8801316992803" style={{ display: 'block', marginTop: '6px', color: '#ffffff', fontWeight: 700, fontSize: '0.98rem', textDecoration: 'none' }}>
-            +880 1316-992803
-          </a>
-        </div>
+        </a>
 
-        <div className="glass-card" style={{ padding: '18px' }}>
-          <div style={{ color: '#38bdf8', fontSize: '1.25rem', marginBottom: '8px' }}>
-            <i className="fa-solid fa-envelope"></i>
+        {/* 2. Email Address Card */}
+        <a
+          href="mailto:speedautocare.sac@gmail.com"
+          className="glass-card contact-gloss-card is-email"
+          style={{ textDecoration: 'none' }}
+        >
+          <img
+            src="/images/email-card-bg.gif"
+            alt=""
+            aria-hidden="true"
+            className="contact-gloss-bg-media"
+          />
+          <div className="contact-gloss-scrim" aria-hidden="true" />
+          <div className="contact-gloss-content">
+            <div className="contact-gloss-icon-badge is-email" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <path d="M3 6.5V17.5C3 18.3 3.7 19 4.5 19H7V11.2L12 14.9L17 11.2V19H19.5C20.3 19 21 18.3 21 17.5V6.5C21 5.1 19.4 4.3 18.3 5.2L12 9.9L5.7 5.2C4.6 4.3 3 5.1 3 6.5Z" fill="#EA4335" />
+                <path d="M3 6.5V17.5C3 18.3 3.7 19 4.5 19H7V11.2L3 8.2V6.5Z" fill="#4285F4" />
+                <path d="M21 6.5V17.5C21 18.3 20.3 19 19.5 19H17V11.2L21 8.2V6.5Z" fill="#34A853" />
+                <path d="M17 11.2V6.2L18.3 5.2C19.4 4.3 21 5.1 21 6.5V8.2L17 11.2Z" fill="#FBBC05" />
+              </svg>
+            </div>
+            <div className="contact-gloss-kicker">
+              {t('Email Address', 'ইমেইল')}
+            </div>
+            <div className="contact-gloss-value" style={{ fontSize: '0.88rem', wordBreak: 'break-all' }}>
+              speedautocare.sac@gmail.com
+            </div>
           </div>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-muted)', letterSpacing: '0.06em' }}>
-            {t('Email Address', 'ইমেইল')}
-          </div>
-          <a href="mailto:speedautocare.sac@gmail.com" style={{ display: 'block', marginTop: '6px', color: '#ffffff', fontWeight: 700, fontSize: '0.92rem', textDecoration: 'none', wordBreak: 'break-all' }}>
-            speedautocare.sac@gmail.com
-          </a>
-        </div>
+        </a>
 
-        <div className="glass-card" style={{ padding: '18px' }}>
-          <div style={{ color: '#34d399', fontSize: '1.25rem', marginBottom: '8px' }}>
-            <i className="fa-solid fa-location-dot"></i>
+        {/* 3. Workshop Address Card */}
+        <a
+          href="https://maps.app.goo.gl/TDaGQhD7R8XvYNnCA"
+          target="_blank"
+          rel="noreferrer"
+          className="glass-card contact-gloss-card is-address"
+          style={{ textDecoration: 'none' }}
+        >
+          <div className="contact-gloss-scrim" aria-hidden="true" />
+          <div className="contact-gloss-content">
+            <div className="contact-gloss-icon-badge is-address" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2Z" fill="#EA4335" />
+                <path d="M12 2C8.13 2 5 5.13 5 9C5 10.6 5.5 12.2 6.3 13.8L12 8.1V2Z" fill="#4285F4" />
+                <path d="M12 8.1L6.3 13.8C7.8 16.6 10.4 19.9 12 22V8.1Z" fill="#FBBC05" />
+                <path d="M12 8.1V22C13.6 19.9 16.2 16.6 17.7 13.8L12 8.1Z" fill="#34A853" />
+                <circle cx="12" cy="9" r="3" fill="#FFFFFF" />
+              </svg>
+            </div>
+            <div className="contact-gloss-kicker">
+              {t('Workshop Address', 'ওয়ার্কশপের ঠিকানা')}
+            </div>
+            <div className="contact-gloss-value" style={{ fontSize: '0.83rem', lineHeight: 1.42 }}>
+              House No # 2542, 100 Feet Road, Madani Avenue, Notunbazar, Vatara, Dhaka-1212
+            </div>
           </div>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-muted)', letterSpacing: '0.06em' }}>
-            {t('Workshop Address', 'ওয়ার্কশপের ঠিকানা')}
-          </div>
-          <div style={{ marginTop: '6px', color: '#e2e8f0', fontWeight: 600, fontSize: '0.84rem', lineHeight: 1.45 }}>
-            House No # 2542, 100 Feet Road, Madani Avenue, Notunbazar, Vatara, Dhaka-1212
-          </div>
-        </div>
+        </a>
 
-        <div className="glass-card" style={{ padding: '18px' }}>
-          <div style={{ color: '#a78bfa', fontSize: '1.25rem', marginBottom: '8px' }}>
-            <i className="fa-solid fa-clock"></i>
-          </div>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-muted)', letterSpacing: '0.06em' }}>
-            {t('Working Hours', 'খোলার সময়')}
-          </div>
-          <div style={{ marginTop: '6px', color: '#ffffff', fontWeight: 700, fontSize: '0.92rem' }}>
-            {t('Every day, 9:00 AM – 7:00 PM', 'প্রতিদিন, সকাল ৯:০০ – সন্ধ্যা ৭:০০')}
+        {/* 4. Working Hours Card (with blinking neon light) */}
+        <div className="glass-card contact-gloss-card is-hours">
+          <img
+            src="/images/hours-card-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="contact-gloss-bg-media is-hours-blink-img"
+          />
+          <div className="contact-gloss-hours-blink-glow" aria-hidden="true" />
+          <div className="contact-gloss-scrim" aria-hidden="true" />
+          <div className="contact-gloss-content">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+              <div className="contact-gloss-icon-badge is-hours" style={{ marginBottom: 0 }} aria-hidden="true">
+                <i className="fa-solid fa-clock"></i>
+              </div>
+              <span className="contact-hours-live-pill">
+                <span className="contact-hours-blink-dot" aria-hidden="true" />
+                {t('OPEN DAILY', 'প্রতিদিন খোলা')}
+              </span>
+            </div>
+            <div className="contact-gloss-kicker">
+              {t('Working Hours', 'খোলার সময়')}
+            </div>
+            <div className="contact-gloss-value">
+              {t('Every day, 9:00 AM – 7:00 PM', 'প্রতিদিন, সকাল ৯:০০ – সন্ধ্যা ৭:০০')}
+            </div>
           </div>
         </div>
       </div>
