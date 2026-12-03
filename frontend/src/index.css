@@ -6492,6 +6492,41 @@ body.is-auth-page .auth-page-shell,
   }
 }
 
+/* Compact Register Form so bottom-right brand video cards remain visible */
+.auth-register-compact .form-group {
+  margin-bottom: 7px;
+}
+
+.auth-register-compact label {
+  font-size: 0.66rem;
+  margin-bottom: 3px;
+}
+
+.auth-register-compact .form-control {
+  height: 34px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+.auth-register-compact .role-selector-grid {
+  gap: 8px;
+}
+
+.auth-register-compact .role-card {
+  padding: 7px 10px;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+
+.auth-register-compact .btn-lg {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 0.84rem;
+  margin-top: 4px !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stat-card.stat-card-glossy,
   .stat-card-bg-img,

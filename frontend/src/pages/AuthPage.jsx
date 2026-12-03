@@ -715,7 +715,7 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
 
             {/* ── REGISTER FORM ───────────────────────────────── */}
             {!otpStep && activeTab === 'register' && (
-              <form onSubmit={handleRegisterSubmit} noValidate>
+              <form className="auth-register-compact" onSubmit={handleRegisterSubmit} noValidate>
                 {/* Account Type — role selector grid */}
                 <div className="form-group">
                   <label>Account Type</label>
@@ -734,18 +734,34 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                   </div>
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="reg-name">Full Name</label>
-                  <input
-                    type="text"
-                    id="reg-name"
-                    className="form-control"
-                    placeholder="John Doe"
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    required
-                    autoComplete="name"
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  <div className="form-group">
+                    <label htmlFor="reg-name">Full Name</label>
+                    <input
+                      type="text"
+                      id="reg-name"
+                      className="form-control"
+                      placeholder="John Doe"
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      required
+                      autoComplete="name"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="reg-phone">Phone Number</label>
+                    <input
+                      type="tel"
+                      id="reg-phone"
+                      className="form-control"
+                      placeholder="+880 1XXX XXXXXX"
+                      value={regPhone}
+                      onChange={(e) => setRegPhone(e.target.value)}
+                      required
+                      autoComplete="tel"
+                    />
+                  </div>
                 </div>
 
                 <div className="form-group">
@@ -759,20 +775,6 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                     onChange={(e) => setRegEmail(e.target.value)}
                     required
                     autoComplete="email"
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="reg-phone">Phone Number</label>
-                  <input
-                    type="tel"
-                    id="reg-phone"
-                    className="form-control"
-                    placeholder="+880 1XXX XXXXXX"
-                    value={regPhone}
-                    onChange={(e) => setRegPhone(e.target.value)}
-                    required
-                    autoComplete="tel"
                   />
                 </div>
 
