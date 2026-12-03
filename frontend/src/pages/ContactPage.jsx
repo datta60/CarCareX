@@ -35,18 +35,18 @@ export const ContactPage = ({ onNavigate, showToast }) => {
     <div className="container" style={{ paddingBottom: '60px', position: 'relative' }}>
       <FullPageAutomotiveBackground />
 
-      {/* Fixed HD Glassmorphism Workshop Signboard */}
+      {/* Fixed HD Mint-Green Glassmorphism Workshop Signboard */}
       <div
         className="glass-card"
         style={{
           padding: '22px 28px',
           marginBottom: '20px',
           background:
-            'linear-gradient(135deg, rgba(10, 18, 34, 0.72) 0%, rgba(16, 30, 56, 0.6) 52%, rgba(9, 16, 30, 0.76) 100%)',
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',
-          border: '1px solid rgba(217, 164, 65, 0.45)',
-          boxShadow: '0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16)',
+            'linear-gradient(135deg, rgba(196, 228, 192, 0.88) 0%, rgba(222, 242, 218, 0.9) 52%, rgba(188, 223, 185, 0.88) 100%)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          border: '1px solid rgba(255, 255, 255, 0.55)',
+          boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -60,18 +60,19 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: '8px',
+            gap: '6px',
             minWidth: '175px',
           }}
         >
-          <Logo size="lg" />
+          <div style={{ filter: 'drop-shadow(0 1px 2px rgba(15, 23, 42, 0.65))' }}>
+            <Logo size="lg" />
+          </div>
           <span
             style={{
-              fontSize: '0.92rem',
-              fontWeight: 800,
-              letterSpacing: '0.04em',
-              color: '#f87171',
-              textShadow: '0 1px 8px rgba(248, 113, 113, 0.35)',
+              fontSize: '0.96rem',
+              fontWeight: 900,
+              letterSpacing: '0.03em',
+              color: '#b91c1c',
             }}
           >
             Hybrid Expert
@@ -89,8 +90,8 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             transform: 'skewX(-18deg)',
           }}
         >
-          <span style={{ width: '3px', height: '100%', background: '#ef4444', borderRadius: '999px' }} />
-          <span style={{ width: '3px', height: '100%', background: '#22c55e', borderRadius: '999px' }} />
+          <span style={{ width: '3px', height: '100%', background: '#b91c1c', borderRadius: '999px' }} />
+          <span style={{ width: '3px', height: '100%', background: '#15803d', borderRadius: '999px' }} />
         </div>
 
         {/* Right: Crisp HD Title + Address + Contact */}
@@ -98,14 +99,12 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           <div
             style={{
               fontFamily: 'var(--font-headings)',
-              fontSize: 'clamp(1.85rem, 3.6vw, 3rem)',
+              fontSize: 'clamp(1.9rem, 3.7vw, 3.05rem)',
               fontWeight: 900,
               letterSpacing: '0.05em',
               lineHeight: 1.08,
-              background: 'linear-gradient(180deg, #ffffff 0%, #93c5fd 45%, #38bdf8 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              filter: 'drop-shadow(0 3px 10px rgba(56, 189, 248, 0.32))',
+              color: '#0c4da2',
+              textShadow: '0 2px 0 rgba(7, 36, 82, 0.25), 0 4px 12px rgba(12, 77, 162, 0.18)',
               marginBottom: '10px',
             }}
           >
@@ -113,9 +112,9 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           </div>
           <div
             style={{
-              color: '#f8fafc',
-              fontSize: '0.96rem',
-              fontWeight: 700,
+              color: '#0f172a',
+              fontSize: '0.98rem',
+              fontWeight: 800,
               letterSpacing: '0.01em',
               lineHeight: 1.5,
             }}
@@ -124,9 +123,9 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           </div>
           <div
             style={{
-              color: '#cbd5e1',
-              fontSize: '0.92rem',
-              fontWeight: 700,
+              color: '#0f172a',
+              fontSize: '0.94rem',
+              fontWeight: 800,
               marginTop: '4px',
               display: 'flex',
               justifyContent: 'center',
@@ -136,7 +135,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           >
             <span>
               Contact:{' '}
-              <a href="tel:+8801316992803" style={{ color: '#f2b84b', textDecoration: 'none' }}>
+              <a href="tel:+8801316992803" style={{ color: '#0f172a', textDecoration: 'none' }}>
                 +88 01316-992803
               </a>
             </span>
@@ -146,7 +145,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
                 href="https://speedautocarebd.com"
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: '#38bdf8', textDecoration: 'none' }}
+                style={{ color: '#0c4da2', textDecoration: 'none' }}
               >
                 https://speedautocarebd.com
               </a>
