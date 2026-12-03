@@ -621,6 +621,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             position: 'relative',
             overflow: 'hidden',
             padding: '22px',
+            background: 'rgba(10, 16, 30, 0.26)',
             display: 'flex',
             flexDirection: 'column',
             gap: '14px',
@@ -639,7 +640,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              opacity: 0.45,
+              opacity: 0.85,
               pointerEvents: 'none',
               zIndex: 0,
             }}
@@ -649,7 +650,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'linear-gradient(180deg, rgba(8, 14, 28, 0.72) 0%, rgba(8, 14, 28, 0.56) 55%, rgba(8, 14, 28, 0.78) 100%)',
+              background: 'linear-gradient(180deg, rgba(8, 14, 28, 0.34) 0%, rgba(8, 14, 28, 0.18) 50%, rgba(8, 14, 28, 0.38) 100%)',
               pointerEvents: 'none',
               zIndex: 1,
             }}
