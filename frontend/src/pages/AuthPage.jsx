@@ -852,7 +852,7 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                           onError={() => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length)}
                         />
                       ) : (
-                        <img src={item.posterSrc} alt={item.name} loading="lazy" />
+                        <img src={item.posterSrc} alt={item.name} decoding="async" />
                       )}
                       {isPlayingCard && <span className="auth-brand-playing-dot" />}
                     </div>
