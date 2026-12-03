@@ -31,11 +31,34 @@ export const ContactPage = ({ onNavigate, showToast }) => {
   };
 
   return (
-    <div className="dashboard-container" style={{ position: 'relative' }}>
+    <div className="container" style={{ paddingBottom: '60px', position: 'relative' }}>
       <FullPageAutomotiveBackground />
 
+      {/* Fixed Workshop Signboard Banner */}
+      <div
+        className="glass-card"
+        style={{
+          padding: '8px',
+          marginBottom: '20px',
+          borderColor: 'rgba(217, 164, 65, 0.45)',
+          overflow: 'hidden',
+        }}
+      >
+        <img
+          src="/images/speed-auto-care-signboard.jpg"
+          alt="Speed Auto Care — Hybrid Expert Signboard, House No-2542, 100 Feet Road, Notun Bazar, Dhaka-1212"
+          style={{
+            width: '100%',
+            height: 'auto',
+            display: 'block',
+            borderRadius: '10px',
+            objectFit: 'contain',
+          }}
+        />
+      </div>
+
       {/* Hero Header */}
-      <div className="glass-card" style={{ marginBottom: '22px', padding: '24px 26px', borderColor: 'rgba(217, 164, 65, 0.32)' }}>
+      <div className="glass-card" style={{ marginBottom: '20px', padding: '22px 24px', borderColor: 'rgba(217, 164, 65, 0.32)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <span
@@ -141,7 +164,14 @@ export const ContactPage = ({ onNavigate, showToast }) => {
       </div>
 
       {/* 2-Column Main Grid: Leave a Message + Our Location Map */}
-      <div className="dashboard-main-grid">
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          gap: '20px',
+          alignItems: 'stretch',
+        }}
+      >
         {/* Left: Leave a Message */}
         <div className="glass-card" style={{ padding: '22px' }}>
           <h2 className="section-title" style={{ marginBottom: '4px' }}>
