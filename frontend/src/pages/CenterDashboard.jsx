@@ -29,10 +29,29 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
   const [techNote, setTechNote] = useState('');
 
   // Invoice modal fields
+  const [invoicesByAppt, setInvoicesByAppt] = useState({});
   const [diagnosisDetails, setDiagnosisDetails] = useState('');
+  const [workPerformed, setWorkPerformed] = useState('');
   const [partsReplaced, setPartsReplaced] = useState('');
-  const [laborCharge, setLaborCharge] = useState('3500');
-  const [partsCost, setPartsCost] = useState('4500');
+  const [invoiceDate, setInvoiceDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
+  const [vehicleMakeModel, setVehicleMakeModel] = useState('');
+  const [vehicleYear, setVehicleYear] = useState('');
+  const [registrationNumber, setRegistrationNumber] = useState('');
+  const [currentMileage, setCurrentMileage] = useState('');
+  const [invoiceItems, setInvoiceItems] = useState([{ description: '', unitPrice: '', quantity: '1' }]);
+  const [vatAmount, setVatAmount] = useState('0');
+  const [discountAmount, setDiscountAmount] = useState('0');
+  const [paymentMethod, setPaymentMethod] = useState('Cash');
+  const [transactionRef, setTransactionRef] = useState('');
+  const [termsAndWarranty, setTermsAndWarranty] = useState(
+    'All genuine parts carry applicable manufacturer warranty. Please verify vehicle items and test drive report before delivery.'
+  );
+  const [assignedTechnicianName, setAssignedTechnicianName] = useState('');
+  const [workshopName, setWorkshopName] = useState('');
+  const [workshopAddress, setWorkshopAddress] = useState('');
+  const [workshopPhone, setWorkshopPhone] = useState('');
 
   // Written quote modal fields
   const [quoteAmountInput, setQuoteAmountInput] = useState('');
@@ -55,17 +74,31 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
     };
   }, []);
 
+  const mapInvoicesByAppt = (list) => {
+    const map = {};
+    if (Array.isArray(list)) {
+      list.forEach((inv) => {
+        if (inv?.appointment) map[String(inv.appointment)] = inv;
+      });
+    }
+    return map;
+  };
+
   const fetchLiveQueue = async () => {
     try {
-      const [apptsRes, alertsRes] = await Promise.allSettled([
+      const [apptsRes, alertsRes, invRes] = await Promise.allSettled([
         API.get('/appointments'),
         API.get('/alerts'),
+        API.get('/invoices'),
       ]);
       if (apptsRes.status === 'fulfilled' && Array.isArray(apptsRes.value)) {
         setAppointments(apptsRes.value);
       }
       if (alertsRes.status === 'fulfilled' && Array.isArray(alertsRes.value)) {
         setAlerts(alertsRes.value);
+      }
+      if (invRes.status === 'fulfilled' && Array.isArray(invRes.value)) {
+        setInvoicesByAppt(mapInvoicesByAppt(invRes.value));
       }
     } catch (_) {}
   };
@@ -73,15 +106,19 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
   const fetchQueueData = async () => {
     setLoading(true);
     try {
-      const [apptsRes, alertsRes] = await Promise.allSettled([
+      const [apptsRes, alertsRes, invRes] = await Promise.allSettled([
         API.get('/appointments'),
         API.get('/alerts'),
+        API.get('/invoices'),
       ]);
       if (apptsRes.status === 'fulfilled' && Array.isArray(apptsRes.value)) {
         setAppointments(apptsRes.value);
       }
       if (alertsRes.status === 'fulfilled' && Array.isArray(alertsRes.value)) {
         setAlerts(alertsRes.value);
+      }
+      if (invRes.status === 'fulfilled' && Array.isArray(invRes.value)) {
+        setInvoicesByAppt(mapInvoicesByAppt(invRes.value));
       }
     } catch {
       showToast?.('Could not load workshop queue', 'error');
@@ -219,29 +256,170 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
     }
   };
 
+  const openFinalizeModal = (appt) => {
+    setActiveAppt(appt);
+    setDiagnosisDetails('');
+    setWorkPerformed(appt.serviceName || appt.serviceType || '');
+    setPartsReplaced('');
+    setInvoiceDate(new Date().toISOString().slice(0, 10));
+    setCustomerPhone(appt.owner?.phone || '');
+    setCustomerAddress('');
+    setVehicleMakeModel([appt.vehicle?.make, appt.vehicle?.model].filter(Boolean).join(' '));
+    setVehicleYear(appt.vehicle?.year ? String(appt.vehicle.year) : String(new Date().getFullYear()));
+    setRegistrationNumber(appt.vehicle?.licensePlate || '');
+    setCurrentMileage(appt.vehicle?.mileage != null ? String(appt.vehicle.mileage) : '');
+    const defaultPrice = appt.quoteAmount || appt.estimatedCost || appt.estimatedPriceMin || '';
+    setInvoiceItems([
+      {
+        description: appt.serviceName || appt.serviceType || 'Vehicle Service & Inspection',
+        unitPrice: defaultPrice ? String(defaultPrice) : '',
+        quantity: '1',
+      },
+    ]);
+    setVatAmount('0');
+    setDiscountAmount('0');
+    setPaymentMethod('Cash');
+    setTransactionRef('');
+    setTermsAndWarranty(
+      'All genuine parts carry applicable manufacturer warranty. Please verify vehicle items and test drive report before delivery.'
+    );
+    setAssignedTechnicianName(user?.name || appt.acceptedByTechnicianName || '');
+    setWorkshopName(appt.workshop || '');
+    setWorkshopAddress('');
+    setWorkshopPhone('');
+    setModalType('invoice');
+  };
+
+  const handleInvoiceItemChange = (index, field, value) => {
+    setInvoiceItems((prev) =>
+      prev.map((item, idx) => (idx === index ? { ...item, [field]: value } : item))
+    );
+  };
+
+  const handleAddInvoiceItem = () => {
+    setInvoiceItems((prev) => [...prev, { description: '', unitPrice: '', quantity: '1' }]);
+  };
+
+  const handleRemoveInvoiceItem = (index) => {
+    setInvoiceItems((prev) => (prev.length > 1 ? prev.filter((_, idx) => idx !== index) : prev));
+  };
+
+  const invoiceSubtotal = invoiceItems.reduce((sum, item) => {
+    const unit = Number(item.unitPrice) || 0;
+    const qty = Number(item.quantity) || 0;
+    return sum + Math.max(0, unit) * Math.max(0, qty);
+  }, 0);
+  const invoiceVat = Math.max(0, Number(vatAmount) || 0);
+  const invoiceDiscount = Math.max(0, Number(discountAmount) || 0);
+  const invoiceGrandTotal = Math.max(0, invoiceSubtotal + invoiceVat - invoiceDiscount);
+
   const handleFinalizeInvoice = async (e) => {
     e.preventDefault();
     if (!activeAppt) return;
     setUpdating(true);
     try {
-      const totalCost = (parseInt(laborCharge) || 0) + (parseInt(partsCost) || 0);
-      const invoiceNote = `Diagnosis: ${diagnosisDetails || 'Full multi-point inspection complete'}. Parts: ${partsReplaced || 'OEM components replaced'}. Total: ৳${totalCost.toLocaleString()}`;
+      const payload = {
+        diagnosisSummary,
+        workPerformed,
+        partsReplaced,
+        invoiceDate,
+        customerPhone,
+        customerAddress,
+        vehicleMakeModel,
+        vehicleYear: Number(vehicleYear),
+        registrationNumber,
+        currentMileage: Number(currentMileage),
+        items: invoiceItems.map((it) => ({
+          description: it.description,
+          unitPrice: Number(it.unitPrice),
+          quantity: Number(it.quantity),
+        })),
+        vatAmount: Number(vatAmount) || 0,
+        discount: Number(discountAmount) || 0,
+        paymentMethod,
+        transactionRef: transactionRef.trim() || null,
+        termsAndWarranty,
+        assignedTechnicianName,
+        workshopName,
+        workshopAddress,
+        workshopPhone: workshopPhone.trim() || '',
+      };
 
-      const updated = await API.put(`/appointments/${activeAppt._id}/status`, {
-        status: 'Completed',
-        technicianNotes: invoiceNote,
-      });
+      const res = await API.post(`/invoices/finalize/${activeAppt._id}`, payload);
+      const updatedAppt = res.appointment;
+      const createdInvoice = res.invoice;
 
-      setAppointments((prev) =>
-        prev.map((a) => (a._id === activeAppt._id ? updated : a))
-      );
-      showToast?.(`Order finalized and completed for ${activeAppt.vehicle?.make}!`, 'success');
+      if (updatedAppt) {
+        setAppointments((prev) =>
+          prev.map((a) => (a._id === activeAppt._id ? updatedAppt : a))
+        );
+      }
+      if (createdInvoice) {
+        setInvoicesByAppt((prev) => ({
+          ...prev,
+          [String(activeAppt._id)]: createdInvoice,
+        }));
+      }
+
+      if (res.emailSent) {
+        showToast?.(
+          `Job completed, PDF invoice ${createdInvoice?.invoiceNumber || ''} created & emailed to ${createdInvoice?.emailRecipient}!`,
+          'success'
+        );
+      } else {
+        showToast?.(
+          res.warning || 'Job completed & PDF invoice saved, but email delivery failed. You can retry sending.',
+          'warning'
+        );
+      }
       setModalType(null);
       setActiveAppt(null);
     } catch (err) {
-      showToast?.(err.message || 'Failed to finalize order', 'error');
+      showToast?.(err.message || 'Failed to finalize job & invoice', 'error');
     } finally {
       setUpdating(false);
+    }
+  };
+
+  const handleRetryInvoiceEmail = async (inv) => {
+    if (!inv?._id) return;
+    setUpdating(true);
+    try {
+      const res = await API.post(`/invoices/${inv._id}/retry-email`, {});
+      if (res.invoice) {
+        setInvoicesByAppt((prev) => ({
+          ...prev,
+          [String(res.invoice.appointment)]: res.invoice,
+        }));
+      }
+      showToast?.(res.message || 'Invoice email sent successfully!', 'success');
+    } catch (err) {
+      if (err.data?.invoice) {
+        setInvoicesByAppt((prev) => ({
+          ...prev,
+          [String(err.data.invoice.appointment)]: err.data.invoice,
+        }));
+      }
+      showToast?.(err.message || 'Failed to retry invoice email', 'error');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleDownloadInvoicePdf = async (inv) => {
+    if (!inv?._id) return;
+    try {
+      const blob = await API.fetchBlob(`/invoices/${inv._id}/pdf`);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${inv.invoiceNumber || 'invoice'}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      showToast?.(err.message || 'Failed to download invoice PDF', 'error');
     }
   };
 
@@ -419,15 +597,31 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                           {a.status !== 'Completed' && (
                             <button
                               className="btn btn-primary btn-sm"
-                              onClick={() => {
-                                setActiveAppt(a);
-                                setDiagnosisDetails('');
-                                setPartsReplaced('');
-                                setModalType('invoice');
-                              }}
+                              onClick={() => openFinalizeModal(a)}
                             >
                               <i className="fa-solid fa-file-invoice-dollar"></i> Finalize
                             </button>
+                          )}
+                          {a.status === 'Completed' && invoicesByAppt[String(a._id)] && (
+                            <>
+                              <button
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => handleDownloadInvoicePdf(invoicesByAppt[String(a._id)])}
+                                title={`Download ${invoicesByAppt[String(a._id)].invoiceNumber}`}
+                              >
+                                <i className="fa-solid fa-file-pdf"></i> {invoicesByAppt[String(a._id)].invoiceNumber}
+                              </button>
+                              {invoicesByAppt[String(a._id)].emailStatus === 'failed' && (
+                                <button
+                                  className="btn btn-sm btn-danger"
+                                  disabled={updating}
+                                  onClick={() => handleRetryInvoiceEmail(invoicesByAppt[String(a._id)])}
+                                  title={invoicesByAppt[String(a._id)].emailError || 'Retry invoice email'}
+                                >
+                                  <i className="fa-solid fa-rotate-right"></i> Retry Invoice Email
+                                </button>
+                              )}
+                            </>
                           )}
                           {a.status !== 'Completed' && (
                             <button
@@ -677,61 +871,358 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       <Modal
         isOpen={modalType === 'invoice' && !!activeAppt}
         onClose={() => { setModalType(null); setActiveAppt(null); }}
-        title={`Finalize Job & Invoice: ${activeAppt?.vehicle?.make} ${activeAppt?.vehicle?.model}`}
+        title={`Finalize Job & Invoice: ${activeAppt?.vehicle?.make || ''} ${activeAppt?.vehicle?.model || ''}`}
       >
-        <form onSubmit={handleFinalizeInvoice}>
+        <form onSubmit={handleFinalizeInvoice} style={{ maxHeight: '74vh', overflowY: 'auto', paddingRight: '4px' }}>
+          {/* Job & Diagnosis */}
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-gold)', marginBottom: '8px' }}>
+            Job &amp; Diagnosis
+          </div>
           <div className="form-group">
-            <label>Diagnosis Summary</label>
+            <label>Diagnosis Summary *</label>
             <textarea
               className="form-control"
               rows={2}
-              placeholder="e.g. Multi-point inspection completed. Oil and filters replaced."
+              required
+              placeholder="e.g. Multi-point inspection completed. Oil and filters degraded."
               value={diagnosisDetails}
               onChange={(e) => setDiagnosisDetails(e.target.value)}
             />
           </div>
           <div className="form-group">
-            <label>Parts Replaced / Serviced</label>
+            <label>Work Performed *</label>
+            <textarea
+              className="form-control"
+              rows={2}
+              required
+              placeholder="e.g. Full synthetic oil change, filter replacement, and diagnostic scan."
+              value={workPerformed}
+              onChange={(e) => setWorkPerformed(e.target.value)}
+            />
+          </div>
+          <div className="form-group">
+            <label>Parts Replaced / Serviced *</label>
             <input
               type="text"
               className="form-control"
+              required
               placeholder="e.g. 5W-30 Synthetic Oil (4L), Oil Filter, Air Filter"
               value={partsReplaced}
               onChange={(e) => setPartsReplaced(e.target.value)}
             />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+
+          {/* Vehicle & Customer */}
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-gold)', margin: '14px 0 8px' }}>
+            Vehicle &amp; Customer
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px' }}>
             <div className="form-group">
-              <label>Labor Charge (৳)</label>
+              <label>Invoice Number</label>
               <input
-                type="number"
+                type="text"
                 className="form-control"
-                value={laborCharge}
-                onChange={(e) => setLaborCharge(e.target.value)}
+                value="Auto-generated on finalize"
+                readOnly
+                disabled
               />
             </div>
             <div className="form-group">
-              <label>Parts Cost (৳)</label>
+              <label>Invoice Date *</label>
               <input
-                type="number"
+                type="date"
                 className="form-control"
-                value={partsCost}
-                onChange={(e) => setPartsCost(e.target.value)}
+                required
+                value={invoiceDate}
+                onChange={(e) => setInvoiceDate(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label>Customer Name</label>
+              <input
+                type="text"
+                className="form-control"
+                value={activeAppt?.owner?.name || 'Registered Owner'}
+                readOnly
+                disabled
+              />
+            </div>
+            <div className="form-group">
+              <label>Customer Phone *</label>
+              <input
+                type="text"
+                className="form-control"
+                required
+                placeholder="+880 1XXX-XXXXXX"
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
               />
             </div>
           </div>
-          <div style={{ padding: '12px', background: 'var(--color-gold-bg)', borderRadius: 'var(--radius-sm)', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong style={{ color: 'var(--color-charcoal)' }}>Total Invoice:</strong>
-            <strong style={{ fontSize: '1.2rem', color: 'var(--color-gold)' }}>
-              ৳{((parseInt(laborCharge) || 0) + (parseInt(partsCost) || 0)).toLocaleString()}
-            </strong>
+          <div className="form-group">
+            <label>Customer Address *</label>
+            <input
+              type="text"
+              className="form-control"
+              required
+              placeholder="e.g. House 12, Road 5, Gulshan, Dhaka"
+              value={customerAddress}
+              onChange={(e) => setCustomerAddress(e.target.value)}
+            />
           </div>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
+            <div className="form-group">
+              <label>Vehicle Make &amp; Model *</label>
+              <input
+                type="text"
+                className="form-control"
+                required
+                value={vehicleMakeModel}
+                onChange={(e) => setVehicleMakeModel(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label>Vehicle Year *</label>
+              <input
+                type="number"
+                min="1950"
+                max="2100"
+                className="form-control"
+                required
+                value={vehicleYear}
+                onChange={(e) => setVehicleYear(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label>Registration No. *</label>
+              <input
+                type="text"
+                className="form-control"
+                required
+                value={registrationNumber}
+                onChange={(e) => setRegistrationNumber(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label>Current Mileage (km) *</label>
+              <input
+                type="number"
+                min="0"
+                className="form-control"
+                required
+                placeholder="e.g. 48250"
+                value={currentMileage}
+                onChange={(e) => setCurrentMileage(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Service & Parts Invoice Table */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '14px 0 8px' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-gold)' }}>
+              Service &amp; Parts Invoice Table
+            </span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={handleAddInvoiceItem}>
+              <i className="fa-solid fa-plus"></i> Add Row
+            </button>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
+            {invoiceItems.map((item, idx) => {
+              const rowTotal = (Math.max(0, Number(item.unitPrice) || 0)) * (Math.max(0, Number(item.quantity) || 0));
+              return (
+                <div
+                  key={idx}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(150px, 2fr) minmax(85px, 1fr) 64px minmax(85px, 0.9fr) 34px',
+                    gap: '6px',
+                    alignItems: 'center',
+                  }}
+                >
+                  <input
+                    type="text"
+                    className="form-control"
+                    required
+                    placeholder="Service or part description"
+                    value={item.description}
+                    onChange={(e) => handleInvoiceItemChange(idx, 'description', e.target.value)}
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className="form-control"
+                    required
+                    placeholder="Unit BDT"
+                    value={item.unitPrice}
+                    onChange={(e) => handleInvoiceItemChange(idx, 'unitPrice', e.target.value)}
+                  />
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    className="form-control"
+                    required
+                    placeholder="Qty"
+                    value={item.quantity}
+                    onChange={(e) => handleInvoiceItemChange(idx, 'quantity', e.target.value)}
+                  />
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, textAlign: 'right', color: 'var(--color-charcoal)' }}>
+                    ৳{rowTotal.toLocaleString()}
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-danger"
+                    disabled={invoiceItems.length <= 1}
+                    onClick={() => handleRemoveInvoiceItem(idx)}
+                    title="Remove row"
+                    style={{ padding: '4px 6px' }}
+                  >
+                    <i className="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Financial Summary */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div className="form-group">
+              <label>VAT / Tax (BDT)</label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                className="form-control"
+                value={vatAmount}
+                onChange={(e) => setVatAmount(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label>Discount (BDT)</label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                className="form-control"
+                value={discountAmount}
+                onChange={(e) => setDiscountAmount(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div style={{ padding: '12px', background: 'var(--color-gold-bg)', borderRadius: 'var(--radius-sm)', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-muted)' }}>
+              <span>Subtotal:</span>
+              <span>BDT {invoiceSubtotal.toLocaleString()}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-muted)' }}>
+              <span>VAT / Tax:</span>
+              <span>BDT {invoiceVat.toLocaleString()}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-muted)' }}>
+              <span>Discount:</span>
+              <span>- BDT {invoiceDiscount.toLocaleString()}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '6px', marginTop: '2px' }}>
+              <strong style={{ color: 'var(--color-charcoal)' }}>Grand Total:</strong>
+              <strong style={{ fontSize: '1.15rem', color: 'var(--color-gold)' }}>
+                BDT {invoiceGrandTotal.toLocaleString()}
+              </strong>
+            </div>
+          </div>
+
+          {/* Payment Information */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div className="form-group">
+              <label>Payment Method *</label>
+              <select
+                className="form-control"
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+              >
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="bKash">bKash</option>
+                <option value="Nagad">Nagad</option>
+                <option value="Unpaid">Unpaid</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label>Reference / Transaction ID</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Optional"
+                value={transactionRef}
+                onChange={(e) => setTransactionRef(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Additional Information */}
+          <div className="form-group">
+            <label>Terms &amp; Warranty Note *</label>
+            <textarea
+              className="form-control"
+              rows={2}
+              required
+              value={termsAndWarranty}
+              onChange={(e) => setTermsAndWarranty(e.target.value)}
+            />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
+            <div className="form-group">
+              <label>Assigned Technician *</label>
+              <input
+                type="text"
+                className="form-control"
+                required
+                value={assignedTechnicianName}
+                onChange={(e) => setAssignedTechnicianName(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label>Workshop Name *</label>
+              <input
+                type="text"
+                className="form-control"
+                required
+                placeholder="Workshop Name"
+                value={workshopName}
+                onChange={(e) => setWorkshopName(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label>Workshop Phone</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Optional"
+                value={workshopPhone}
+                onChange={(e) => setWorkshopPhone(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="form-group">
+            <label>Workshop Address *</label>
+            <input
+              type="text"
+              className="form-control"
+              required
+              placeholder="Workshop street address & city"
+              value={workshopAddress}
+              onChange={(e) => setWorkshopAddress(e.target.value)}
+            />
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
             <button type="button" className="btn btn-secondary" onClick={() => { setModalType(null); setActiveAppt(null); }}>
               Cancel
             </button>
             <button type="submit" className="btn btn-primary" disabled={updating}>
-              <i className="fa-solid fa-clipboard-check"></i> {updating ? 'Finalizing...' : 'Finalize & Complete Job'}
+              <i className="fa-solid fa-clipboard-check"></i> {updating ? 'Finalizing & Generating PDF...' : 'Finalize & Complete Job'}
             </button>
           </div>
         </form>

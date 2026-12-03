@@ -1106,6 +1106,294 @@ async function runTests() {
     assert.ok(completeRes.data.completedAt);
   });
 
+  // ── H. INVOICE GENERATION, PDF, GMAIL & SECURITY TESTS ───
+  let invoiceId1 = '';
+  let invoiceId2 = '';
+  let bookingId3 = '';
+  let bookingId4 = '';
+  let otherOwnerToken = '';
+  let otherTechToken = '';
+
+  await test('H1. Technician finalizes job with multiple rows -> backend calculates totals, generates PDF & emails Owner', async () => {
+    const Invoice = require('../models/Invoice');
+
+    // Create a fresh booking and accept it as techUserId
+    const bRes = await req('POST', '/api/appointments', {
+      vehicleId,
+      serviceType: 'Hybrid Battery Health & Oil Service',
+      problemDescription: 'Full hybrid inspection & fluid change',
+    }, ownerToken);
+    assert.strictEqual(bRes.status, 201);
+    bookingId3 = bRes.data._id;
+
+    const accRes = await req('PUT', `/api/appointments/${bookingId3}/status`, {
+      status: 'Accepted',
+    }, techToken);
+    assert.strictEqual(accRes.status, 200);
+
+    sentEmails = [];
+    // Restore test transport in case G1/F left it null
+    setTestEmailTransport(async (mail) => {
+      if (shouldFailEmail) {
+        throw new Error('Simulated SMTP outage');
+      }
+      sentEmails.push(mail);
+      return { id: `mock_inv_${sentEmails.length}`, provider: 'gmail-smtp' };
+    });
+
+    const finRes = await req('POST', `/api/invoices/finalize/${bookingId3}`, {
+      diagnosisSummary: 'Engine oil degraded, hybrid fan dusty',
+      workPerformed: '5W-30 oil change and hybrid cooling fan service',
+      partsReplaced: '5W-30 Oil 4L, OEM Oil Filter',
+      invoiceDate: '2026-12-03',
+      customerPhone: '01711111111',
+      customerAddress: 'House 10, Road 4, Banani, Dhaka',
+      vehicleMakeModel: 'Toyota Prius',
+      vehicleYear: 2019,
+      registrationNumber: 'DHAKA-METRO-GA-11-2233',
+      currentMileage: 54200,
+      items: [
+        { description: '5W-30 Synthetic Oil (4L)', unitPrice: 4500, quantity: 1, rowTotal: 999999 },
+        { description: 'OEM Oil Filter', unitPrice: 850, quantity: 2, rowTotal: 1 },
+        { description: 'Hybrid Cooling Fan Cleaning Labor', unitPrice: 1800, quantity: 1 },
+      ],
+      vatAmount: 400,
+      discount: 200,
+      subtotal: 1, // Tampered client value must be ignored
+      grandTotal: 1, // Tampered client value must be ignored
+      paymentMethod: 'bKash',
+      transactionRef: 'BKX998877',
+      termsAndWarranty: '6-month workmanship warranty on hybrid fan cleaning.',
+      assignedTechnicianName: 'Test Tech',
+      workshopName: 'Dhaka Hybrid Center',
+      workshopAddress: 'Plot 24, Pragati Sarani, Dhaka',
+      workshopPhone: '+8801700000000',
+      recipientEmail: 'attacker@evil.example', // Must be ignored!
+    }, techToken);
+
+    assert.strictEqual(finRes.status, 201);
+    assert.strictEqual(finRes.data.emailSent, true);
+    assert.strictEqual(finRes.data.emailStatus, 'sent');
+    assert.strictEqual(finRes.data.appointment.status, 'Completed');
+
+    const inv = finRes.data.invoice;
+    invoiceId1 = inv._id;
+    assert.ok(inv.invoiceNumber.startsWith('INV-'));
+    // 4500*1 + 850*2 + 1800*1 = 8000; + 400 - 200 = 8200
+    assert.strictEqual(inv.subtotal, 8000);
+    assert.strictEqual(inv.vatAmount, 400);
+    assert.strictEqual(inv.discount, 200);
+    assert.strictEqual(inv.grandTotal, 8200);
+    assert.strictEqual(inv.currency, 'BDT');
+    assert.strictEqual(inv.emailRecipient, 'owner1@example.com');
+
+    assert.strictEqual(sentEmails.length, 1);
+    assert.strictEqual(sentEmails[0].from, 'CarCareX <carcarex.support@gmail.com>');
+    assert.strictEqual(sentEmails[0].to, 'owner1@example.com');
+    assert.ok(sentEmails[0].subject.includes('Your CarCareX Service Invoice - Booking #'));
+    assert.strictEqual(sentEmails[0].attachments.length, 1);
+    assert.strictEqual(sentEmails[0].attachments[0].contentType, 'application/pdf');
+    assert.ok(sentEmails[0].attachments[0].content.slice(0, 5).toString() === '%PDF-');
+
+    const dbInv = await Invoice.findById(invoiceId1);
+    assert.ok(dbInv);
+  });
+
+  await test('H2. Duplicate invoice prevention, negative/invalid financial validation, and technician authorization', async () => {
+    // Duplicate finalize on already completed booking3 -> 409
+    const dupRes = await req('POST', `/api/invoices/finalize/${bookingId3}`, {
+      diagnosisSummary: 'Dup',
+      workPerformed: 'Dup',
+      partsReplaced: 'Dup',
+      customerPhone: '01711111111',
+      customerAddress: 'Dhaka',
+      vehicleYear: 2019,
+      currentMileage: 1000,
+      items: [{ description: 'Item', unitPrice: 100, quantity: 1 }],
+      paymentMethod: 'Cash',
+      termsAndWarranty: 'Warranty',
+      workshopName: 'Workshop',
+      workshopAddress: 'Dhaka',
+    }, techToken);
+    assert.strictEqual(dupRes.status, 409);
+
+    // Create another booking & accept by tech1
+    const b4 = await req('POST', '/api/appointments', {
+      vehicleId,
+      serviceType: 'Brake Service',
+      problemDescription: 'Brake squeak',
+    }, ownerToken);
+    bookingId4 = b4.data._id;
+    await req('PUT', `/api/appointments/${bookingId4}/status`, { status: 'Accepted' }, techToken);
+
+    // Register a second technician and second owner
+    const tech2User = await User.create({
+      name: 'Other Tech',
+      email: 'othertech@example.com',
+      phone: '01722222222',
+      password: 'Password123!',
+      role: 'center',
+      emailVerified: true,
+      accountStatus: 'active',
+    });
+    const loginT2 = await req('POST', '/api/auth/login', {
+      email: 'othertech@example.com',
+      password: 'Password123!',
+    });
+    otherTechToken = loginT2.data.token;
+
+    await User.create({
+      name: 'Other Owner',
+      email: 'otherowner@example.com',
+      phone: '01733333333',
+      password: 'Password123!',
+      role: 'owner',
+      emailVerified: true,
+      accountStatus: 'active',
+    });
+    const loginO2 = await req('POST', '/api/auth/login', {
+      email: 'otherowner@example.com',
+      password: 'Password123!',
+    });
+    otherOwnerToken = loginO2.data.token;
+    assert.ok(tech2User && otherTechToken && otherOwnerToken);
+
+    // Owner cannot finalize -> 403
+    const ownerFin = await req('POST', `/api/invoices/finalize/${bookingId4}`, {}, ownerToken);
+    assert.strictEqual(ownerFin.status, 403);
+
+    // Unassigned technician cannot finalize -> 403
+    const otherTechFin = await req('POST', `/api/invoices/finalize/${bookingId4}`, {
+      diagnosisSummary: 'Test',
+      workPerformed: 'Test',
+      partsReplaced: 'Test',
+      customerPhone: '01711111111',
+      customerAddress: 'Dhaka',
+      vehicleYear: 2019,
+      currentMileage: 5000,
+      items: [{ description: 'Pads', unitPrice: 1000, quantity: 1 }],
+      paymentMethod: 'Cash',
+      termsAndWarranty: 'Standard',
+      workshopName: 'Workshop',
+      workshopAddress: 'Dhaka',
+    }, otherTechToken);
+    assert.strictEqual(otherTechFin.status, 403);
+
+    // Negative unit price rejected -> 400
+    const negRes = await req('POST', `/api/invoices/finalize/${bookingId4}`, {
+      diagnosisSummary: 'Test',
+      workPerformed: 'Test',
+      partsReplaced: 'Test',
+      customerPhone: '01711111111',
+      customerAddress: 'Dhaka',
+      vehicleYear: 2019,
+      currentMileage: 5000,
+      items: [{ description: 'Pads', unitPrice: -500, quantity: 1 }],
+      paymentMethod: 'Cash',
+      termsAndWarranty: 'Standard',
+      workshopName: 'Workshop',
+      workshopAddress: 'Dhaka',
+    }, techToken);
+    assert.strictEqual(negRes.status, 400);
+
+    // Discount > subtotal+vat rejected -> 400
+    const discRes = await req('POST', `/api/invoices/finalize/${bookingId4}`, {
+      diagnosisSummary: 'Test',
+      workPerformed: 'Test',
+      partsReplaced: 'Test',
+      customerPhone: '01711111111',
+      customerAddress: 'Dhaka',
+      vehicleYear: 2019,
+      currentMileage: 5000,
+      items: [{ description: 'Pads', unitPrice: 1000, quantity: 1 }],
+      vatAmount: 0,
+      discount: 1500,
+      paymentMethod: 'Cash',
+      termsAndWarranty: 'Standard',
+      workshopName: 'Workshop',
+      workshopAddress: 'Dhaka',
+    }, techToken);
+    assert.strictEqual(discRes.status, 400);
+  });
+
+  await test('H3. Owner can download own PDF invoice; another Owner receives 403', async () => {
+    const listRes = await req('GET', '/api/invoices', null, ownerToken);
+    assert.strictEqual(listRes.status, 200);
+    assert.ok(listRes.data.some((i) => i._id === invoiceId1));
+
+    const pdfRes = await fetch(`${baseUrl}/api/invoices/${invoiceId1}/pdf`, {
+      headers: { Authorization: `Bearer ${ownerToken}` },
+    });
+    assert.strictEqual(pdfRes.status, 200);
+    assert.ok((pdfRes.headers.get('content-type') || '').includes('application/pdf'));
+    const buf = Buffer.from(await pdfRes.arrayBuffer());
+    assert.ok(buf.slice(0, 5).toString() === '%PDF-', 'Response must be a valid PDF binary');
+
+    const otherView = await req('GET', `/api/invoices/${invoiceId1}`, null, otherOwnerToken);
+    assert.strictEqual(otherView.status, 403);
+
+    const otherPdf = await fetch(`${baseUrl}/api/invoices/${invoiceId1}/pdf`, {
+      headers: { Authorization: `Bearer ${otherOwnerToken}` },
+    });
+    assert.strictEqual(otherPdf.status, 403);
+  });
+
+  await test('H4. SMTP failure/timeout preserves job completion & invoice, and concurrent retry sends once', async () => {
+    setTestEmailTransport(async () => {
+      const err = new Error('Connection timed out');
+      err.code = 'ETIMEDOUT';
+      throw err;
+    });
+
+    const finFail = await req('POST', `/api/invoices/finalize/${bookingId4}`, {
+      diagnosisSummary: 'Front brake pads worn',
+      workPerformed: 'Replaced front brake pads',
+      partsReplaced: 'OEM Front Brake Pads',
+      customerPhone: '01711111111',
+      customerAddress: 'Dhaka',
+      vehicleYear: 2019,
+      currentMileage: 55000,
+      items: [{ description: 'Front Brake Pad Replacement', unitPrice: 3200, quantity: 1 }],
+      vatAmount: 0,
+      discount: 0,
+      paymentMethod: 'Cash',
+      termsAndWarranty: '3 months warranty',
+      workshopName: 'Dhaka Hybrid Center',
+      workshopAddress: 'Plot 24, Dhaka',
+    }, techToken);
+
+    assert.strictEqual(finFail.status, 201);
+    assert.strictEqual(finFail.data.emailSent, false);
+    assert.strictEqual(finFail.data.emailStatus, 'failed');
+    assert.strictEqual(finFail.data.appointment.status, 'Completed');
+    assert.strictEqual(finFail.data.invoice.emailUncertain, true);
+    invoiceId2 = finFail.data.invoice._id;
+
+    // Owner can still download PDF even though email failed
+    const pdfRes = await fetch(`${baseUrl}/api/invoices/${invoiceId2}/pdf`, {
+      headers: { Authorization: `Bearer ${ownerToken}` },
+    });
+    assert.strictEqual(pdfRes.status, 200);
+
+    // Concurrent retry protection: only one succeeds, the other gets 409
+    sentEmails = [];
+    setTestEmailTransport(async (mail) => {
+      await new Promise((r) => setTimeout(r, 40));
+      sentEmails.push(mail);
+      return { id: `mock_retry_${sentEmails.length}`, provider: 'gmail-smtp' };
+    });
+
+    const [r1, r2] = await Promise.all([
+      req('POST', `/api/invoices/${invoiceId2}/retry-email`, {}, techToken),
+      req('POST', `/api/invoices/${invoiceId2}/retry-email`, {}, techToken),
+    ]);
+    const statuses = [r1.status, r2.status].sort();
+    assert.deepStrictEqual(statuses, [200, 409]);
+    assert.strictEqual(sentEmails.length, 1);
+
+    setTestEmailTransport(null);
+  });
+
   await new Promise((r) => server.close(r));
   await mongoose.disconnect();
   await mongod.stop();

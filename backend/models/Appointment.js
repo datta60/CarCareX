@@ -58,6 +58,11 @@ const AppointmentSchema = new mongoose.Schema({
   warrantyMonths: { type: Number, default: 6 },
   warrantyNotes: { type: String, default: null },
   completedAt: { type: Date, default: null },
+
+  // Linked Service Invoice
+  invoice: { type: mongoose.Schema.Types.ObjectId, ref: 'Invoice', default: null },
+  invoiceNumber: { type: String, default: null },
+  invoiceTotal: { type: Number, default: null },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Appointment', AppointmentSchema);

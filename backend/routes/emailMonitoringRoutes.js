@@ -74,7 +74,7 @@ router.get('/logs', protect, admin, async (req, res) => {
     if (status && status !== 'all' && ['Sent', 'Failed', 'Delivered', 'Unknown'].includes(status)) {
       query.status = status;
     }
-    if (emailType && emailType !== 'all' && ['Registration OTP', 'Booking Notification', 'Console Demo OTP'].includes(emailType)) {
+    if (emailType && emailType !== 'all' && ['Registration OTP', 'Booking Notification', 'Console Demo OTP', 'Service Invoice'].includes(emailType)) {
       query.emailType = emailType;
     }
 

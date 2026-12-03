@@ -197,12 +197,20 @@ async function sendViaBrevo({ to, toName, subject, html, text }) {
   return { id: messageId, provider: 'brevo' };
 }
 
-async function sendViaGmailAppsScript({ to, subject, html, text }) {
+async function sendViaGmailAppsScript({ to, subject, html, text, attachments = [] }) {
   const scriptUrl = (process.env.GMAIL_APPS_SCRIPT_URL || '').trim();
   const scriptSecret = (process.env.GMAIL_APPS_SCRIPT_SECRET || '').trim();
   if (!scriptUrl || !scriptSecret) {
     throw new Error('Gmail Apps Script is not configured: GMAIL_APPS_SCRIPT_URL or GMAIL_APPS_SCRIPT_SECRET is missing.');
   }
+
+  const encodedAttachments = Array.isArray(attachments)
+    ? attachments.map((att) => ({
+        filename: att.filename,
+        contentType: att.contentType || 'application/pdf',
+        contentBase64: Buffer.isBuffer(att.content) ? att.content.toString('base64') : String(att.content || ''),
+      }))
+    : [];
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
@@ -218,7 +226,8 @@ async function sendViaGmailAppsScript({ to, subject, html, text }) {
         subject: String(subject || ''),
         htmlBody: String(html || ''),
         textBody: String(text || ''),
-        senderName: 'Speed Auto Care',
+        senderName: 'CarCareX',
+        attachments: encodedAttachments,
       }),
     });
 
@@ -249,9 +258,9 @@ async function sendViaGmailAppsScript({ to, subject, html, text }) {
   }
 }
 
-async function sendViaGmail({ to, subject, html, text }) {
+async function sendViaGmail({ to, subject, html, text, attachments = [], from = null }) {
   if (isGmailAppsScriptConfigured()) {
-    return await sendViaGmailAppsScript({ to, subject, html, text });
+    return await sendViaGmailAppsScript({ to, subject, html, text, attachments });
   }
 
   const gmailUser = (process.env.GMAIL_USER || '').trim();
@@ -272,11 +281,12 @@ async function sendViaGmail({ to, subject, html, text }) {
   });
 
   const info = await transporter.sendMail({
-    from: `Speed Auto Care <${gmailUser}>`,
+    from: from || `CarCareX <${gmailUser}>`,
     to,
     subject,
     text,
     html,
+    ...(Array.isArray(attachments) && attachments.length > 0 ? { attachments } : {}),
   });
 
   const messageId = info?.messageId || null;
@@ -650,11 +660,115 @@ async function sendBookingConfirmationViaGmail({
   }
 }
 
+async function sendInvoiceEmailViaGmail({
+  to,
+  ownerName,
+  bookingRef,
+  invoiceNumber,
+  vehicleDetails,
+  serviceSummary,
+  grandTotal,
+  workshopName,
+  pdfBuffer,
+}) {
+  const from = 'CarCareX <carcarex.support@gmail.com>';
+  const subject = `Your CarCareX Service Invoice - Booking #${bookingRef}`;
+  const safeName = ownerName || 'Customer';
+  const formattedTotal = `BDT ${Number(grandTotal || 0).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+  const bodyHtml = `
+    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Your Service Invoice Is Ready</h2>
+    <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
+      Hello ${escapeHtml(safeName)},<br /><br />
+      Your vehicle service has been completed. Please find your official PDF invoice attached to this email.
+    </p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;background-color:#0f172a;border:1px solid rgba(217,164,65,0.35);border-radius:10px;">
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Booking ID</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">#${escapeHtml(bookingRef)}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Invoice Number</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(invoiceNumber)}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Vehicle</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(vehicleDetails)}</td></tr>
+      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Service Summary</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(serviceSummary)}</td></tr>
+      <tr><td style="padding:10px 16px;color:#94a3b8;font-size:13px;">Total Invoice Amount</td><td style="padding:10px 16px;color:#f2b84b;font-weight:800;font-size:14px;">${escapeHtml(formattedTotal)}</td></tr>
+    </table>
+    <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.6;">
+      Thank you for choosing <strong>${escapeHtml(workshopName || 'CarCareX')}</strong>. You can also view and download your invoice anytime from your CarCareX Owner Dashboard.
+    </p>
+  `;
+
+  const html = wrapBrandedTemplate({
+    title: subject,
+    preheader: `Invoice ${invoiceNumber} for Booking #${bookingRef} (${formattedTotal})`,
+    bodyHtml,
+  });
+
+  const text = [
+    `Hello ${safeName},`,
+    '',
+    'Your vehicle service has been completed. Please find your official PDF invoice attached.',
+    '',
+    `Booking ID: #${bookingRef}`,
+    `Invoice Number: ${invoiceNumber}`,
+    `Vehicle: ${vehicleDetails}`,
+    `Completed Service Summary: ${serviceSummary}`,
+    `Total Invoice Amount: ${formattedTotal}`,
+    '',
+    `Thank you for trusting ${workshopName || 'CarCareX'}!`,
+  ].join('\n');
+
+  const attachments = [
+    {
+      filename: `${invoiceNumber}.pdf`,
+      content: pdfBuffer,
+      contentType: 'application/pdf',
+    },
+  ];
+
+  try {
+    let info;
+    if (customTestTransport) {
+      info = await customTestTransport({
+        from,
+        to,
+        subject,
+        html,
+        text,
+        attachments,
+        provider: 'gmail-smtp',
+      });
+    } else {
+      info = await sendViaGmail({ to, subject, html, text, attachments, from });
+    }
+
+    const messageId = info?.messageId || info?.id || null;
+    const usedProvider = info?.provider || (isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp');
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Service Invoice',
+      status: 'Sent',
+      provider: usedProvider,
+      providerMessageId: messageId,
+    });
+    return { id: messageId, provider: usedProvider };
+  } catch (err) {
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Service Invoice',
+      status: 'Failed',
+      provider: isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp',
+      errorMessage: err.message,
+    });
+    throw err;
+  }
+}
+
 module.exports = {
   sendEmail,
   sendVerificationOtpEmail,
   sendBookingAcceptedEmail,
   sendBookingConfirmationViaGmail,
+  sendInvoiceEmailViaGmail,
   sendTechnicianNewBookingEmail,
   setTestEmailTransport,
   isEmailProviderConfigured,

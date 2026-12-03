@@ -115,6 +115,29 @@ export const API = {
   post: (endpoint, data) => API.request(endpoint, 'POST', data),
   put: (endpoint, data) => API.request(endpoint, 'PUT', data),
   delete: (endpoint) => API.request(endpoint, 'DELETE'),
+
+  fetchBlob: async (endpoint) => {
+    const token = API.getToken();
+    const headers = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'GET',
+      headers,
+    });
+    if (!response.ok) {
+      if (response.status === 401) {
+        API.clearSession();
+        window.dispatchEvent(new CustomEvent('auth-expired'));
+      }
+      const errData = await response.json().catch(() => ({}));
+      const err = new Error(errData?.message || `Download failed with status ${response.status}`);
+      err.status = response.status;
+      throw err;
+    }
+    return await response.blob();
+  },
 };
 
 export default API;

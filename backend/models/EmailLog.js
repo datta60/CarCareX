@@ -4,7 +4,7 @@ const EmailLogSchema = new mongoose.Schema({
   recipientEmail: { type: String, required: true, lowercase: true, trim: true, index: true },
   emailType: {
     type: String,
-    enum: ['Registration OTP', 'Booking Notification', 'Console Demo OTP'],
+    enum: ['Registration OTP', 'Booking Notification', 'Console Demo OTP', 'Service Invoice'],
     required: true,
     index: true,
   },

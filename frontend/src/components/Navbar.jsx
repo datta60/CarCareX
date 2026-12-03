@@ -17,6 +17,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
       { path: '/offers',   icon: 'fa-gift',           label: t('Offers', 'অফার') },
       { path: '/parts',    icon: 'fa-gears',          label: t('Parts', 'পার্টস') },
       { path: '/about',    icon: 'fa-circle-info',    label: t('About', 'আমাদের সম্পর্কে') },
+      { path: '/contact',  icon: 'fa-phone-volume',   label: t('Contact', 'যোগাযোগ') },
       { path: '/messages', icon: 'fa-comments',       label: t('Messages', 'মেসেজ')  },
     ],
     center: [
@@ -25,6 +26,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
       { path: '/offers',   icon: 'fa-gift',           label: t('Offers', 'অফার') },
       { path: '/parts',    icon: 'fa-gears',          label: t('Parts', 'পার্টস') },
       { path: '/about',    icon: 'fa-circle-info',    label: t('About', 'আমাদের সম্পর্কে') },
+      { path: '/contact',  icon: 'fa-phone-volume',   label: t('Contact', 'যোগাযোগ') },
       { path: '/messages', icon: 'fa-comments',       label: t('Messages', 'মেসেজ')       },
     ],
     admin: [
@@ -33,6 +35,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
       { path: '/offers',   icon: 'fa-gift',           label: t('Offers', 'অফার') },
       { path: '/parts',    icon: 'fa-gears',          label: t('Parts', 'পার্টস') },
       { path: '/about',    icon: 'fa-circle-info',    label: t('About', 'আমাদের সম্পর্কে') },
+      { path: '/contact',  icon: 'fa-phone-volume',   label: t('Contact', 'যোগাযোগ') },
     ],
   };
 

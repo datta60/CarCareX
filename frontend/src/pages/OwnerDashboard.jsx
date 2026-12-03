@@ -13,6 +13,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
   const { t } = useLanguage();
   const [vehicles, setVehicles] = useState([]);
   const [appointments, setAppointments] = useState([]);
+  const [invoices, setInvoices] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
@@ -221,15 +222,19 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
 
   const fetchLiveUpdates = async () => {
     try {
-      const [aRes, alRes] = await Promise.allSettled([
+      const [aRes, alRes, invRes] = await Promise.allSettled([
         API.get('/appointments'),
         API.get('/alerts'),
+        API.get('/invoices'),
       ]);
       if (aRes.status === 'fulfilled' && Array.isArray(aRes.value)) {
         setAppointments(aRes.value);
       }
       if (alRes.status === 'fulfilled' && Array.isArray(alRes.value)) {
         setAlerts(alRes.value);
+      }
+      if (invRes.status === 'fulfilled' && Array.isArray(invRes.value)) {
+        setInvoices(invRes.value);
       }
     } catch (_) {}
   };
@@ -238,10 +243,11 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
     setLoading(true);
     setFetchError(false);
     try {
-      const [vRes, aRes, alRes] = await Promise.allSettled([
+      const [vRes, aRes, alRes, invRes] = await Promise.allSettled([
         API.get('/vehicles'),
         API.get('/appointments'),
         API.get('/alerts'),
+        API.get('/invoices'),
       ]);
 
       if (vRes.status === 'fulfilled' && Array.isArray(vRes.value)) {
@@ -257,11 +263,37 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
       if (alRes.status === 'fulfilled' && Array.isArray(alRes.value)) {
         setAlerts(alRes.value);
       }
+
+      if (invRes.status === 'fulfilled' && Array.isArray(invRes.value)) {
+        setInvoices(invRes.value);
+      }
     } catch {
       setFetchError(true);
       showToast?.('Could not load dashboard data', 'error');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenInvoicePdf = async (inv, mode = 'download') => {
+    if (!inv?._id) return;
+    try {
+      const query = mode === 'view' ? '?view=1' : '';
+      const blob = await API.fetchBlob(`/invoices/${inv._id}/pdf${query}`);
+      const url = URL.createObjectURL(blob);
+      if (mode === 'view') {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${inv.invoiceNumber || 'invoice'}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (err) {
+      showToast?.(err.message || 'Could not load invoice PDF', 'error');
     }
   };
 
@@ -739,11 +771,92 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
                               {t(`${a.warrantyMonths || 6}-Mo Warranty`, `${a.warrantyMonths || 6} মাস ওয়ারেন্টি`)}
                             </div>
                           )}
+                          {a.status === 'Completed' && a.invoice && (
+                            <div style={{ marginTop: '6px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                              <span className="badge badge-completed" style={{ fontSize: '0.65rem' }}>
+                                <i className="fa-solid fa-file-invoice"></i> {t('Invoice Available', 'ইনভয়েস প্রস্তুত')}
+                              </span>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+          </div>
+
+          {/* Service Invoices */}
+          <div className="glass-card" style={{ marginTop: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+              <h2 className="section-title" style={{ margin: 0 }}>
+                <i className="fa-solid fa-file-invoice-dollar" style={{ color: 'var(--color-gold)' }}></i>{' '}
+                {t('Service Invoices', 'সার্ভিস ইনভয়েসসমূহ')}
+              </h2>
+              <span style={{ fontSize: '0.78rem', color: 'var(--color-muted)' }}>
+                {invoices.length} {t('available', 'টি উপলব্ধ')}
+              </span>
+            </div>
+
+            {invoices.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--color-muted)', fontSize: '0.88rem' }}>
+                {t(
+                  'Completed service invoices will appear here once your technician finalizes a job.',
+                  'টেকনিশিয়ান কাজ সম্পন্ন করার পর আপনার সার্ভিস ইনভয়েস এখানে দেখা যাবে।'
+                )}
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {invoices.map((inv) => (
+                  <div
+                    key={inv._id}
+                    style={{
+                      padding: '14px',
+                      borderRadius: '12px',
+                      background: 'rgba(15, 23, 42, 0.55)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '12px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <strong style={{ color: '#f8fafc', fontSize: '0.94rem' }}>{inv.invoiceNumber}</strong>
+                        <span className="badge badge-completed" style={{ fontSize: '0.68rem' }}>
+                          <i className="fa-solid fa-circle-check"></i> {t('Invoice Available', 'ইনভয়েস প্রস্তুত')}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--color-muted)', marginTop: '4px' }}>
+                        {inv.vehicleMakeModel} ({inv.registrationNumber}) &bull;{' '}
+                        {inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString() : ''} &bull;{' '}
+                        {inv.paymentMethod}
+                      </div>
+                      <div style={{ fontSize: '0.86rem', fontWeight: 800, color: 'var(--color-gold)', marginTop: '4px' }}>
+                        BDT {Number(inv.grandTotal || 0).toLocaleString()}
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => handleOpenInvoicePdf(inv, 'view')}
+                      >
+                        <i className="fa-solid fa-eye"></i> {t('View Invoice', 'ইনভয়েস দেখুন')}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => handleOpenInvoicePdf(inv, 'download')}
+                      >
+                        <i className="fa-solid fa-file-arrow-down"></i> {t('Download PDF', 'পিডিএফ ডাউনলোড')}
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
