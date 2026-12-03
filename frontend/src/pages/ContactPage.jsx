@@ -15,7 +15,6 @@ export const ContactPage = ({ onNavigate, showToast }) => {
   const [phone, setPhone] = useState(user?.phone || '');
   const [message, setMessage] = useState('');
   const [sendPhase, setSendPhase] = useState('idle'); // 'idle' | 'sending' | 'sent'
-  const [activeBgIdx, setActiveBgIdx] = useState(0);
   const resetTimerRef = useRef(null);
 
   useEffect(() => {
@@ -68,7 +67,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
 
   return (
     <div className="container" style={{ paddingBottom: '60px', position: 'relative' }}>
-      {/* Dedicated Contact Page Dual-Video Fullscreen Background */}
+      {/* Dedicated Contact Page Crisp 2-Video Collage Background */}
       <div
         aria-hidden="true"
         style={{
@@ -76,46 +75,38 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           inset: 0,
           zIndex: -1,
           overflow: 'hidden',
-          background: '#070b14',
+          background: '#050811',
           pointerEvents: 'none',
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '3px',
         }}
       >
-        {CONTACT_BG_VIDEOS.map((src, idx) => (
-          <video
-            key={src}
-            src={src}
-            autoPlay
-            muted
-            playsInline
-            onEnded={() => {
-              if (idx === activeBgIdx) {
-                setActiveBgIdx((prev) => (prev + 1) % CONTACT_BG_VIDEOS.length);
-              }
-            }}
-            loop={false}
-            ref={(el) => {
-              if (el && idx === activeBgIdx && el.paused) {
-                el.currentTime = 0;
-                el.play().catch(() => {});
-              }
-            }}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              opacity: idx === activeBgIdx ? 0.62 : 0,
-              transition: 'opacity 1.1s ease-in-out',
-            }}
-          />
+        {CONTACT_BG_VIDEOS.map((src) => (
+          <div key={src} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
+            <video
+              src={src}
+              autoPlay
+              loop
+              muted
+              playsInline
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block',
+                opacity: 1,
+                filter: 'contrast(1.06) saturate(1.1) brightness(0.9)',
+              }}
+            />
+          </div>
         ))}
         <div
           style={{
             position: 'absolute',
             inset: 0,
             background:
-              'linear-gradient(180deg, rgba(6, 10, 20, 0.58) 0%, rgba(6, 10, 20, 0.48) 45%, rgba(6, 10, 20, 0.72) 100%)',
+              'linear-gradient(180deg, rgba(6, 10, 20, 0.24) 0%, rgba(6, 10, 20, 0.16) 50%, rgba(6, 10, 20, 0.34) 100%)',
           }}
         />
       </div>
