@@ -840,22 +840,19 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                     title={`${item.name} — ${item.tag}`}
                   >
                     <div className="auth-brand-mini-media">
-                      {isPlayingCard ? (
-                        <video
-                          key={item.name}
-                          ref={brandVideoRef}
-                          src={item.videoSrc}
-                          poster={item.posterSrc}
-                          autoPlay
-                          muted
-                          playsInline
-                          preload="auto"
-                          onEnded={() => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length)}
-                          onError={() => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length)}
-                        />
-                      ) : (
-                        <img src={item.posterSrc} alt={item.name} decoding="async" />
-                      )}
+                      <video
+                        key={`${item.name}-${idx}`}
+                        ref={isPlayingCard ? brandVideoRef : undefined}
+                        src={item.videoSrc}
+                        poster={item.posterSrc}
+                        autoPlay
+                        muted
+                        loop={!isPlayingCard}
+                        playsInline
+                        preload="auto"
+                        onEnded={isPlayingCard ? () => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length) : undefined}
+                        onError={isPlayingCard ? () => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length) : undefined}
+                      />
                       {isPlayingCard && <span className="auth-brand-playing-dot" />}
                     </div>
                     <div className="auth-brand-mini-name">{item.name}</div>
