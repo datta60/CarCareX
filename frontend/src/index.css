@@ -1358,8 +1358,9 @@ body.is-auth-page .main-container.auth-main-container {
     min-height: 140px;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
-  .auth-brand-strip-grid {
+  .auth-brand-marquee-track {
     flex: 1;
     height: 100%;
     align-items: stretch;
@@ -6380,55 +6381,57 @@ body.is-auth-page .auth-page-shell,
   }
 }
 
-/* Bottom-Right 3-Card Sequential Brand Video Strip (Taller Portrait Cards 82px-150px wide, 220px-320px tall) */
+/* Bottom-Right Continuous Ad-Style Brand Video Marquee (preserves exact card size) */
 .auth-brand-strip-wrap {
   width: 100%;
   margin-top: 4px;
+  overflow: hidden;
+  border-radius: 12px;
 }
 
-.auth-brand-strip-grid {
-  display: grid;
-  grid-template-columns: repeat(3, clamp(82px, 8vw, 122px));
-  justify-content: space-between;
+.auth-brand-marquee-track {
+  display: flex;
+  flex-direction: row;
   gap: 8px;
+  width: max-content;
+  will-change: transform;
+  animation: brandMarqueeScroll 32s linear infinite;
+}
+
+.auth-brand-strip-wrap:hover .auth-brand-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes brandMarqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .auth-brand-mini-card {
-  width: 100%;
+  width: clamp(82px, 8vw, 122px);
   min-width: 82px;
   max-width: 150px;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   padding: 0;
   border-radius: 12px;
   overflow: hidden;
   background: rgba(8, 12, 24, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  cursor: pointer;
+  border: 1px solid rgba(242, 184, 75, 0.42);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   text-align: center;
-  animation: brandCardSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes brandCardSlideIn {
-  from {
-    opacity: 0.55;
-    transform: translateX(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.auth-brand-mini-card.is-playing {
-  border-color: rgba(242, 184, 75, 0.85);
-  box-shadow: 0 6px 18px rgba(242, 184, 75, 0.28);
 }
 
 .auth-brand-mini-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(242, 184, 75, 0.65);
+  border-color: rgba(242, 184, 75, 0.85);
+  box-shadow: 0 6px 18px rgba(242, 184, 75, 0.28);
 }
 
 .auth-brand-mini-media {
@@ -6449,7 +6452,7 @@ body.is-auth-page .auth-page-shell,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-brand-mini-card {
+  .auth-brand-marquee-track {
     animation: none;
   }
 }

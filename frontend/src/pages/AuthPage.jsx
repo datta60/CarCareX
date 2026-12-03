@@ -32,12 +32,10 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
   const [activeTab, setActiveTab]     = useState('login');
   const [loading, setLoading]         = useState(false);
   const [errorMsg, setErrorMsg]       = useState('');
-  const [activeBrandIdx, setActiveBrandIdx] = useState(0);
   const [infoModal, setInfoModal] = useState(null);
   const [trackStats, setTrackStats] = useState({ years: 9, cars: 20, cats: 35, clients: 14 });
 
   const videoRef = useRef(null);
-  const brandVideoRef = useRef(null);
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const [videoError, setVideoError]       = useState(false);
 
@@ -62,22 +60,6 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
       }
     }
   }, []);
-
-  // Auto-play sequential Brand Showcase video whenever activeBrandIdx changes
-  useEffect(() => {
-    const bv = brandVideoRef.current;
-    if (bv) {
-      bv.defaultMuted = true;
-      bv.muted = true;
-      bv.currentTime = 0;
-      bv.play().catch(() => {});
-    }
-    // Safety auto-advance if a clip is very long or autoplay is blocked
-    const timer = setTimeout(() => {
-      setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length);
-    }, 12000);
-    return () => clearTimeout(timer);
-  }, [activeBrandIdx]);
 
   // Looping Time-Machine count-up animation for Proven Track Record
   useEffect(() => {
@@ -824,41 +806,30 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             )}
           </div>
 
-          {/* Bottom-Right Sequential Brand Video Strip (3 visible cards, auto-advances serial-wise) */}
+          {/* Bottom-Right Continuous Ad-Style Marquee of Live Brand Video Cards */}
           <div className="auth-brand-strip-wrap" aria-label="Car brands serviced">
-            <div className="auth-brand-strip-grid">
-              {[0, 1, 2].map((offset) => {
-                const idx = (activeBrandIdx + offset) % BRAND_VIDEO_ITEMS.length;
-                const item = BRAND_VIDEO_ITEMS[idx];
-                const isPlayingCard = offset === 0;
-                return (
-                  <button
-                    key={`${item.name}-${idx}`}
-                    type="button"
-                    className={`auth-brand-mini-card ${isPlayingCard ? 'is-playing' : ''}`}
-                    onClick={() => setActiveBrandIdx(idx)}
-                    title={`${item.name} — ${item.tag}`}
-                  >
-                    <div className="auth-brand-mini-media">
-                      <video
-                        key={`${item.name}-${idx}`}
-                        ref={isPlayingCard ? brandVideoRef : undefined}
-                        src={item.videoSrc}
-                        poster={item.posterSrc}
-                        autoPlay
-                        muted
-                        loop={!isPlayingCard}
-                        playsInline
-                        preload="auto"
-                        onEnded={isPlayingCard ? () => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length) : undefined}
-                        onError={isPlayingCard ? () => setActiveBrandIdx((prev) => (prev + 1) % BRAND_VIDEO_ITEMS.length) : undefined}
-                      />
-                      {isPlayingCard && <span className="auth-brand-playing-dot" />}
-                    </div>
-                    <div className="auth-brand-mini-name">{item.name}</div>
-                  </button>
-                );
-              })}
+            <div className="auth-brand-marquee-track">
+              {[...BRAND_VIDEO_ITEMS, ...BRAND_VIDEO_ITEMS].map((item, idx) => (
+                <div
+                  key={`${item.name}-${idx}`}
+                  className="auth-brand-mini-card"
+                  title={`${item.name} — ${item.tag}`}
+                >
+                  <div className="auth-brand-mini-media">
+                    <video
+                      src={item.videoSrc}
+                      poster={item.posterSrc}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                    />
+                    <span className="auth-brand-playing-dot" />
+                  </div>
+                  <div className="auth-brand-mini-name">{item.name}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
