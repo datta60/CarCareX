@@ -364,7 +364,13 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             <a
               href="tel:+8801316992803"
               className="auth-hero-call-btn is-lottie-call"
-              aria-label="Call Speed Auto Care +880 1316-992803"
+              aria-label="Book a Call: +880 1316-992803"
+              onClick={() => {
+                try {
+                  navigator.clipboard?.writeText('+8801316992803');
+                } catch (_) {}
+                showToast?.('Hotline +880 1316-992803 copied — dial anytime!', 'success');
+              }}
             >
               <span className="auth-call-pill-bg" aria-hidden="true">
                 <span className="auth-call-arrow-dot">
@@ -375,7 +381,7 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                   <span className="auth-call-number-active">+880 1316-992803</span>
                 </span>
               </span>
-              <span className="auth-call-rest-label">Call +880 1316-992803</span>
+              <span className="auth-call-rest-label">Book a Call</span>
             </a>
             <a
               href="https://www.facebook.com/speedautocare.SAC"
