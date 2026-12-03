@@ -1347,6 +1347,30 @@ body.is-auth-page .main-container.auth-main-container {
     height: 100%;
     min-height: 0;
     padding: 76px clamp(36px, 4.5vw, 64px) 14px;
+    align-items: stretch;
+  }
+  .auth-card-wrapper {
+    height: 100%;
+    min-height: 0;
+  }
+  .auth-brand-strip-wrap {
+    flex: 1 1 auto;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+  }
+  .auth-brand-strip-grid {
+    flex: 1;
+    height: 100%;
+    align-items: stretch;
+  }
+  .auth-brand-mini-card {
+    height: 100%;
+  }
+  .auth-brand-mini-media {
+    flex: 1;
+    height: auto !important;
+    min-height: 140px;
   }
 }
 
