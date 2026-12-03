@@ -4,8 +4,6 @@ import { useLanguage } from '../context/LanguageContext';
 import API from '../api/client';
 import Logo from '../components/Logo';
 
-const CONTACT_BG_VIDEOS = ['/videos/contact-bg-1.mp4', '/videos/contact-bg-2.mp4'];
-
 export const ContactPage = ({ onNavigate, showToast }) => {
   const { user } = useAuth();
   const { t } = useLanguage();
@@ -69,7 +67,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
 
   return (
     <div className="container" style={{ paddingBottom: '60px', position: 'relative' }}>
-      {/* Dedicated Contact Page Seamless 3-Panel HD Video Collage Background */}
+      {/* Dedicated Contact Page Fixed Landscape-Rotated Video Background (pin.it/7DYNL2ZsG) */}
       <div
         aria-hidden="true"
         style={{
@@ -79,83 +77,35 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           overflow: 'hidden',
           background: '#050811',
           pointerEvents: 'none',
-          display: 'grid',
-          gridTemplateColumns: '1fr min(1200px, 100vw) 1fr',
-          gap: 0,
         }}
       >
-        {/* Left Gutter (1): pin.it/77g4zcT5G framed cleanly outside the cards */}
-        <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
-          <video
-            src={CONTACT_BG_VIDEOS[0]}
-            autoPlay
-            loop
-            muted
-            playsInline
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              objectPosition: 'center center',
-              display: 'block',
-              filter: 'contrast(1.06) saturate(1.1) brightness(0.95)',
-            }}
-          />
-        </div>
-
-        {/* Middle Column (exact container width): pin.it/28UkiLbDP */}
-        <div
+        <video
+          src="/videos/contact-bg.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
           style={{
-            position: 'relative',
-            width: '100%',
-            height: '100%',
-            overflow: 'hidden',
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            width: '100vh',
+            height: '100vw',
+            minWidth: '100vh',
+            minHeight: '100vw',
+            objectFit: 'cover',
+            objectPosition: 'center center',
+            transform: 'translate(-50%, -50%) rotate(-90deg)',
+            filter: 'contrast(1.06) saturate(1.08) brightness(0.92)',
+            display: 'block',
           }}
-        >
-          <video
-            src={CONTACT_BG_VIDEOS[1]}
-            autoPlay
-            loop
-            muted
-            playsInline
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              objectPosition: 'center center',
-              display: 'block',
-              filter: 'contrast(1.06) saturate(1.1) brightness(0.92)',
-            }}
-          />
-        </div>
-
-        {/* Right Gutter (1): pin.it/77g4zcT5G mirrored cleanly outside the cards */}
-        <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
-          <video
-            src={CONTACT_BG_VIDEOS[0]}
-            autoPlay
-            loop
-            muted
-            playsInline
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              objectPosition: 'center center',
-              display: 'block',
-              transform: 'scaleX(-1)',
-              filter: 'contrast(1.06) saturate(1.1) brightness(0.95)',
-            }}
-          />
-        </div>
-
+        />
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            zIndex: 2,
             background:
-              'linear-gradient(180deg, rgba(6, 10, 20, 0.2) 0%, rgba(6, 10, 20, 0.12) 50%, rgba(6, 10, 20, 0.28) 100%)',
+              'linear-gradient(180deg, rgba(6, 10, 20, 0.28) 0%, rgba(6, 10, 20, 0.18) 50%, rgba(6, 10, 20, 0.36) 100%)',
           }}
         />
       </div>
