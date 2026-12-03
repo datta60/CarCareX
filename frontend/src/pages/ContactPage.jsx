@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
+import Logo from '../components/Logo';
 
 export const ContactPage = ({ onNavigate, showToast }) => {
   const { user } = useAuth();
@@ -34,27 +35,124 @@ export const ContactPage = ({ onNavigate, showToast }) => {
     <div className="container" style={{ paddingBottom: '60px', position: 'relative' }}>
       <FullPageAutomotiveBackground />
 
-      {/* Fixed Workshop Signboard Banner */}
+      {/* Fixed HD Glassmorphism Workshop Signboard */}
       <div
         className="glass-card"
         style={{
-          padding: '8px',
+          padding: '22px 28px',
           marginBottom: '20px',
-          borderColor: 'rgba(217, 164, 65, 0.45)',
-          overflow: 'hidden',
+          background:
+            'linear-gradient(135deg, rgba(10, 18, 34, 0.72) 0%, rgba(16, 30, 56, 0.6) 52%, rgba(9, 16, 30, 0.76) 100%)',
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
+          border: '1px solid rgba(217, 164, 65, 0.45)',
+          boxShadow: '0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '22px',
         }}
       >
-        <img
-          src="/images/speed-auto-care-signboard.jpg"
-          alt="Speed Auto Care — Hybrid Expert Signboard, House No-2542, 100 Feet Road, Notun Bazar, Dhaka-1212"
+        {/* Left: Logo + Hybrid Expert */}
+        <div
           style={{
-            width: '100%',
-            height: 'auto',
-            display: 'block',
-            borderRadius: '10px',
-            objectFit: 'contain',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '8px',
+            minWidth: '175px',
           }}
-        />
+        >
+          <Logo size="lg" />
+          <span
+            style={{
+              fontSize: '0.92rem',
+              fontWeight: 800,
+              letterSpacing: '0.04em',
+              color: '#f87171',
+              textShadow: '0 1px 8px rgba(248, 113, 113, 0.35)',
+            }}
+          >
+            Hybrid Expert
+          </span>
+        </div>
+
+        {/* Diagonal Accent Divider */}
+        <div
+          aria-hidden="true"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px',
+            height: '86px',
+            transform: 'skewX(-18deg)',
+          }}
+        >
+          <span style={{ width: '3px', height: '100%', background: '#ef4444', borderRadius: '999px' }} />
+          <span style={{ width: '3px', height: '100%', background: '#22c55e', borderRadius: '999px' }} />
+        </div>
+
+        {/* Right: Crisp HD Title + Address + Contact */}
+        <div style={{ flex: '1 1 420px', textAlign: 'center' }}>
+          <div
+            style={{
+              fontFamily: 'var(--font-headings)',
+              fontSize: 'clamp(1.85rem, 3.6vw, 3rem)',
+              fontWeight: 900,
+              letterSpacing: '0.05em',
+              lineHeight: 1.08,
+              background: 'linear-gradient(180deg, #ffffff 0%, #93c5fd 45%, #38bdf8 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              filter: 'drop-shadow(0 3px 10px rgba(56, 189, 248, 0.32))',
+              marginBottom: '10px',
+            }}
+          >
+            SPEED AUTO CARE
+          </div>
+          <div
+            style={{
+              color: '#f8fafc',
+              fontSize: '0.96rem',
+              fontWeight: 700,
+              letterSpacing: '0.01em',
+              lineHeight: 1.5,
+            }}
+          >
+            House No-2542, 100 Feet Road, Madani Avenue, Notun Bazar, Vatara, Dhaka-1212
+          </div>
+          <div
+            style={{
+              color: '#cbd5e1',
+              fontSize: '0.92rem',
+              fontWeight: 700,
+              marginTop: '4px',
+              display: 'flex',
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              gap: '14px',
+            }}
+          >
+            <span>
+              Contact:{' '}
+              <a href="tel:+8801316992803" style={{ color: '#f2b84b', textDecoration: 'none' }}>
+                +88 01316-992803
+              </a>
+            </span>
+            <span>
+              Web:{' '}
+              <a
+                href="https://speedautocarebd.com"
+                target="_blank"
+                rel="noreferrer"
+                style={{ color: '#38bdf8', textDecoration: 'none' }}
+              >
+                https://speedautocarebd.com
+              </a>
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Hero Header */}
