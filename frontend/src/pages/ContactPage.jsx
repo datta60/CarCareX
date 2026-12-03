@@ -80,11 +80,11 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           background: '#050811',
           pointerEvents: 'none',
           display: 'grid',
-          gridTemplateColumns: '1fr 1.8fr 1fr',
+          gridTemplateColumns: '1fr min(1200px, 100vw) 1fr',
           gap: 0,
         }}
       >
-        {/* Left Panel (1): pin.it/77g4zcT5G */}
+        {/* Left Gutter (1): pin.it/77g4zcT5G framed cleanly outside the cards */}
         <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
           <video
             src={CONTACT_BG_VIDEOS[0]}
@@ -96,23 +96,20 @@ export const ContactPage = ({ onNavigate, showToast }) => {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
+              objectPosition: 'center center',
               display: 'block',
               filter: 'contrast(1.06) saturate(1.1) brightness(0.95)',
             }}
           />
         </div>
 
-        {/* Middle Panel: pin.it/28UkiLbDP with soft feathered edges so it blends seamlessly */}
+        {/* Middle Column (exact container width): pin.it/28UkiLbDP */}
         <div
           style={{
             position: 'relative',
-            width: '112%',
-            marginLeft: '-6%',
+            width: '100%',
             height: '100%',
             overflow: 'hidden',
-            zIndex: 1,
-            WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%)',
-            maskImage: 'linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%)',
           }}
         >
           <video
@@ -125,13 +122,14 @@ export const ContactPage = ({ onNavigate, showToast }) => {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
+              objectPosition: 'center center',
               display: 'block',
-              filter: 'contrast(1.06) saturate(1.1) brightness(0.95)',
+              filter: 'contrast(1.06) saturate(1.1) brightness(0.92)',
             }}
           />
         </div>
 
-        {/* Right Panel (1): pin.it/77g4zcT5G mirrored for seamless symmetry */}
+        {/* Right Gutter (1): pin.it/77g4zcT5G mirrored cleanly outside the cards */}
         <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
           <video
             src={CONTACT_BG_VIDEOS[0]}
@@ -143,6 +141,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
+              objectPosition: 'center center',
               display: 'block',
               transform: 'scaleX(-1)',
               filter: 'contrast(1.06) saturate(1.1) brightness(0.95)',
@@ -156,7 +155,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             inset: 0,
             zIndex: 2,
             background:
-              'linear-gradient(180deg, rgba(6, 10, 20, 0.22) 0%, rgba(6, 10, 20, 0.14) 50%, rgba(6, 10, 20, 0.3) 100%)',
+              'linear-gradient(180deg, rgba(6, 10, 20, 0.2) 0%, rgba(6, 10, 20, 0.12) 50%, rgba(6, 10, 20, 0.28) 100%)',
           }}
         />
       </div>
