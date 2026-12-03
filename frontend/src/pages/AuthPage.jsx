@@ -363,13 +363,19 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
           <div className="auth-left-social-stack">
             <a
               href="tel:+8801316992803"
-              className="auth-hero-call-btn"
+              className="auth-hero-call-btn is-lottie-call"
               aria-label="Call Speed Auto Care +880 1316-992803"
             >
-              <span className="auth-call-icon" aria-hidden="true">
-                <i className="fa-solid fa-phone-volume"></i>
+              <span className="auth-call-pill-bg" aria-hidden="true">
+                <span className="auth-call-arrow-dot">
+                  <i className="fa-solid fa-arrow-right"></i>
+                </span>
+                <span className="auth-call-ring-badge">
+                  <i className="fa-solid fa-phone-volume"></i>
+                  <span className="auth-call-number-active">+880 1316-992803</span>
+                </span>
               </span>
-              <span>Call +880 1316-992803</span>
+              <span className="auth-call-rest-label">Call +880 1316-992803</span>
             </a>
             <a
               href="https://www.facebook.com/speedautocare.SAC"
