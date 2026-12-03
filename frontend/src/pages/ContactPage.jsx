@@ -281,7 +281,17 @@ export const ContactPage = ({ onNavigate, showToast }) => {
       </div>
 
       {/* Hero Header */}
-      <div className="glass-card" style={{ marginBottom: '20px', padding: '22px 24px', borderColor: 'rgba(217, 164, 65, 0.32)' }}>
+      <div
+        className="glass-card"
+        style={{
+          marginBottom: '20px',
+          padding: '22px 24px',
+          background: 'rgba(10, 16, 30, 0.72)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          borderColor: 'rgba(217, 164, 65, 0.32)',
+        }}
+      >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <span
@@ -488,7 +498,15 @@ export const ContactPage = ({ onNavigate, showToast }) => {
         }}
       >
         {/* Left: Leave a Message */}
-        <div className="glass-card" style={{ padding: '22px' }}>
+        <div
+          className="glass-card"
+          style={{
+            padding: '22px',
+            background: 'rgba(10, 16, 30, 0.72)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+          }}
+        >
           <h2 className="section-title" style={{ marginBottom: '4px' }}>
             <i className="fa-solid fa-paper-plane" style={{ color: 'var(--color-gold)' }}></i>{' '}
             {t('Leave a Message', 'বার্তা পাঠান')}
