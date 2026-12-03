@@ -245,30 +245,56 @@ export const ContactPage = ({ onNavigate, showToast }) => {
         }}
       >
         {/* 1. Phone & WhatsApp Card */}
-        <a
-          href="tel:+8801316992803"
-          className="glass-card contact-gloss-card is-phone"
-          style={{ textDecoration: 'none' }}
-        >
-          <img
-            src="/images/email-card-bg.gif"
-            alt=""
+        <div className="glass-card contact-gloss-card is-phone">
+          <video
+            src="/videos/phone-card-bg.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
             aria-hidden="true"
             className="contact-gloss-bg-media"
           />
           <div className="contact-gloss-scrim" aria-hidden="true" />
           <div className="contact-gloss-content">
-            <div className="contact-gloss-icon-badge is-phone" aria-hidden="true">
-              <i className="fa-brands fa-whatsapp"></i>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+              <a
+                href="tel:+8801316992803"
+                className="contact-gloss-icon-badge"
+                style={{
+                  marginBottom: 0,
+                  color: '#38bdf8',
+                  background: 'rgba(56, 189, 248, 0.16)',
+                  borderColor: 'rgba(56, 189, 248, 0.45)',
+                  textDecoration: 'none',
+                }}
+                aria-label="Call +880 1316-992803"
+              >
+                <i className="fa-solid fa-phone-volume"></i>
+              </a>
+              <a
+                href="https://wa.me/8801316992803"
+                target="_blank"
+                rel="noreferrer"
+                className="contact-gloss-icon-badge is-phone"
+                style={{ marginBottom: 0, textDecoration: 'none' }}
+                aria-label="Chat on WhatsApp"
+              >
+                <i className="fa-brands fa-whatsapp"></i>
+              </a>
             </div>
             <div className="contact-gloss-kicker">
               {t('Phone & WhatsApp', 'ফোন ও হোয়াটসঅ্যাপ')}
             </div>
-            <div className="contact-gloss-value">
+            <a
+              href="tel:+8801316992803"
+              className="contact-gloss-value"
+              style={{ display: 'block', textDecoration: 'none' }}
+            >
               +880 1316-992803
-            </div>
+            </a>
           </div>
-        </a>
+        </div>
 
         {/* 2. Email Address Card */}
         <a
