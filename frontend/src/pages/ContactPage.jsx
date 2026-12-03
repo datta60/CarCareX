@@ -355,18 +355,56 @@ export const ContactPage = ({ onNavigate, showToast }) => {
         </div>
 
         {/* Right: Our Location & Social Links */}
-        <div className="glass-card" style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div>
+        <div
+          className="glass-card"
+          style={{
+            position: 'relative',
+            overflow: 'hidden',
+            padding: '22px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+          }}
+        >
+          <video
+            src="/videos/location-card-bg.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              opacity: 0.45,
+              pointerEvents: 'none',
+              zIndex: 0,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'linear-gradient(180deg, rgba(8, 14, 28, 0.72) 0%, rgba(8, 14, 28, 0.56) 55%, rgba(8, 14, 28, 0.78) 100%)',
+              pointerEvents: 'none',
+              zIndex: 1,
+            }}
+          />
+          <div style={{ position: 'relative', zIndex: 2 }}>
             <h2 className="section-title" style={{ marginBottom: '4px' }}>
               <i className="fa-solid fa-map-location-dot" style={{ color: '#34d399' }}></i>{' '}
               {t('Our Location', 'আমাদের অবস্থান')}
             </h2>
-            <p style={{ fontSize: '0.84rem', color: 'var(--color-muted)', margin: 0 }}>
+            <p style={{ fontSize: '0.84rem', color: '#e2e8f0', margin: 0 }}>
               100 Feet Road, Madani Avenue, Notunbazar, Vatara, Dhaka 1212
             </p>
           </div>
 
-          <div style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.14)', height: '250px' }}>
+          <div style={{ position: 'relative', zIndex: 2, borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.14)', height: '250px' }}>
             <iframe
               title="Speed Auto Care Location"
               src="https://www.google.com/maps?q=Speed+Auto+Care+100+Feet+Road+Notunbazar+Dhaka&output=embed"
@@ -378,7 +416,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             />
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ position: 'relative', zIndex: 2, display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <a
               href="https://maps.app.goo.gl/TDaGQhD7R8XvYNnCA"
               target="_blank"
