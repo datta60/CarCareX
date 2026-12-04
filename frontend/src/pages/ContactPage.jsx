@@ -268,15 +268,6 @@ export const ContactPage = ({ onNavigate, showToast }) => {
       >
         {/* 1. Phone & WhatsApp Card */}
         <div className="glass-card contact-gloss-card is-phone">
-          <video
-            src="/videos/phone-card-bg.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            aria-hidden="true"
-            className="contact-gloss-bg-media"
-          />
           <div className="contact-gloss-scrim" aria-hidden="true" />
           <div className="contact-gloss-content">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
@@ -324,12 +315,6 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           className="glass-card contact-gloss-card is-email"
           style={{ textDecoration: 'none' }}
         >
-          <img
-            src="/images/email-card-bg.gif"
-            alt=""
-            aria-hidden="true"
-            className="contact-gloss-bg-media"
-          />
           <div className="contact-gloss-scrim" aria-hidden="true" />
           <div className="contact-gloss-content">
             <div className="contact-gloss-icon-badge is-email" aria-hidden="true">
@@ -377,14 +362,8 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           </div>
         </a>
 
-        {/* 4. Working Hours Card (with blinking neon light) */}
+        {/* 4. Working Hours Card */}
         <div className="glass-card contact-gloss-card is-hours">
-          <img
-            src="/images/hours-card-bg.jpg"
-            alt=""
-            aria-hidden="true"
-            className="contact-gloss-bg-media is-hours-blink-img"
-          />
           <div className="contact-gloss-hours-blink-glow" aria-hidden="true" />
           <div className="contact-gloss-scrim" aria-hidden="true" />
           <div className="contact-gloss-content">
@@ -541,40 +520,14 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             position: 'relative',
             overflow: 'hidden',
             padding: '22px',
-            background: 'rgba(10, 16, 30, 0.26)',
+            background: 'rgba(10, 16, 30, 0.72)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
             display: 'flex',
             flexDirection: 'column',
             gap: '14px',
           }}
         >
-          <video
-            src="/videos/location-card-bg.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              opacity: 0.85,
-              pointerEvents: 'none',
-              zIndex: 0,
-            }}
-          />
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'linear-gradient(180deg, rgba(8, 14, 28, 0.34) 0%, rgba(8, 14, 28, 0.18) 50%, rgba(8, 14, 28, 0.38) 100%)',
-              pointerEvents: 'none',
-              zIndex: 1,
-            }}
-          />
           <div style={{ position: 'relative', zIndex: 2 }}>
             <h2 className="section-title" style={{ marginBottom: '4px' }}>
               <i className="fa-solid fa-map-location-dot" style={{ color: '#34d399' }}></i>{' '}
