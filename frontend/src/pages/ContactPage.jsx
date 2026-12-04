@@ -2,9 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import API from '../api/client';
-import Logo from '../components/Logo';
 
-export const ContactPage = ({ onNavigate, showToast }) => {
+export const ContactPage = ({ showToast }) => {
   const { user } = useAuth();
   const { t } = useLanguage();
 
@@ -80,126 +79,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
         }}
       />
 
-      {/* Fixed HD Mint-Green Glassmorphism Workshop Signboard */}
-      <div
-        className="glass-card"
-        style={{
-          padding: '22px 28px',
-          marginBottom: '20px',
-          background:
-            'linear-gradient(135deg, rgba(196, 228, 192, 0.88) 0%, rgba(222, 242, 218, 0.9) 52%, rgba(188, 223, 185, 0.88) 100%)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          border: '1px solid rgba(255, 255, 255, 0.55)',
-          boxShadow: '0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '22px',
-        }}
-      >
-        {/* Left: Logo + Hybrid Expert */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '6px',
-            minWidth: '175px',
-          }}
-        >
-          <div style={{ filter: 'drop-shadow(0 1px 2px rgba(15, 23, 42, 0.65))' }}>
-            <Logo size="lg" />
-          </div>
-          <span
-            style={{
-              fontSize: '0.96rem',
-              fontWeight: 900,
-              letterSpacing: '0.03em',
-              color: '#b91c1c',
-            }}
-          >
-            Hybrid Expert
-          </span>
-        </div>
-
-        {/* Diagonal Accent Divider */}
-        <div
-          aria-hidden="true"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '5px',
-            height: '86px',
-            transform: 'skewX(-18deg)',
-          }}
-        >
-          <span style={{ width: '3px', height: '100%', background: '#b91c1c', borderRadius: '999px' }} />
-          <span style={{ width: '3px', height: '100%', background: '#15803d', borderRadius: '999px' }} />
-        </div>
-
-        {/* Right: Crisp HD Title + Address + Contact */}
-        <div style={{ flex: '1 1 420px', textAlign: 'center' }}>
-          <div
-            style={{
-              fontFamily: 'var(--font-headings)',
-              fontSize: 'clamp(1.9rem, 3.7vw, 3.05rem)',
-              fontWeight: 900,
-              letterSpacing: '0.05em',
-              lineHeight: 1.08,
-              color: '#0c4da2',
-              textShadow: '0 2px 0 rgba(7, 36, 82, 0.25), 0 4px 12px rgba(12, 77, 162, 0.18)',
-              marginBottom: '10px',
-            }}
-          >
-            SPEED AUTO CARE
-          </div>
-          <div
-            style={{
-              color: '#0f172a',
-              fontSize: '0.98rem',
-              fontWeight: 800,
-              letterSpacing: '0.01em',
-              lineHeight: 1.5,
-            }}
-          >
-            House No-2542, 100 Feet Road, Madani Avenue, Notun Bazar, Vatara, Dhaka-1212
-          </div>
-          <div
-            style={{
-              color: '#0f172a',
-              fontSize: '0.94rem',
-              fontWeight: 800,
-              marginTop: '4px',
-              display: 'flex',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              gap: '14px',
-            }}
-          >
-            <span>
-              Contact:{' '}
-              <a href="tel:+8801316992803" style={{ color: '#0f172a', textDecoration: 'none' }}>
-                +88 01316-992803
-              </a>
-            </span>
-            <span>
-              Web:{' '}
-              <a
-                href="https://speedautocarebd.com"
-                target="_blank"
-                rel="noreferrer"
-                style={{ color: '#0c4da2', textDecoration: 'none' }}
-              >
-                https://speedautocarebd.com
-              </a>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Hero Header */}
+      {/* Centered Simple Hero Header */}
       <div
         className="glass-card"
         style={{
@@ -209,52 +89,35 @@ export const ContactPage = ({ onNavigate, showToast }) => {
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           borderColor: 'rgba(217, 164, 65, 0.32)',
+          textAlign: 'center',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
-            <span
-              style={{
-                display: 'inline-block',
-                fontSize: '0.68rem',
-                fontWeight: 800,
-                letterSpacing: '0.09em',
-                textTransform: 'uppercase',
-                color: '#38bdf8',
-                background: 'rgba(14, 165, 233, 0.14)',
-                border: '1px solid rgba(56, 189, 248, 0.35)',
-                padding: '4px 10px',
-                borderRadius: '999px',
-                marginBottom: '10px',
-              }}
-            >
-              {t('HYBRID & EV SPECIALISTS • NOTUNBAZAR, DHAKA', 'হাইব্রিড ও ইভি স্পেশালিস্ট • নুতনবাজার, ঢাকা')}
-            </span>
-            <h1 style={{ margin: '0 0 6px', fontSize: '1.75rem', fontWeight: 800, color: '#ffffff' }}>
-              {t('Contact Speed Auto Care', 'স্পিড অটো কেয়ারের সাথে যোগাযোগ')}
-            </h1>
-            <p style={{ margin: 0, color: 'var(--color-muted)', fontSize: '0.94rem' }}>
-              {t(
-                'Call, message, or drop by the workshop in Notunbazar. Dealer-level diagnosis & honest pricing since 2017.',
-                'ফোন করুন, মেসেজ দিন অথবা নুতনবাজারের ওয়ার্কশপে সরাসরি চলে আসুন।'
-              )}
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <a href="tel:+8801316992803" className="btn btn-primary">
-              <i className="fa-solid fa-phone-volume"></i> +880 1316-992803
-            </a>
-            <a
-              href="https://wa.me/8801316992803"
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-secondary"
-              style={{ borderColor: 'rgba(37, 211, 102, 0.5)', color: '#4ade80' }}
-            >
-              <i className="fa-brands fa-whatsapp"></i> {t('Chat on WhatsApp', 'হোয়াটসঅ্যাপ চ্যাট')}
-            </a>
-          </div>
-        </div>
+        <h1 style={{ margin: '0 0 10px', fontSize: '1.75rem', fontWeight: 800, color: '#ffffff' }}>
+          {t('Contact Speed Auto Care', 'স্পিড অটো কেয়ারের সাথে যোগাযোগ')}
+        </h1>
+        <span
+          style={{
+            display: 'inline-block',
+            fontSize: '0.68rem',
+            fontWeight: 800,
+            letterSpacing: '0.09em',
+            textTransform: 'uppercase',
+            color: '#38bdf8',
+            background: 'rgba(14, 165, 233, 0.14)',
+            border: '1px solid rgba(56, 189, 248, 0.35)',
+            padding: '4px 12px',
+            borderRadius: '999px',
+            marginBottom: '10px',
+          }}
+        >
+          {t('HYBRID & EV SPECIALISTS • NOTUNBAZAR, DHAKA', 'হাইব্রিড ও ইভি স্পেশালিস্ট • নুতনবাজার, ঢাকা')}
+        </span>
+        <p style={{ margin: 0, color: 'var(--color-muted)', fontSize: '0.94rem' }}>
+          {t(
+            'Call, message, or drop by the workshop in Notunbazar.',
+            'ফোন করুন, মেসেজ দিন অথবা নুতনবাজারের ওয়ার্কশপে সরাসরি চলে আসুন।'
+          )}
+        </p>
       </div>
 
       {/* 4 Glossy Glass Contact Info Cards */}
@@ -477,7 +340,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
               />
             </div>
 
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginTop: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
               <button
                 type="submit"
                 disabled={sendPhase !== 'idle'}
@@ -505,9 +368,6 @@ export const ContactPage = ({ onNavigate, showToast }) => {
                     {t('Message sent', 'বার্তা পাঠানো হয়েছে')}
                   </span>
                 </span>
-              </button>
-              <button type="button" className="btn btn-secondary" onClick={() => onNavigate('/messages')}>
-                <i className="fa-solid fa-comments"></i> {t('Open Portal Chat', 'পোর্টাল চ্যাট খুলুন')}
               </button>
             </div>
           </form>
@@ -550,7 +410,7 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             />
           </div>
 
-          <div style={{ position: 'relative', zIndex: 2, display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'center' }}>
             <a
               href="https://maps.app.goo.gl/TDaGQhD7R8XvYNnCA"
               target="_blank"
@@ -559,25 +419,6 @@ export const ContactPage = ({ onNavigate, showToast }) => {
             >
               <i className="fa-solid fa-diamond-turn-right"></i> {t('Open in Google Maps', 'গুগল ম্যাপে দেখুন')}
             </a>
-            <a
-              href="https://www.facebook.com/speedautocare.SAC"
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-secondary btn-sm"
-            >
-              <i className="fa-brands fa-facebook" style={{ color: '#1877f2' }}></i> Facebook
-            </a>
-            <a
-              href="https://youtube.com/@speedautocare-r9d"
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-secondary btn-sm"
-            >
-              <i className="fa-brands fa-youtube" style={{ color: '#ff0000' }}></i> YouTube
-            </a>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => onNavigate('/services')}>
-              <i className="fa-solid fa-calendar-check" style={{ color: 'var(--color-gold)' }}></i> {t('Book Service', 'সার্ভিস বুক করুন')}
-            </button>
           </div>
         </div>
       </div>
