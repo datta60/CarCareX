@@ -13,15 +13,15 @@ const ADMIN_BG_MEDIA = [
 export const AdminDashboard = ({ showToast }) => {
   const { user } = useAuth();
   const { t } = useLanguage();
-  const [users, setUsers] = useState([]);
-  const [appointments, setAppointments] = useState([]);
-  const [stats, setStats] = useState({ totalUsers: 0, totalVehicles: 0, totalAppointments: 0, completedAppointments: 0 });
+  const [users, setUsers] = useState(() => API.getCached('admin_users') || []);
+  const [appointments, setAppointments] = useState(() => API.getCached('admin_appointments') || []);
+  const [stats, setStats] = useState(() => API.getCached('admin_stats') || { totalUsers: 0, totalVehicles: 0, totalAppointments: 0, completedAppointments: 0 });
   const [apiHealthy, setApiHealthy] = useState(true);
   const [lastSyncAt, setLastSyncAt] = useState(() => new Date());
   const [filterRole, setFilterRole] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [userSearch, setUserSearch] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !(API.getCached('admin_users') || API.getCached('admin_stats')));
 
   // Delete modal state
   const [userToDelete, setUserToDelete] = useState(null);
@@ -72,7 +72,8 @@ export const AdminDashboard = ({ showToast }) => {
   }, []);
 
   const fetchData = async (isInitial = false) => {
-    if (isInitial) setLoading(true);
+    const hasCache = Boolean(API.getCached('admin_users') || API.getCached('admin_stats'));
+    if (isInitial && !hasCache) setLoading(true);
     try {
       const [usersRes, statsRes, apptsRes] = await Promise.allSettled([
         API.get('/users'),
@@ -89,18 +90,21 @@ export const AdminDashboard = ({ showToast }) => {
 
       if (usersRes.status === 'fulfilled' && Array.isArray(usersRes.value)) {
         setUsers(usersRes.value);
+        API.setCached('admin_users', usersRes.value);
       }
 
       if (statsRes.status === 'fulfilled' && statsRes.value) {
         setStats(statsRes.value);
+        API.setCached('admin_stats', statsRes.value);
       }
 
       if (apptsRes.status === 'fulfilled' && Array.isArray(apptsRes.value)) {
         setAppointments(apptsRes.value);
+        API.setCached('admin_appointments', apptsRes.value);
       }
     } catch (err) {
       setApiHealthy(false);
-      if (isInitial) {
+      if (isInitial && !hasCache) {
         showToast?.(err.message || 'Failed to load users', 'error');
       }
     } finally {

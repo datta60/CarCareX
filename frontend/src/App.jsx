@@ -7,15 +7,25 @@ import Chatbot from './components/Chatbot';
 import Toast from './components/Toast';
 
 const AuthPage = lazy(() => import('./pages/AuthPage'));
-const OwnerDashboard = lazy(() => import('./pages/OwnerDashboard'));
-const CenterDashboard = lazy(() => import('./pages/CenterDashboard'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const MessagesPage = lazy(() => import('./pages/MessagesPage'));
-const ServicesPricingPage = lazy(() => import('./pages/ServicesPricingPage'));
-const OffersPage = lazy(() => import('./pages/OffersPage'));
-const PartsPage = lazy(() => import('./pages/PartsPage'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
+const loadOwnerDashboard = () => import('./pages/OwnerDashboard');
+const loadCenterDashboard = () => import('./pages/CenterDashboard');
+const loadAdminDashboard = () => import('./pages/AdminDashboard');
+const loadMessagesPage = () => import('./pages/MessagesPage');
+const loadServicesPage = () => import('./pages/ServicesPricingPage');
+const loadOffersPage = () => import('./pages/OffersPage');
+const loadPartsPage = () => import('./pages/PartsPage');
+const loadAboutPage = () => import('./pages/AboutPage');
+const loadContactPage = () => import('./pages/ContactPage');
+
+const OwnerDashboard = lazy(loadOwnerDashboard);
+const CenterDashboard = lazy(loadCenterDashboard);
+const AdminDashboard = lazy(loadAdminDashboard);
+const MessagesPage = lazy(loadMessagesPage);
+const ServicesPricingPage = lazy(loadServicesPage);
+const OffersPage = lazy(loadOffersPage);
+const PartsPage = lazy(loadPartsPage);
+const AboutPage = lazy(loadAboutPage);
+const ContactPage = lazy(loadContactPage);
 
 const PageLoaderFallback = () => (
   <div
@@ -69,6 +79,29 @@ function AppContent() {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  // Preload authenticated route chunks in background so tab switching is instant
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const timer = setTimeout(() => {
+      const roleLoader =
+        user?.role === 'admin'
+          ? loadAdminDashboard
+          : user?.role === 'center'
+            ? loadCenterDashboard
+            : loadOwnerDashboard;
+      Promise.allSettled([
+        roleLoader(),
+        loadServicesPage(),
+        loadOffersPage(),
+        loadPartsPage(),
+        loadAboutPage(),
+        loadContactPage(),
+        loadMessagesPage(),
+      ]);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, user?.role]);
 
   const navigateTo = (path) => {
     window.location.hash = `#${path}`;

@@ -11,11 +11,11 @@ import { DEFAULT_VEHICLE_CATEGORIES, DEFAULT_VEHICLE_CATALOGUE, DEFAULT_SERVICE_
 export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onClearPreselectedBooking }) => {
   const { user, updateUser, unreadCount } = useAuth();
   const { t } = useLanguage();
-  const [vehicles, setVehicles] = useState([]);
-  const [appointments, setAppointments] = useState([]);
-  const [invoices, setInvoices] = useState([]);
-  const [alerts, setAlerts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [vehicles, setVehicles] = useState(() => API.getCached('owner_vehicles') || []);
+  const [appointments, setAppointments] = useState(() => API.getCached('owner_appointments') || []);
+  const [invoices, setInvoices] = useState(() => API.getCached('owner_invoices') || []);
+  const [alerts, setAlerts] = useState(() => API.getCached('owner_alerts') || []);
+  const [loading, setLoading] = useState(() => !(API.getCached('owner_vehicles') || API.getCached('owner_appointments')));
   const [fetchError, setFetchError] = useState(false);
   const [modalType, setModalType] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -229,18 +229,22 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
       ]);
       if (aRes.status === 'fulfilled' && Array.isArray(aRes.value)) {
         setAppointments(aRes.value);
+        API.setCached('owner_appointments', aRes.value);
       }
       if (alRes.status === 'fulfilled' && Array.isArray(alRes.value)) {
         setAlerts(alRes.value);
+        API.setCached('owner_alerts', alRes.value);
       }
       if (invRes.status === 'fulfilled' && Array.isArray(invRes.value)) {
         setInvoices(invRes.value);
+        API.setCached('owner_invoices', invRes.value);
       }
     } catch (_) {}
   };
 
   const fetchDashboardData = async () => {
-    setLoading(true);
+    const hasCache = Boolean(API.getCached('owner_vehicles') || API.getCached('owner_appointments'));
+    if (!hasCache) setLoading(true);
     setFetchError(false);
     try {
       const [vRes, aRes, alRes, invRes] = await Promise.allSettled([
@@ -252,24 +256,30 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
 
       if (vRes.status === 'fulfilled' && Array.isArray(vRes.value)) {
         setVehicles(vRes.value);
-      } else {
+        API.setCached('owner_vehicles', vRes.value);
+      } else if (!hasCache) {
         setFetchError(true);
       }
 
       if (aRes.status === 'fulfilled' && Array.isArray(aRes.value)) {
         setAppointments(aRes.value);
+        API.setCached('owner_appointments', aRes.value);
       }
 
       if (alRes.status === 'fulfilled' && Array.isArray(alRes.value)) {
         setAlerts(alRes.value);
+        API.setCached('owner_alerts', alRes.value);
       }
 
       if (invRes.status === 'fulfilled' && Array.isArray(invRes.value)) {
         setInvoices(invRes.value);
+        API.setCached('owner_invoices', invRes.value);
       }
     } catch {
-      setFetchError(true);
-      showToast?.('Could not load dashboard data', 'error');
+      if (!hasCache) {
+        setFetchError(true);
+        showToast?.('Could not load dashboard data', 'error');
+      }
     } finally {
       setLoading(false);
     }

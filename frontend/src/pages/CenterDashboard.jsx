@@ -16,9 +16,9 @@ const getNextStage = (current) => {
 
 export const CenterDashboard = ({ onNavigate, showToast }) => {
   const { user } = useAuth();
-  const [appointments, setAppointments] = useState([]);
-  const [alerts, setAlerts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [appointments, setAppointments] = useState(() => API.getCached('center_appointments') || []);
+  const [alerts, setAlerts] = useState(() => API.getCached('center_alerts') || []);
+  const [loading, setLoading] = useState(() => !(API.getCached('center_appointments') || API.getCached('center_alerts')));
   const [activeAppt, setActiveAppt] = useState(null);
   const [activeAlert, setActiveAlert] = useState(null);
   const [modalType, setModalType] = useState(null);
@@ -93,18 +93,23 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       ]);
       if (apptsRes.status === 'fulfilled' && Array.isArray(apptsRes.value)) {
         setAppointments(apptsRes.value);
+        API.setCached('center_appointments', apptsRes.value);
       }
       if (alertsRes.status === 'fulfilled' && Array.isArray(alertsRes.value)) {
         setAlerts(alertsRes.value);
+        API.setCached('center_alerts', alertsRes.value);
       }
       if (invRes.status === 'fulfilled' && Array.isArray(invRes.value)) {
-        setInvoicesByAppt(mapInvoicesByAppt(invRes.value));
+        const mapped = mapInvoicesByAppt(invRes.value);
+        setInvoicesByAppt(mapped);
+        API.setCached('center_invoices_map', mapped);
       }
     } catch (_) {}
   };
 
   const fetchQueueData = async () => {
-    setLoading(true);
+    const hasCache = Boolean(API.getCached('center_appointments') || API.getCached('center_alerts'));
+    if (!hasCache) setLoading(true);
     try {
       const [apptsRes, alertsRes, invRes] = await Promise.allSettled([
         API.get('/appointments'),
@@ -113,15 +118,19 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       ]);
       if (apptsRes.status === 'fulfilled' && Array.isArray(apptsRes.value)) {
         setAppointments(apptsRes.value);
+        API.setCached('center_appointments', apptsRes.value);
       }
       if (alertsRes.status === 'fulfilled' && Array.isArray(alertsRes.value)) {
         setAlerts(alertsRes.value);
+        API.setCached('center_alerts', alertsRes.value);
       }
       if (invRes.status === 'fulfilled' && Array.isArray(invRes.value)) {
-        setInvoicesByAppt(mapInvoicesByAppt(invRes.value));
+        const mapped = mapInvoicesByAppt(invRes.value);
+        setInvoicesByAppt(mapped);
+        API.setCached('center_invoices_map', mapped);
       }
     } catch {
-      showToast?.('Could not load workshop queue', 'error');
+      if (!hasCache) showToast?.('Could not load workshop queue', 'error');
     } finally {
       setLoading(false);
     }

@@ -25,8 +25,42 @@ const resolveApiBase = () => {
 };
 
 const API_BASE = resolveApiBase();
+const SWR_MEM_CACHE = new Map();
+
+const getCacheScope = () => {
+  try {
+    const raw = localStorage.getItem('carcarex_user');
+    if (!raw) return 'anon';
+    const parsed = JSON.parse(raw);
+    return String(parsed?.id || parsed?._id || 'anon');
+  } catch {
+    return 'anon';
+  }
+};
 
 export const API = {
+  getCached: (key) => {
+    const scoped = `${getCacheScope()}:${key}`;
+    if (SWR_MEM_CACHE.has(scoped)) return SWR_MEM_CACHE.get(scoped);
+    try {
+      const raw = sessionStorage.getItem(`ccx_swr_${scoped}`);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      SWR_MEM_CACHE.set(scoped, parsed);
+      return parsed;
+    } catch {
+      return null;
+    }
+  },
+
+  setCached: (key, value) => {
+    const scoped = `${getCacheScope()}:${key}`;
+    SWR_MEM_CACHE.set(scoped, value);
+    try {
+      sessionStorage.setItem(`ccx_swr_${scoped}`, JSON.stringify(value));
+    } catch {}
+  },
+
   // Save credentials
   setSession: (token, user) => {
     localStorage.setItem('carcarex_token', token);
@@ -35,6 +69,12 @@ export const API = {
 
   // Clear credentials
   clearSession: () => {
+    SWR_MEM_CACHE.clear();
+    try {
+      Object.keys(sessionStorage)
+        .filter((k) => k.startsWith('ccx_swr_'))
+        .forEach((k) => sessionStorage.removeItem(k));
+    } catch {}
     localStorage.removeItem('carcarex_token');
     localStorage.removeItem('carcarex_user');
   },

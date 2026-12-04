@@ -4,12 +4,15 @@ import API from '../api/client';
 
 export const MessagesPage = ({ showToast }) => {
   const { user, unreadCount, refreshUnread } = useAuth();
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(() => API.getCached('messages_active') || []);
   const [inputText, setInputText] = useState('');
   const [sending, setSending] = useState(false);
   // For technician: list of owner threads and selected thread
-  const [threads, setThreads] = useState([]);
-  const [selectedOwnerId, setSelectedOwnerId] = useState(null);
+  const [threads, setThreads] = useState(() => API.getCached('messages_threads') || []);
+  const [selectedOwnerId, setSelectedOwnerId] = useState(() => {
+    const cachedThreads = API.getCached('messages_threads');
+    return Array.isArray(cachedThreads) && cachedThreads.length > 0 ? cachedThreads[0].ownerId : null;
+  });
   const messagesEndRef = useRef(null);
   const pollingRef = useRef(null);
 
@@ -77,6 +80,7 @@ export const MessagesPage = ({ showToast }) => {
       const res = await API.get('/messages');
       if (Array.isArray(res)) {
         setMessages(res);
+        API.setCached('messages_active', res);
         if (user) {
           markAsRead(user.id || user._id, res);
         }
@@ -89,6 +93,7 @@ export const MessagesPage = ({ showToast }) => {
       const res = await API.get('/messages/threads');
       if (Array.isArray(res)) {
         setThreads(res);
+        API.setCached('messages_threads', res);
         if (res.length > 0 && !selectedOwnerId) {
           setSelectedOwnerId(res[0].ownerId);
         }
@@ -101,6 +106,7 @@ export const MessagesPage = ({ showToast }) => {
       const res = await API.get(`/messages/thread/${ownerId}`);
       if (Array.isArray(res)) {
         setMessages(res);
+        API.setCached(`messages_thread_${ownerId}`, res);
         markAsRead(ownerId, res);
       }
     } catch (_) {}

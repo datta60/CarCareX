@@ -158,7 +158,7 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
             muted
             loop
             playsInline
-            preload="auto"
+            preload="metadata"
             style={{ width: '100%', aspectRatio: '9 / 14', display: 'block', objectFit: 'cover' }}
           />
           <div className="parts-side-video-label">Special Discount</div>
@@ -175,7 +175,7 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
             muted
             loop
             playsInline
-            preload="auto"
+            preload="metadata"
             style={{ width: '100%', aspectRatio: '720 / 578', display: 'block', objectFit: 'cover' }}
           />
           <div className="parts-side-video-label">Up to 41% Off (TK)</div>

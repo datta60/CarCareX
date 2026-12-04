@@ -330,7 +330,7 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
                 muted
                 loop
                 playsInline
-                preload="auto"
+                preload="metadata"
               />
             </div>
             <div className="parts-side-video-label">{vid.label}</div>
@@ -350,7 +350,7 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
                 muted
                 loop
                 playsInline
-                preload="auto"
+                preload="metadata"
               />
             </div>
             <div className="parts-side-video-label">{vid.label}</div>

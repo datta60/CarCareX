@@ -67,48 +67,18 @@ export const ContactPage = ({ onNavigate, showToast }) => {
 
   return (
     <div className="container" style={{ paddingBottom: '60px', position: 'relative' }}>
-      {/* Dedicated Contact Page Fixed Landscape-Rotated Video Background (pin.it/7DYNL2ZsG) */}
+      {/* Clean Dark Gradient Background (no background video) */}
       <div
         aria-hidden="true"
         style={{
           position: 'fixed',
           inset: 0,
           zIndex: -1,
-          overflow: 'hidden',
-          background: '#050811',
           pointerEvents: 'none',
+          background:
+            'radial-gradient(circle at 18% 15%, rgba(217, 164, 65, 0.12), transparent 42%), radial-gradient(circle at 82% 22%, rgba(56, 189, 248, 0.1), transparent 45%), linear-gradient(180deg, #070b14 0%, #0b1222 52%, #060911 100%)',
         }}
-      >
-        <video
-          src="/videos/contact-bg.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          style={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            width: '100vh',
-            height: '100vw',
-            minWidth: '100vh',
-            minHeight: '100vw',
-            objectFit: 'cover',
-            objectPosition: 'center center',
-            transform: 'translate(-50%, -50%) rotate(-90deg)',
-            filter: 'contrast(1.06) saturate(1.08) brightness(0.92)',
-            display: 'block',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'linear-gradient(180deg, rgba(6, 10, 20, 0.28) 0%, rgba(6, 10, 20, 0.18) 50%, rgba(6, 10, 20, 0.36) 100%)',
-          }}
-        />
-      </div>
+      />
 
       {/* Fixed HD Mint-Green Glassmorphism Workshop Signboard */}
       <div

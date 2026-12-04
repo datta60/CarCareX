@@ -1,5 +1,6 @@
 const path = require('path');
 const express = require('express');
+const compression = require('compression');
 const cors = require('cors');
 const dotenv = require('dotenv');
 
@@ -17,6 +18,7 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 const app = express();
+app.use(compression());
 
 // Secure CORS Configuration
 const isProduction = process.env.NODE_ENV === 'production';
