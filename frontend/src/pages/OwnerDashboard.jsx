@@ -572,7 +572,6 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
           label={t('Registered Vehicles', 'নিবন্ধিত গাড়ি')}
           accentColor="#EAB308"
           cardTheme="gold"
-          bgImage="/images/owner-cards/registered-vehicles.jpg"
         />
         <StatCard
           icon="fa-screwdriver-wrench"
@@ -580,7 +579,6 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
           label={t('Active Services', 'চলমান সার্ভিস')}
           accentColor="#F97316"
           cardTheme="orange"
-          bgImage="/images/owner-cards/active-services.jpg"
         />
         <StatCard
           icon="fa-circle-check"
@@ -588,7 +586,6 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
           label={t('Completed Services', 'সম্পন্ন সার্ভিস')}
           accentColor="#3B82F6"
           cardTheme="blue"
-          bgImage="/images/owner-cards/completed-services.jpg"
         />
         <div
           onClick={() => setModalType('urgent-alerts')}
@@ -610,26 +607,6 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
             accentColor="#EF4444"
             cardTheme="red"
             className={hasUnreadUrgentAlerts ? 'is-alert-active' : 'is-alert-idle'}
-            rightMedia={
-              <div
-                className={`urgent-beacon-stage ${hasUnreadUrgentAlerts ? 'is-active' : 'is-paused'}`}
-                aria-hidden="true"
-              >
-                <div className="urgent-beacon-ambient" />
-                <img
-                  src="/images/owner-cards/urgent-beacon-static.jpg"
-                  alt=""
-                  className={`urgent-beacon-media is-static ${shouldPlayEmergencyBeacon ? 'is-hidden' : 'is-visible'}`}
-                />
-                {hasUnreadUrgentAlerts && (
-                  <img
-                    src="/videos/urgent-beacon.gif"
-                    alt=""
-                    className={`urgent-beacon-media is-live ${shouldPlayEmergencyBeacon ? 'is-visible' : 'is-hidden'}`}
-                  />
-                )}
-              </div>
-            }
           />
         </div>
       </div>

@@ -315,48 +315,8 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
   });
 
   return (
-    <div className="container parts-page-with-rails" style={{ paddingBottom: '0px', paddingTop: '16px', position: 'relative' }}>
+    <div className="container" style={{ paddingBottom: '0px', paddingTop: '16px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={PARTS_BG_MEDIA} overlayBackground={PARTS_DARK_OVERLAY} />
-
-      {/* Left Side 4 HD Looping Video Cards */}
-      <aside className="parts-side-video-rail left-rail" aria-hidden="true">
-        {LEFT_SIDE_VIDEOS.map((vid) => (
-          <div key={vid.videoSrc} className="parts-side-video-card">
-            <div className="parts-side-video-media">
-              <video
-                src={vid.videoSrc}
-                poster={vid.posterSrc}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              />
-            </div>
-            <div className="parts-side-video-label">{vid.label}</div>
-          </div>
-        ))}
-      </aside>
-
-      {/* Right Side 4 HD Looping Video Cards */}
-      <aside className="parts-side-video-rail right-rail" aria-hidden="true">
-        {RIGHT_SIDE_VIDEOS.map((vid) => (
-          <div key={vid.videoSrc} className="parts-side-video-card">
-            <div className="parts-side-video-media">
-              <video
-                src={vid.videoSrc}
-                poster={vid.posterSrc}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              />
-            </div>
-            <div className="parts-side-video-label">{vid.label}</div>
-          </div>
-        ))}
-      </aside>
 
       {/* Header Banner */}
       <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '20px', padding: '24px' }}>

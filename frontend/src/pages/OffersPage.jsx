@@ -145,42 +145,8 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
   };
 
   return (
-    <div className="container offers-page-with-rails" style={{ paddingBottom: '24px', paddingTop: '20px', position: 'relative' }}>
+    <div className="container" style={{ paddingBottom: '24px', paddingTop: '20px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={OFFERS_BG_MEDIA} overlayBackground={OFFERS_DARK_OVERLAY} />
-
-      {/* Left Side Promo Card (Green Special Discount Video) */}
-      <aside className="offers-side-rail left-rail" aria-hidden="true">
-        <div className="offers-side-card">
-          <video
-            src="/videos/offers-card-3.mp4"
-            poster="/posters/offers-card-3.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            style={{ width: '100%', aspectRatio: '9 / 14', display: 'block', objectFit: 'cover' }}
-          />
-          <div className="parts-side-video-label">Special Discount</div>
-        </div>
-      </aside>
-
-      {/* Right Side Promo Card (Cropped 41% Off TK Video) */}
-      <aside className="offers-side-rail right-rail" aria-hidden="true">
-        <div className="offers-side-card">
-          <video
-            src="/videos/offers-card-1.mp4"
-            poster="/posters/offers-card-1.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            style={{ width: '100%', aspectRatio: '720 / 578', display: 'block', objectFit: 'cover' }}
-          />
-          <div className="parts-side-video-label">Up to 41% Off (TK)</div>
-        </div>
-      </aside>
 
       <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '24px', padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
