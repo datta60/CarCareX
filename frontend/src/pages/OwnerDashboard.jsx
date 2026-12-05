@@ -691,91 +691,8 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
             )}
           </div>
 
-          {/* Booking Records */}
-          <div className="glass-card">
-            <h2 className="section-title">
-              <i className="fa-solid fa-clipboard-list"></i> Booking Records & Service History
-            </h2>
-            {appointments.length === 0 ? (
-              <p style={{ color: 'var(--color-muted)', fontSize: '0.88rem' }}>
-                No service requests submitted yet. Use "Book Service" or "Request Service" on any vehicle above.
-              </p>
-            ) : (
-              <div style={{ width: '100%', overflowX: 'auto' }}>
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Vehicle</th>
-                      <th>Service Category</th>
-                      <th>Problem / Symptoms</th>
-                      <th>Est. Price</th>
-                      <th>Scheduled</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {appointments.map((a) => (
-                      <tr key={a._id}>
-                        <td>
-                          <strong>{a.vehicle?.make} {a.vehicle?.model}</strong>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
-                            {a.vehicle?.licensePlate || 'N/A'}
-                          </div>
-                        </td>
-                        <td>
-                          <div style={{ fontWeight: 600 }}>{a.serviceName || a.serviceType}</div>
-                          {a.serviceCategory && a.serviceCategory !== (a.serviceName || a.serviceType) && (
-                            <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)' }}>{a.serviceCategory}</div>
-                          )}
-                        </td>
-                        <td style={{ maxWidth: '240px', fontSize: '0.85rem' }}>
-                          {a.problemDescription}
-                        </td>
-                        <td>
-                          <div style={{ fontWeight: 700, color: 'var(--color-charcoal)', fontSize: '0.85rem' }}>
-                            {a.estimatedPriceDisplay || (a.estimatedCost ? `৳${a.estimatedCost.toLocaleString()}` : 'Inspection Required')}
-                          </div>
-                          {a.partsIncluded ? (
-                            <span style={{ fontSize: '0.7rem', color: 'var(--color-success)', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                              <i className="fa-solid fa-circle-check"></i> Parts incl.
-                            </span>
-                          ) : (
-                            <span style={{ fontSize: '0.7rem', color: 'var(--color-muted)' }}>
-                              Labor only
-                            </span>
-                          )}
-                        </td>
-                        <td style={{ fontSize: '0.82rem', color: 'var(--color-muted)' }}>
-                          {a.scheduledDate ? new Date(a.scheduledDate).toLocaleDateString() : 'Immediate Queue'}
-                        </td>
-                        <td>
-                          <span className={`badge badge-${(a.status || 'Requested').toLowerCase().replace(/\s+/g, '-')}`}>
-                            {a.status}
-                          </span>
-                          {a.status === 'Completed' && (
-                            <div style={{ marginTop: '4px', fontSize: '0.7rem', color: '#4ade80', fontWeight: 600 }}>
-                              <i className="fa-solid fa-shield-check" style={{ marginRight: '4px' }}></i>
-                              {t(`${a.warrantyMonths || 6}-Mo Warranty`, `${a.warrantyMonths || 6} মাস ওয়ারেন্টি`)}
-                            </div>
-                          )}
-                          {a.status === 'Completed' && a.invoice && (
-                            <div style={{ marginTop: '6px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                              <span className="badge badge-completed" style={{ fontSize: '0.65rem' }}>
-                                <i className="fa-solid fa-file-invoice"></i> {t('Invoice Available', 'ইনভয়েস প্রস্তুত')}
-                              </span>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
           {/* Service Invoices */}
-          <div className="glass-card" style={{ marginTop: '24px' }}>
+          <div className="glass-card" style={{ marginTop: '0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
               <h2 className="section-title" style={{ margin: 0 }}>
                 <i className="fa-solid fa-file-invoice-dollar" style={{ color: 'var(--color-gold)' }}></i>{' '}
@@ -891,6 +808,91 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
             </div>
           )}
         </div>
+      </div>
+
+      {/* Full-Width Booking Records & Service History */}
+      <div className="glass-card" style={{ width: '100%', marginTop: '24px' }}>
+        <h2 className="section-title">
+          <i className="fa-solid fa-clipboard-list"></i> Booking Records &amp; Service History
+        </h2>
+        {appointments.length === 0 ? (
+          <p style={{ color: 'var(--color-muted)', fontSize: '0.88rem' }}>
+            No service requests submitted yet. Use &quot;Book Service&quot; or &quot;Request Service&quot; on any vehicle above.
+          </p>
+        ) : (
+          <div style={{ width: '100%', overflowX: 'auto' }}>
+            <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <th style={{ padding: '12px 16px' }}>Vehicle</th>
+                  <th style={{ padding: '12px 16px' }}>Service Category</th>
+                  <th style={{ padding: '12px 16px' }}>Problem / Symptoms</th>
+                  <th style={{ padding: '12px 16px', minWidth: '150px' }}>Est. Price</th>
+                  <th style={{ padding: '12px 16px' }}>Scheduled</th>
+                  <th style={{ padding: '12px 16px' }}>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {appointments.map((a) => (
+                  <tr key={a._id}>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
+                      <strong style={{ color: '#FFFFFF' }}>{a.vehicle?.make} {a.vehicle?.model}</strong>
+                      <div style={{ fontSize: '0.75rem', color: '#9CA3AF' }}>
+                        {a.vehicle?.licensePlate || 'N/A'}
+                      </div>
+                    </td>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
+                      <div style={{ fontWeight: 600, color: '#F8FAFC' }}>{a.serviceName || a.serviceType}</div>
+                      {a.serviceCategory && a.serviceCategory !== (a.serviceName || a.serviceType) && (
+                        <div style={{ fontSize: '0.72rem', color: '#9CA3AF' }}>{a.serviceCategory}</div>
+                      )}
+                    </td>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top', maxWidth: '260px', whiteSpace: 'normal', wordBreak: 'break-word', fontSize: '0.85rem', color: '#E5E7EB', lineHeight: 1.45 }}>
+                      {a.problemDescription}
+                    </td>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top', minWidth: '150px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
+                        <span style={{ fontWeight: 700, color: '#E0AE4B', fontSize: '0.86rem', whiteSpace: 'nowrap' }}>
+                          {a.estimatedPriceDisplay || (a.estimatedCost ? `৳${a.estimatedCost.toLocaleString()}` : 'Inspection Required')}
+                        </span>
+                        {a.partsIncluded ? (
+                          <span style={{ fontSize: '0.72rem', color: '#4ADE80', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
+                            <i className="fa-solid fa-circle-check"></i> Parts incl.
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: '0.72rem', color: '#9CA3AF', whiteSpace: 'nowrap' }}>
+                            Labor only
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top', fontSize: '0.82rem', color: '#9CA3AF', whiteSpace: 'nowrap' }}>
+                      {a.scheduledDate ? new Date(a.scheduledDate).toLocaleDateString() : 'Immediate Queue'}
+                    </td>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
+                      <span className={`badge badge-${(a.status || 'Requested').toLowerCase().replace(/\s+/g, '-')}`}>
+                        {a.status}
+                      </span>
+                      {a.status === 'Completed' && (
+                        <div style={{ marginTop: '4px', fontSize: '0.7rem', color: '#4ade80', fontWeight: 600 }}>
+                          <i className="fa-solid fa-shield-check" style={{ marginRight: '4px' }}></i>
+                          {t(`${a.warrantyMonths || 6}-Mo Warranty`, `${a.warrantyMonths || 6} মাস ওয়ারেন্টি`)}
+                        </div>
+                      )}
+                      {a.status === 'Completed' && a.invoice && (
+                        <div style={{ marginTop: '6px', display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                          <span className="badge badge-completed" style={{ fontSize: '0.65rem' }}>
+                            <i className="fa-solid fa-file-invoice"></i> {t('Invoice Available', 'ইনভয়েস প্রস্তুত')}
+                          </span>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* --- Modals --- */}
@@ -1088,21 +1090,23 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
           {/* Active Vehicle Confirmation Summary */}
           {activeBookingVehicle && (
             <div style={{
-              padding: '8px 12px',
-              background: 'var(--color-bg)',
-              borderRadius: 'var(--radius-xs)',
+              padding: '10px 12px',
+              background: 'rgba(255, 255, 255, 0.04)',
+              border: '1px solid rgba(255, 255, 255, 0.10)',
+              borderRadius: '8px',
               marginBottom: '14px',
-              fontSize: '0.8rem',
-              color: 'var(--color-graphite)',
-              borderLeft: '3px solid var(--color-charcoal)',
+              fontSize: '0.82rem',
+              color: '#E5E7EB',
+              borderLeft: '3px solid #E0AE4B',
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center'
+              alignItems: 'center',
+              gap: '8px'
             }}>
               <div>
-                Vehicle: <strong>{activeBookingVehicle.year} {activeBookingVehicle.make} {activeBookingVehicle.model}</strong> ({activeBookingVehicle.licensePlate})
+                Vehicle: <strong style={{ color: '#FFFFFF' }}>{activeBookingVehicle.year} {activeBookingVehicle.make} {activeBookingVehicle.model}</strong> ({activeBookingVehicle.licensePlate})
               </div>
-              <span className="badge badge-confirmed" style={{ fontSize: '0.7rem' }}>
+              <span className="badge badge-confirmed" style={{ fontSize: '0.7rem', flexShrink: 0 }}>
                 {bookingVehicleCategory}
               </span>
             </div>
@@ -1130,7 +1134,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
                 className="form-control"
                 value={preferredDate}
                 onChange={(e) => setPreferredDate(e.target.value)}
-                style={{ fontSize: '0.85rem' }}
+                style={{ fontSize: '0.85rem', colorScheme: 'dark' }}
               />
             </div>
           </div>
@@ -1258,10 +1262,10 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
 
                 {currentService.inclusions?.length > 0 && (
                   <div style={{ marginTop: '8px' }}>
-                    <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-graphite)', marginBottom: '4px' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#E5E7EB', marginBottom: '4px' }}>
                       Key Inclusions:
                     </div>
-                    <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.75rem', color: 'var(--color-muted)', lineHeight: '1.4' }}>
+                    <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.75rem', color: '#9CA3AF', lineHeight: '1.45' }}>
                       {currentService.inclusions.slice(0, 4).map((inc, i) => (
                         <li key={i}>{inc}</li>
                       ))}
@@ -1303,7 +1307,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
           {alerts.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '36px 16px' }}>
               <i className="fa-solid fa-shield-halved" style={{ fontSize: '2.5rem', color: 'var(--color-success)', marginBottom: '12px', display: 'block' }}></i>
-              <strong style={{ fontSize: '1rem', color: 'var(--color-charcoal)' }}>No Urgent Alerts</strong>
+              <strong style={{ fontSize: '1rem', color: '#FFFFFF' }}>No Urgent Alerts</strong>
               <p style={{ fontSize: '0.85rem', color: 'var(--color-muted)', marginTop: '6px' }}>
                 All registered vehicles in your garage are operating normally. Any critical technician warnings will appear here.
               </p>
@@ -1380,7 +1384,7 @@ export const OwnerDashboard = ({ onNavigate, showToast, preselectedBooking, onCl
             </div>
           )}
         </div>
-        <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--color-border)', fontSize: '0.75rem', color: 'var(--color-muted)', textAlign: 'right' }}>
+        <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255, 255, 255, 0.10)', fontSize: '0.75rem', color: '#9CA3AF', textAlign: 'center' }}>
           Marking an alert read confirms you have viewed it. It remains open until resolved by the service technician.
         </div>
       </Modal>

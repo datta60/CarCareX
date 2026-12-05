@@ -6,7 +6,6 @@ import Navbar from './components/Navbar';
 import Chatbot from './components/Chatbot';
 import Toast from './components/Toast';
 
-const AuthPage = lazy(() => import('./pages/AuthPage'));
 const loadLandingPage = () => import('./pages/LandingPage');
 const loadOwnerDashboard = () => import('./pages/OwnerDashboard');
 const loadCenterDashboard = () => import('./pages/CenterDashboard');
@@ -114,23 +113,29 @@ function AppContent() {
   };
 
   // Route normalization: safely fallback unknown routes to '/'
-  const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/offers', '/parts', '/about', '/gallery', '/contact', '/messages', '/auth'];
+  const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/offers', '/parts', '/about', '/gallery', '/contact', '/messages'];
   const normalizedPath = KNOWN_ROUTES.includes(currentPath) ? currentPath : '/';
 
-  // Enforce auth route guard: '/' and public info pages are always accessible; dashboards/messages require auth
-  const PUBLIC_ROUTES = ['/', '/auth', '/services', '/offers', '/parts', '/about', '/gallery', '/contact'];
+  // Enforce auth route guard: '/' and public info pages are always accessible; unauthenticated protected routes redirect to '/'
+  const PUBLIC_ROUTES = ['/', '/services', '/offers', '/parts', '/about', '/gallery', '/contact'];
   const activeRoute = isAuthenticated
-    ? (normalizedPath === '/auth' ? '/' : normalizedPath)
-    : (PUBLIC_ROUTES.includes(normalizedPath) ? normalizedPath : '/auth');
+    ? normalizedPath
+    : (PUBLIC_ROUTES.includes(normalizedPath) ? normalizedPath : '/');
 
   // Apply unified dark frosted glass theme across all public pages and role dashboards
   useEffect(() => {
-    const isDarkShell = activeRoute !== '/auth';
-    document.body.classList.toggle('has-dashboard-video', isDarkShell);
+    document.body.classList.add('has-dashboard-video');
     return () => {
       document.body.classList.remove('has-dashboard-video');
     };
-  }, [activeRoute]);
+  }, []);
+
+  // Ensure URL hash reflects '/' when unauthenticated user hits a protected route
+  useEffect(() => {
+    if (!isAuthenticated && !PUBLIC_ROUTES.includes(normalizedPath)) {
+      window.location.hash = '#/';
+    }
+  }, [isAuthenticated, normalizedPath]);
 
   return (
     <>
@@ -145,17 +150,8 @@ function AppContent() {
       <Navbar currentPath={activeRoute} onNavigate={navigateTo} />
 
       {/* Main View Router */}
-      <main className={`main-container ${activeRoute === '/auth' ? 'auth-main-container' : ''}`} id="app-view">
+      <main className="main-container" id="app-view">
         <Suspense fallback={<PageLoaderFallback />}>
-        {activeRoute === '/auth' && (
-          <AuthPage
-            onAuthSuccess={() => {
-              navigateTo('/');
-            }}
-            showToast={showToast}
-          />
-        )}
-
         {activeRoute === '/' && (
           <LandingPage
             onNavigate={navigateTo}
@@ -194,7 +190,8 @@ function AppContent() {
             showToast={showToast}
             onBookService={(serviceId, categoryId, tier) => {
               if (!isAuthenticated) {
-                navigateTo('/auth');
+                navigateTo('/');
+                setTimeout(() => window.dispatchEvent(new CustomEvent('carcarex-open-landing-signin')), 120);
                 return;
               }
               setPreselectedBooking({ serviceId, categoryId, tier });
@@ -208,7 +205,8 @@ function AppContent() {
             onNavigate={navigateTo}
             onBookService={(serviceId, categoryId, tier) => {
               if (!isAuthenticated) {
-                navigateTo('/auth');
+                navigateTo('/');
+                setTimeout(() => window.dispatchEvent(new CustomEvent('carcarex-open-landing-signin')), 120);
                 return;
               }
               setPreselectedBooking({ serviceId, categoryId, tier });
@@ -222,7 +220,8 @@ function AppContent() {
             onNavigate={navigateTo}
             onBookService={(serviceId, categoryId, tier) => {
               if (!isAuthenticated) {
-                navigateTo('/auth');
+                navigateTo('/');
+                setTimeout(() => window.dispatchEvent(new CustomEvent('carcarex-open-landing-signin')), 120);
                 return;
               }
               setPreselectedBooking({ serviceId, categoryId, tier });
@@ -250,7 +249,7 @@ function AppContent() {
       </main>
 
       {/* AI Floating Chatbot */}
-      <Chatbot onNavigate={navigateTo} isAuthPage={activeRoute === '/auth'} />
+      <Chatbot onNavigate={navigateTo} isAuthPage={false} />
 
       {/* Toast Notification Container */}
       <Toast toasts={toasts} onDismiss={dismissToast} />

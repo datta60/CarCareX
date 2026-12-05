@@ -254,7 +254,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
 
                 <button
                   className="nav-logout-btn"
-                  onClick={() => { logout(); go('/auth'); }}
+                  onClick={() => { logout(); go('/'); }}
                   title="Sign out of Speed Auto Care"
                 >
                   <i className="fa-solid fa-right-from-bracket"></i>
