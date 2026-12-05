@@ -1730,11 +1730,14 @@ body.is-auth-page .main-container.auth-main-container {
   gap: 8px;
 }
 
-.global-floating-wa-btn {
+#chatbot-container .global-floating-wa-btn {
   position: fixed;
   right: 16px;
   bottom: 18px;
   z-index: 45;
+}
+
+.global-floating-wa-btn {
   width: 42px;
   height: 42px;
   border-radius: 50%;

@@ -27,25 +27,6 @@ const BRAND_VIDEO_ITEMS = [
   { name: 'Toyota', videoSrc: '/videos/brands/toyota.mp4', posterSrc: '/posters/brands/toyota.jpg', tag: 'Prius, Aqua, Axio & Harrier Experts' },
 ];
 
-const WAVE_COL_INDICES = Array.from({ length: 11 }, (_, i) => i);
-
-const WaveButtonLoader = ({ label }) => (
-  <span className="auth-wave-btn-content">
-    <span className="auth-wave-loader" aria-hidden="true">
-      {WAVE_COL_INDICES.map((idx) => (
-        <span key={idx} className="auth-wave-col" style={{ '--col-i': idx }}>
-          <span className="auth-wave-pair">
-            <span className="auth-wave-dot is-top" />
-            <span className="auth-wave-stem" />
-            <span className="auth-wave-dot is-bottom" />
-          </span>
-        </span>
-      ))}
-    </span>
-    <span className="auth-wave-label">{label}</span>
-  </span>
-);
-
 export const AuthPage = ({ onAuthSuccess, showToast }) => {
   const { login } = useAuth();
   const [activeTab, setActiveTab]     = useState('login');
@@ -332,35 +313,13 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             <span className="auth-hero-brand-tag">
               <span className="brand-speed">Speed</span>{' '}
               <span className="brand-autocare">Auto Care</span>
-              <span className="brand-verified-badge is-animated-rosette" title="Verified Workshop" aria-label="Verified Workshop">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-                  <g className="verified-white-outline" fill="#FFFFFF">
-                    <circle cx="12" cy="12" r="7.25" />
-                    <circle cx="7.62" cy="7.62" r="4.65" />
-                    <circle cx="5.8" cy="12" r="4.65" />
-                    <circle cx="7.62" cy="16.38" r="4.65" />
-                    <circle cx="12" cy="18.2" r="4.65" />
-                    <circle cx="16.38" cy="16.38" r="4.65" />
-                    <circle cx="18.2" cy="12" r="4.65" />
-                    <circle cx="16.38" cy="7.62" r="4.65" />
-                    <circle cx="12" cy="5.8" r="4.65" />
-                  </g>
-                  <g className="verified-blue-rosette" fill="#1D9BF0">
-                    <circle className="verified-center" cx="12" cy="12" r="6.2" />
-                    <circle className="verified-lobe" style={{ '--lobe-i': 0 }} cx="7.62" cy="7.62" r="3.6" />
-                    <circle className="verified-lobe" style={{ '--lobe-i': 1 }} cx="5.8" cy="12" r="3.6" />
-                    <circle className="verified-lobe" style={{ '--lobe-i': 2 }} cx="7.62" cy="16.38" r="3.6" />
-                    <circle className="verified-lobe" style={{ '--lobe-i': 3 }} cx="12" cy="18.2" r="3.6" />
-                    <circle className="verified-lobe" style={{ '--lobe-i': 4 }} cx="16.38" cy="16.38" r="3.6" />
-                    <circle className="verified-lobe" style={{ '--lobe-i': 5 }} cx="18.2" cy="12" r="3.6" />
-                    <circle className="verified-lobe" style={{ '--lobe-i': 6 }} cx="16.38" cy="7.62" r="3.6" />
-                    <circle className="verified-lobe" style={{ '--lobe-i': 7 }} cx="12" cy="5.8" r="3.6" />
-                  </g>
+              <span className="brand-verified-badge" title="Verified Workshop" aria-label="Verified Workshop">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" fill="#1D9BF0" />
                   <path
-                    className="verified-check-stroke"
-                    d="M7.8 12.2L10.7 15.1L16.5 9.1"
+                    d="M8 12.3L10.7 15L16.2 9.4"
                     stroke="#FFFFFF"
-                    strokeWidth="2.4"
+                    strokeWidth="2.3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -376,18 +335,21 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
 
           <p className="auth-hero-sub">
             Dealer-level diagnosis, genuine hybrid battery fitting, denting &amp; painting booth,
-            and a full mechanical workshop - all under one roof in 100 Feet, Notunbazar, Dhaka.
+            and a full mechanical workshop — all under one roof in 100 Feet, Notunbazar, Dhaka.
           </p>
 
           <div className="auth-hero-pills auth-hero-pills-vertical">
             <span className="auth-hero-pill">
-              <i className="fa-solid fa-shield-halved"></i> Verified Workshops
+              <i className="fa-solid fa-car-battery"></i> Hybrid Battery &amp; Diagnosis
             </span>
             <span className="auth-hero-pill">
-              <i className="fa-solid fa-file-invoice-dollar"></i> Digital Service Records
+              <i className="fa-solid fa-spray-can-sparkles"></i> Brake Booster &amp; Paint Booth
             </span>
             <span className="auth-hero-pill">
-              <i className="fa-solid fa-satellite-dish"></i> Live Repair Tracking
+              <i className="fa-solid fa-clock"></i> Open Daily: 9:00 AM – 7:00 PM
+            </span>
+            <span className="auth-hero-pill">
+              <i className="fa-solid fa-location-dot"></i> #2542, 100 Feet, Notunbazar
             </span>
           </div>
 
@@ -406,12 +368,12 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
             </button>
           </div>
 
-          {/* Call + Social & Maps Glass Buttons */}
+          {/* Call + Social & Maps Normal Dark Glass Buttons */}
           <div className="auth-left-social-stack">
             <a
               href="tel:+8801316992803"
-              className="auth-hero-call-btn is-lottie-call"
-              aria-label="Book a Call: +880 1316-992803"
+              className="auth-glass-social-btn is-call"
+              aria-label="Call +880 1316-992803"
               onClick={() => {
                 try {
                   navigator.clipboard?.writeText('+8801316992803');
@@ -419,16 +381,8 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                 showToast?.('Hotline +880 1316-992803 copied — dial anytime!', 'success');
               }}
             >
-              <span className="auth-call-pill-bg" aria-hidden="true">
-                <span className="auth-call-arrow-dot">
-                  <i className="fa-solid fa-arrow-right"></i>
-                </span>
-                <span className="auth-call-ring-badge">
-                  <i className="fa-solid fa-phone-volume"></i>
-                  <span className="auth-call-number-active">+880 1316-992803</span>
-                </span>
-              </span>
-              <span className="auth-call-rest-label">Book a Call</span>
+              <i className="fa-solid fa-phone" style={{ color: '#f2b84b' }}></i>
+              <span>+880 1316-992803</span>
             </a>
             <a
               href="https://www.facebook.com/speedautocare.SAC"
@@ -657,11 +611,11 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
 
                 <button
                   type="submit"
-                  className={`btn btn-primary btn-block btn-lg auth-submit-wave-btn${loading ? ' is-wave-loading' : ''}`}
+                  className="btn btn-primary btn-block btn-lg"
                   disabled={loading || otpCode.length !== 6}
                 >
                   {loading ? (
-                    <WaveButtonLoader label="Verifying..." />
+                    <><i className="fa-solid fa-spinner fa-spin"></i> Verifying...</>
                   ) : (
                     <><i className="fa-solid fa-shield-check"></i> Verify Email</>
                   )}
@@ -720,12 +674,12 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
 
                 <button
                   type="submit"
-                  className={`btn btn-primary btn-block btn-lg auth-submit-wave-btn${loading ? ' is-wave-loading' : ''}`}
+                  className="btn btn-primary btn-block btn-lg"
                   disabled={loading}
                   style={{ marginTop: '10px' }}
                 >
                   {loading ? (
-                    <WaveButtonLoader label="Signing In..." />
+                    <><i className="fa-solid fa-spinner fa-spin"></i> Signing In...</>
                   ) : (
                     <><i className="fa-solid fa-right-to-bracket"></i> Sign In</>
                   )}
@@ -851,12 +805,12 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
 
                 <button
                   type="submit"
-                  className={`btn btn-primary btn-block btn-lg auth-submit-wave-btn${loading ? ' is-wave-loading' : ''}`}
+                  className="btn btn-primary btn-block btn-lg"
                   disabled={loading}
                   style={{ marginTop: '10px' }}
                 >
                   {loading ? (
-                    <WaveButtonLoader label="Creating Account..." />
+                    <><i className="fa-solid fa-spinner fa-spin"></i> Creating Account...</>
                   ) : (
                     <><i className="fa-solid fa-user-plus"></i> Create Account</>
                   )}
@@ -884,7 +838,6 @@ export const AuthPage = ({ onAuthSuccess, showToast }) => {
                       playsInline
                       preload="metadata"
                     />
-                    <span className="auth-brand-playing-dot" />
                   </div>
                   <div className="auth-brand-mini-name">{item.name}</div>
                 </div>
