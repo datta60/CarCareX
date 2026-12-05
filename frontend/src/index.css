@@ -7284,16 +7284,32 @@ body.is-auth-page .auth-page-shell,
   color: #f8fafc;
 }
 
-.landing-hero-section {
-  padding: 44px 0 40px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+.landing-hero-wrapper {
+  position: relative;
+  overflow: hidden;
+  padding: 48px 0 54px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.landing-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
 }
 
 .landing-hero-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1.12fr 0.88fr;
-  gap: 32px;
+  gap: 34px;
   align-items: center;
+}
+
+.landing-welcome-glass {
+  padding: 28px !important;
+  border-color: rgba(242, 184, 75, 0.28) !important;
 }
 
 .landing-eyebrow {

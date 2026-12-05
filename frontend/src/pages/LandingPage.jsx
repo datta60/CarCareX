@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -108,6 +109,8 @@ const WHY_CHOOSE_US = [
 export default function LandingPage({ onNavigate, onBookService }) {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const [videoError, setVideoError] = useState(false);
 
   const dashboardRoute =
     user?.role === 'admin' ? '/admin' : user?.role === 'center' ? '/center' : '/owner';
@@ -138,48 +141,101 @@ export default function LandingPage({ onNavigate, onBookService }) {
 
   return (
     <div className="landing-page">
-      {/* 1. Hero Section (Left: Speed Auto Care Hero | Right: Welcome Back Box) */}
-      <section className="landing-hero-section">
+      {/* 1. CarCareX Hero Section with Speed Auto Care Content & Welcome Back Glass Box */}
+      <section className="landing-hero-wrapper">
+        <div className="landing-hero-bg" aria-hidden="true">
+          {!videoError && (
+            <video
+              className={`auth-fullscreen-video ${isVideoLoaded ? 'is-loaded' : 'is-loading'}`}
+              src="/videos/speed-auto-care-hero.mp4"
+              poster="/posters/speed-auto-care-hero.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              onLoadedData={() => setIsVideoLoaded(true)}
+              onCanPlay={() => setIsVideoLoaded(true)}
+              onPlaying={() => setIsVideoLoaded(true)}
+              onError={() => setVideoError(true)}
+            />
+          )}
+          {(!isVideoLoaded || videoError) && (
+            <img
+              src="/posters/speed-auto-care-hero.jpg"
+              alt="Speed Auto Care Workshop"
+              className="auth-fullscreen-fallback"
+            />
+          )}
+          <div className="auth-fullscreen-overlay" />
+        </div>
+
         <div className="container landing-hero-grid">
-          <div className="landing-hero-left">
-            <div className="landing-eyebrow">
-              <i className="fa-solid fa-bolt"></i>
-              <span>HYBRID &amp; ELECTRIC VEHICLE SPECIALISTS</span>
+          {/* Left Column: CarCareX Hero Branding & Typography + Speed Auto Care Info */}
+          <div className="auth-hero-branding">
+            <div className="auth-hero-eyebrow">
+              <span className="auth-hero-brand-tag">
+                <span className="brand-speed">Speed</span>{' '}
+                <span className="brand-autocare">Auto Care</span>
+                <span className="brand-verified-badge" title="Verified Workshop" aria-label="Verified Workshop">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" fill="#1D9BF0" />
+                    <path
+                      d="M8 12.3L10.7 15L16.2 9.4"
+                      stroke="#FFFFFF"
+                      strokeWidth="2.3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </span>
+              <span className="auth-hero-spec-tag">HYBRID &amp; ELECTRIC VEHICLE SPECIALISTS</span>
             </div>
 
-            <h1 className="landing-hero-title">
-              Dhaka&apos;s trusted{' '}
-              <span className="landing-hero-accent">hybrid car workshop</span>{' '}
-              since 2017.
+            <h1 className="auth-hero-headline">
+              Dhaka&apos;s trusted hybrid car<br /><em>workshop since 2017.</em>
             </h1>
 
-            <p className="landing-hero-subtitle">
-              Dealer-level diagnosis, genuine hybrid battery fitting, denting &amp; painting
-              booth, and a full mechanical workshop — all under one roof in 100 Feet,
-              Notunbazar, Dhaka.
+            <p className="auth-hero-sub">
+              Dealer-level diagnosis, genuine hybrid battery fitting, denting &amp; painting booth,
+              and a full mechanical workshop — all under one roof in 100 Feet, Notunbazar, Dhaka.
             </p>
 
-            <div className="landing-hero-cta-row">
+            <div className="auth-hero-pills auth-hero-pills-vertical">
+              <span className="auth-hero-pill">
+                <i className="fa-solid fa-car-battery"></i> Hybrid Battery &amp; Diagnosis
+              </span>
+              <span className="auth-hero-pill">
+                <i className="fa-solid fa-spray-can-sparkles"></i> Brake Booster &amp; Paint Booth
+              </span>
+              <span className="auth-hero-pill">
+                <i className="fa-solid fa-clock"></i> Open Daily: 9:00 AM – 7:00 PM
+              </span>
+              <span className="auth-hero-pill">
+                <i className="fa-solid fa-location-dot"></i> #2542, 100 Feet, Notunbazar
+              </span>
+            </div>
+
+            <div className="auth-hero-cta-row">
               <button
                 type="button"
-                className="btn btn-primary landing-btn-lg"
+                className="btn btn-primary auth-hero-book-btn"
                 onClick={handleBookNow}
               >
-                <i className="fa-solid fa-calendar-check"></i>
-                {t('Book a Service', 'সার্ভিস বুক করুন')}
+                <i className="fa-solid fa-calendar-check"></i> {t('Book a Service', 'সার্ভিস বুক করুন')}
               </button>
               <a
                 href="tel:+8801316992803"
-                className="btn btn-secondary landing-btn-lg"
+                className="btn btn-secondary auth-hero-book-btn"
               >
-                <i className="fa-solid fa-phone"></i>
-                Call +880 1316-992803
+                <i className="fa-solid fa-phone" style={{ color: '#f2b84b' }}></i> +880 1316-992803
               </a>
             </div>
           </div>
 
-          {/* Right Column: Welcome Back Box (replaces Quick Booking box with our dark+yellow portal card) */}
-          <div className="landing-welcome-box">
+          {/* Right Column: CarCareX Glass Card -> Welcome Back Box */}
+          <div className="auth-glass-card landing-welcome-glass">
             <div className="landing-welcome-badges">
               <span className="landing-portal-pill">
                 <i className={`fa-solid ${roleIcon}`}></i>
@@ -211,6 +267,10 @@ export default function LandingPage({ onNavigate, onBookService }) {
               <div className="landing-welcome-meta-item">
                 <i className="fa-solid fa-location-dot"></i>
                 <span>#2542, 100 Feet, Notunbazar, Dhaka-1212</span>
+              </div>
+              <div className="landing-welcome-meta-item">
+                <i className="fa-solid fa-envelope"></i>
+                <span>speedautocare.sac@gmail.com</span>
               </div>
             </div>
 
