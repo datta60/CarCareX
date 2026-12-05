@@ -4,10 +4,21 @@ import Modal from '../components/Modal';
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
-const SIMPLE_DARK_CARD = {
-  background: '#0d1322',
-  border: '1px solid rgba(255, 255, 255, 0.09)',
+const FROSTED_MAIN_CARD = {
+  background: 'rgba(11, 15, 23, 0.60)',
+  backdropFilter: 'blur(12px)',
+  WebkitBackdropFilter: 'blur(12px)',
+  border: '1px solid rgba(255, 255, 255, 0.10)',
   borderRadius: '14px',
+  color: '#F8FAFC',
+};
+
+const FROSTED_SUB_CARD = {
+  background: 'rgba(255, 255, 255, 0.03)',
+  backdropFilter: 'blur(6px)',
+  WebkitBackdropFilter: 'blur(6px)',
+  border: '1px solid rgba(255, 255, 255, 0.10)',
+  borderRadius: '12px',
   color: '#F8FAFC',
 };
 
@@ -83,10 +94,10 @@ export const AboutPage = ({ onNavigate }) => {
     <div style={{ minHeight: '100vh', background: '#070b14', paddingBottom: '70px', paddingTop: '24px' }}>
       <div className="container about-editorial-shell">
         <div className="about-editorial-stack">
-          {/* 1. Clean Dark & Yellow Hero Showcase */}
-          <section className="about-hero-panel" style={SIMPLE_DARK_CARD}>
+          {/* 1. Frosted Glass Hero Showcase */}
+          <section className="about-hero-panel" style={FROSTED_MAIN_CARD}>
             <div className="about-hero-left">
-              <div className="about-hero-eyebrow">
+              <div className="about-hero-eyebrow" style={{ color: '#E0AE4B' }}>
                 <span>SPEED AUTO CARE</span>
                 <span className="about-eyebrow-dot"></span>
                 <span>{t('DHAKA WORKSHOP', 'ঢাকা ওয়ার্কশপ')}</span>
@@ -111,7 +122,7 @@ export const AboutPage = ({ onNavigate }) => {
             <div className="about-hero-center">
               <div
                 className="about-founder-portrait-wrap"
-                style={{ border: '1px solid rgba(242, 184, 75, 0.35)', background: 'rgba(255, 255, 255, 0.05)' }}
+                style={{ border: '1px solid rgba(255, 255, 255, 0.10)', background: 'rgba(255, 255, 255, 0.05)' }}
                 onClick={() => setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
                 role="button"
                 tabIndex={0}
@@ -134,7 +145,7 @@ export const AboutPage = ({ onNavigate }) => {
             </div>
 
             <div className="about-hero-right">
-              <div className="about-clients-pill" style={{ background: '#090e1a', border: '1px solid rgba(255, 255, 255, 0.09)' }}>
+              <div className="about-clients-pill" style={FROSTED_SUB_CARD}>
                 <div className="about-mini-avatars">
                   <img src={`${BASE_IMG}/team_members_group_pic.jpeg`} alt="Speed Auto Care Team" />
                   <span className="about-mini-count">14K+</span>
@@ -147,13 +158,13 @@ export const AboutPage = ({ onNavigate }) => {
 
               <div
                 className="about-featured-card"
-                style={{ ...SIMPLE_DARK_CARD, background: '#090e1a', cursor: 'pointer', padding: '14px' }}
+                style={{ ...FROSTED_SUB_CARD, cursor: 'pointer', padding: '14px' }}
                 onClick={() => onNavigate('/gallery')}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && onNavigate('/gallery')}
               >
-                <div className="about-featured-label" style={{ color: '#f2b84b' }}>
+                <div className="about-featured-label" style={{ color: '#E0AE4B' }}>
                   Featured Workshop
                 </div>
                 <img
@@ -174,8 +185,8 @@ export const AboutPage = ({ onNavigate }) => {
             </div>
           </section>
 
-          {/* 2. Simple Dark & Yellow Stats Strip */}
-          <section style={{ ...SIMPLE_DARK_CARD, padding: '22px 24px' }}>
+          {/* 2. Frosted Glass Stats Strip */}
+          <section style={{ ...FROSTED_MAIN_CARD, padding: '22px 24px' }}>
             <div className="about-stats-strip-head">
               <span>{t('What we’ve done since 2017', '২০১৭ সাল থেকে আমাদের অর্জন')}</span>
               <span className="about-stats-sub">{t('A quick snapshot of our track record', 'আমাদের সেবার সংক্ষিপ্ত পরিসংখ্যান')}</span>
@@ -185,13 +196,11 @@ export const AboutPage = ({ onNavigate }) => {
                 <div
                   key={stat.label}
                   style={{
-                    background: '#090e1a',
-                    border: '1px solid rgba(242, 184, 75, 0.22)',
-                    borderRadius: '12px',
+                    ...FROSTED_SUB_CARD,
                     padding: '18px 16px',
                   }}
                 >
-                  <div style={{ fontSize: '2rem', fontWeight: 800, color: '#f2b84b', lineHeight: 1.1 }}>
+                  <div style={{ fontSize: '2rem', fontWeight: 800, color: '#E0AE4B', lineHeight: 1.1 }}>
                     {stat.value}
                   </div>
                   <div className="about-strip-label" style={{ marginTop: '6px' }}>{stat.label}</div>
@@ -222,7 +231,7 @@ export const AboutPage = ({ onNavigate }) => {
                 <div
                   key={card.num}
                   className="about-bento-card"
-                  style={{ ...SIMPLE_DARK_CARD, padding: '22px' }}
+                  style={{ ...FROSTED_MAIN_CARD, padding: '22px' }}
                 >
                   <div style={{ marginBottom: '12px' }}>
                     <span
@@ -230,9 +239,9 @@ export const AboutPage = ({ onNavigate }) => {
                         width: '38px',
                         height: '38px',
                         borderRadius: '10px',
-                        background: 'rgba(242, 184, 75, 0.14)',
-                        border: '1px solid rgba(242, 184, 75, 0.32)',
-                        color: '#f2b84b',
+                        background: 'rgba(224, 174, 75, 0.14)',
+                        border: '1px solid rgba(224, 174, 75, 0.30)',
+                        color: '#E0AE4B',
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -246,7 +255,7 @@ export const AboutPage = ({ onNavigate }) => {
                   <p>{card.desc}</p>
                   <span
                     className="about-bento-link"
-                    style={{ color: '#f2b84b', cursor: 'pointer' }}
+                    style={{ color: '#E0AE4B', cursor: 'pointer' }}
                     onClick={card.onCta}
                     role="button"
                     tabIndex={0}
@@ -257,14 +266,12 @@ export const AboutPage = ({ onNavigate }) => {
                 </div>
               ))}
 
-              {/* 6th Dark Quote Card with Gold Accent */}
+              {/* 6th Frosted Glass Quote Card with Warm Gold Accent */}
               <div
                 className="about-bento-quote-card"
                 style={{
-                  background: '#111827',
-                  border: '1px solid rgba(224, 174, 75, 0.3)',
+                  ...FROSTED_MAIN_CARD,
                   color: '#E5E7EB',
-                  borderRadius: '14px',
                   padding: '22px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -281,7 +288,7 @@ export const AboutPage = ({ onNavigate }) => {
           </section>
 
           {/* 4. Our Workshop in 100 Feet, Notunbazar, Dhaka */}
-          <section className="about-workshop-section" style={{ ...SIMPLE_DARK_CARD, padding: '24px' }}>
+          <section className="about-workshop-section" style={{ ...FROSTED_MAIN_CARD, padding: '24px' }}>
             <div className="about-section-head" style={{ marginBottom: '18px' }}>
               <div>
                 <div className="about-kicker">100 FEET, NOTUNBAZAR, DHAKA</div>
@@ -305,7 +312,7 @@ export const AboutPage = ({ onNavigate }) => {
                 <div
                   key={img.src}
                   className="about-storefront-card"
-                  style={{ background: '#090e1a', border: '1px solid rgba(255, 255, 255, 0.09)', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer' }}
+                  style={{ ...FROSTED_SUB_CARD, overflow: 'hidden', cursor: 'pointer' }}
                   onClick={() => setSelectedPhoto(img)}
                   role="button"
                   tabIndex={0}
@@ -324,7 +331,7 @@ export const AboutPage = ({ onNavigate }) => {
                 <div
                   key={item.title}
                   className="about-showcase-card"
-                  style={{ background: '#090e1a', border: '1px solid rgba(255, 255, 255, 0.09)', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer' }}
+                  style={{ ...FROSTED_SUB_CARD, overflow: 'hidden', cursor: 'pointer' }}
                   onClick={() => setSelectedPhoto({ src: item.src, caption: `${item.title} — ${item.subtitle}` })}
                   role="button"
                   tabIndex={0}
@@ -348,7 +355,7 @@ export const AboutPage = ({ onNavigate }) => {
           </section>
 
           {/* 5. Meet the Team — Full 3-Paragraph Founder Message + Team Group Photo */}
-          <section className="about-team-section" style={{ ...SIMPLE_DARK_CARD, padding: '24px' }}>
+          <section className="about-team-section" style={{ ...FROSTED_MAIN_CARD, padding: '24px' }}>
             <div className="about-section-head" style={{ marginBottom: '16px' }}>
               <div>
                 <div className="about-kicker">MEET THE TEAM</div>
@@ -361,7 +368,7 @@ export const AboutPage = ({ onNavigate }) => {
               </div>
             </div>
 
-            <div className="about-founder-full-card" style={{ background: '#090e1a', border: '1px solid rgba(255, 255, 255, 0.09)' }}>
+            <div className="about-founder-full-card" style={FROSTED_SUB_CARD}>
               <img
                 src={`${BASE_IMG}/owner_pic.jpeg`}
                 alt="Md Delour Hossen Nion, Founder & CEO of Speed Auto Care"
@@ -398,14 +405,14 @@ export const AboutPage = ({ onNavigate }) => {
                 className="about-team-group-img"
               />
               <div className="about-team-group-caption">
-                <i className="fa-solid fa-users" style={{ color: '#F2B84B' }}></i>
+                <i className="fa-solid fa-users" style={{ color: '#E0AE4B' }}></i>
                 <span>The Speed Auto Care Team — House #2542, 100 Feet Road, Madani Avenue, Notunbazar, Dhaka</span>
               </div>
             </div>
           </section>
 
           {/* 6. Ready to Book CTA + Contact & Footer Card */}
-          <section className="about-cta-footer" style={{ ...SIMPLE_DARK_CARD, padding: '24px' }}>
+          <section className="about-cta-footer" style={{ ...FROSTED_MAIN_CARD, padding: '24px' }}>
             <div className="about-cta-banner">
               <div>
                 <h2 style={{ margin: '0 0 6px', color: '#F8FAFC', fontSize: '1.45rem' }}>
@@ -427,14 +434,14 @@ export const AboutPage = ({ onNavigate }) => {
 
             <div className="about-footer-grid">
               <div>
-                <div className="about-footer-brand">SPEED AUTO CARE</div>
+                <div className="about-footer-brand" style={{ color: '#E0AE4B' }}>SPEED AUTO CARE</div>
                 <p className="about-footer-text">
                   Hybrid &amp; electric vehicle specialist workshop in 100 Feet, Notunbazar, Dhaka. Dealer-level diagnosis, genuine parts, honest pricing — since 2017.
                 </p>
               </div>
 
               <div>
-                <div className="about-footer-head">QUICK LINKS</div>
+                <div className="about-footer-head" style={{ color: '#E0AE4B' }}>QUICK LINKS</div>
                 <div className="about-footer-links">
                   <button type="button" onClick={() => onNavigate('/')}>Home</button>
                   <button type="button" onClick={() => onNavigate('/services')}>Services &amp; Pricing</button>
@@ -445,7 +452,7 @@ export const AboutPage = ({ onNavigate }) => {
               </div>
 
               <div>
-                <div className="about-footer-head">CONTACT US</div>
+                <div className="about-footer-head" style={{ color: '#E0AE4B' }}>CONTACT US</div>
                 <div className="about-footer-contact">
                   <div><i className="fa-solid fa-location-dot"></i> House No # 2542, 100 Feet Road, Madani Avenue, Notunbazar, Vatara, Dhaka-1212</div>
                   <div><i className="fa-solid fa-phone"></i> <a href="tel:+8801316992803">+880 1316-992803</a></div>

@@ -2725,11 +2725,11 @@ body.has-dashboard-video .carcarex-brand-logo span:first-child {
 
 /* ── 26. PREMIUM GLASSMORPHIC DASHBOARD CARDS & TABLES ────────────────── */
 body.has-dashboard-video .glass-card {
-  background: rgba(16, 24, 39, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(217, 164, 65, 0.45);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: rgba(11, 15, 23, 0.60);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   color: #F5F7FA;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
@@ -2739,9 +2739,16 @@ body.has-dashboard-video .glass-card {
 }
 
 body.has-dashboard-video .glass-card:hover {
-  border-color: rgba(217, 164, 65, 0.65);
+  border-color: rgba(255, 255, 255, 0.18);
   transform: translateY(-2px) translateZ(0);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55), 0 0 20px rgba(217, 164, 65, 0.24);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+body.has-dashboard-video .glass-card.stat-card {
+  background: rgba(255, 255, 255, 0.03) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
 }
 
 body.has-dashboard-video .section-title,
@@ -3702,10 +3709,10 @@ body.has-dashboard-video .badge-completed {
 .admin-left-rail {
   position: sticky;
   top: 84px;
-  background: rgba(10, 16, 30, 0.84) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(11, 15, 23, 0.60) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
   padding: 14px 12px 54px !important;
   display: flex;
   flex-direction: column;
@@ -3835,8 +3842,10 @@ body.has-dashboard-video .badge-completed {
   gap: 14px;
   padding: 16px 20px !important;
   margin-bottom: 18px;
-  background: rgba(13, 20, 36, 0.82) !important;
-  border: 1px solid rgba(217, 164, 65, 0.40) !important;
+  background: rgba(11, 15, 23, 0.60) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
 }
 
 .admin-cmd-left {
@@ -3851,9 +3860,9 @@ body.has-dashboard-video .badge-completed {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: rgba(245, 158, 11, 0.16);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  color: #f59e0b;
+  background: rgba(224, 174, 75, 0.14);
+  border: 1px solid rgba(224, 174, 75, 0.35);
+  color: #E0AE4B;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3924,8 +3933,8 @@ body.has-dashboard-video .badge-completed {
 }
 
 .admin-command-banner {
-  border-left: 3px solid #f59e0b !important;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), -4px 0 22px rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 .admin-cmd-light-sweep {
@@ -4116,10 +4125,10 @@ body.has-dashboard-video .badge-completed {
 }
 
 .admin-panel-card {
-  background: rgba(12, 18, 32, 0.80) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  background: rgba(11, 15, 23, 0.60) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
   padding: 18px 20px !important;
   display: flex;
   flex-direction: column;
@@ -4138,7 +4147,7 @@ body.has-dashboard-video .badge-completed {
 .admin-view-all-link {
   background: none;
   border: none;
-  color: #f59e0b;
+  color: #E0AE4B;
   font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
@@ -4556,7 +4565,7 @@ body.has-dashboard-video .badge-completed {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #f59e0b;
+  background: #E0AE4B;
 }
 
 .about-editorial-h1 {
@@ -4569,7 +4578,7 @@ body.has-dashboard-video .badge-completed {
 }
 
 .about-accent-word {
-  color: #f59e0b;
+  color: #E0AE4B;
 }
 
 .about-hero-desc {
@@ -4799,7 +4808,7 @@ body.has-dashboard-video .badge-completed {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #f2b84b;
+  color: #E0AE4B;
   margin-bottom: 12px;
 }
 
@@ -4850,7 +4859,7 @@ body.has-dashboard-video .badge-completed {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #f59e0b;
+  color: #E0AE4B;
   margin-bottom: 6px;
 }
 
