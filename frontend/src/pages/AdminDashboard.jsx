@@ -4,11 +4,6 @@ import { useLanguage } from '../context/LanguageContext';
 import API from '../api/client';
 import StatCard from '../components/StatCard';
 import Modal from '../components/Modal';
-import FullPageAutomotiveBackground from '../components/FullPageAutomotiveBackground';
-
-const ADMIN_BG_MEDIA = [
-  { videoSrc: '/videos/admin-bg-pin.mp4', posterSrc: '/posters/admin-bg-pin.jpg' },
-];
 
 export const AdminDashboard = ({ showToast }) => {
   const { user } = useAuth();
@@ -379,13 +374,15 @@ export const AdminDashboard = ({ showToast }) => {
     return items.slice(0, 4);
   })();
 
-  return (
-    <div className="admin-shell-wrap" style={{ paddingBottom: '60px' }}>
-      <FullPageAutomotiveBackground
-        mediaItems={ADMIN_BG_MEDIA}
-        overlayBackground="linear-gradient(180deg, rgba(6, 10, 20, 0.72) 0%, rgba(8, 13, 24, 0.80) 50%, rgba(5, 9, 18, 0.90) 100%)"
-      />
+  useEffect(() => {
+    document.body.classList.add('has-dashboard-video');
+    return () => {
+      document.body.classList.remove('has-dashboard-video');
+    };
+  }, []);
 
+  return (
+    <div className="admin-shell-wrap" style={{ paddingBottom: '60px', background: '#070b14', minHeight: '100vh' }}>
       <div className="admin-shell">
         {/* Left Navigation Sidebar (matching reference layout) */}
         <aside className="glass-card admin-left-rail" aria-label="Admin Sections">
@@ -438,19 +435,6 @@ export const AdminDashboard = ({ showToast }) => {
             </button>
           </div>
 
-          <div className="admin-rail-video-box" aria-hidden="true">
-            <video
-              src="/videos/admin-sidebar-video.mp4"
-              poster="/posters/admin-sidebar-video.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              className="admin-rail-video"
-            />
-          </div>
-
           <div className="admin-rail-footer">
             <div className="admin-rail-status-card">
               <div className="admin-rail-status-row">
@@ -469,9 +453,8 @@ export const AdminDashboard = ({ showToast }) => {
 
         {/* Right Main Command Area */}
         <div className="admin-main-column">
-          {/* Sleek Compact Command Center Banner with Continuous Light Sweep */}
+          {/* Clean Command Center Banner */}
           <div className="glass-card admin-command-banner admin-command-banner-bar">
-            <div className="admin-cmd-light-sweep" aria-hidden="true" />
             <div className="admin-cmd-left">
               <div className="admin-cmd-shield">
                 <i className="fa-solid fa-shield-halved"></i>
@@ -506,47 +489,39 @@ export const AdminDashboard = ({ showToast }) => {
               <div className="grid-stats admin-kpi-grid">
         <StatCard
           className="admin-kpi-card"
-          style={{ '--shine-delay': '0s' }}
           icon="fa-users"
           number={users.length || stats.totalUsers || 0}
           label={t('Total Registered Users', 'মোট নিবন্ধিত ব্যবহারকারী')}
           accentColor="#318CE7"
           labelFirst
           trendText={`${onlineUsersCount} ${t('online now', 'অনলাইনে আছেন')}`}
-          sparkPoints="M0,36 C18,34 24,18 42,22 C58,26 68,10 86,15 C98,17 104,8 110,6"
         />
         <StatCard
           className="admin-kpi-card"
-          style={{ '--shine-delay': '1.5s' }}
           icon="fa-car-side"
           number={stats.totalVehicles || 0}
           label={t('Active Fleet Vehicles', 'সক্রিয় ফ্লিট গাড়ি')}
           accentColor="#F59E0B"
           labelFirst
           trendText={t('Fleet synced', 'ফ্লিট সিঙ্ক হয়েছে')}
-          sparkPoints="M0,38 C16,28 28,32 44,20 C60,12 74,26 90,14 C100,9 106,10 110,8"
         />
         <StatCard
           className="admin-kpi-card"
-          style={{ '--shine-delay': '3s' }}
           icon="fa-wrench"
           number={stats.totalAppointments || 0}
           label={t('Service Requests', 'সার্ভিস অনুরোধ')}
           accentColor="#10B981"
           labelFirst
           trendText={`${pendingApptsCount} ${t('active', 'চলমান')}`}
-          sparkPoints="M0,36 C20,30 32,18 48,25 C64,30 76,12 92,16 C102,18 106,10 110,7"
         />
         <StatCard
           className="admin-kpi-card"
-          style={{ '--shine-delay': '4.5s' }}
           icon="fa-circle-check"
           number={stats.completedAppointments || 0}
           label={t('Completed Orders', 'সম্পন্ন অর্ডার')}
           accentColor="#8B5CF6"
           labelFirst
           trendText={t('Verified jobs', 'যাচাইকৃত কাজ')}
-          sparkPoints="M0,38 C18,34 30,24 46,26 C64,28 76,14 94,12 C102,11 106,7 110,5"
         />
       </div>
 
