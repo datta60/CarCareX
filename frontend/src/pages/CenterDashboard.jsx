@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import API from '../api/client';
 import StatCard from '../components/StatCard';
 import Modal from '../components/Modal';
@@ -16,6 +17,7 @@ const getNextStage = (current) => {
 
 export const CenterDashboard = ({ onNavigate, showToast }) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [appointments, setAppointments] = useState(() => API.getCached('center_appointments') || []);
   const [alerts, setAlerts] = useState(() => API.getCached('center_alerts') || []);
   const [loading, setLoading] = useState(() => !(API.getCached('center_appointments') || API.getCached('center_alerts')));
@@ -293,9 +295,9 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       'All genuine parts carry applicable manufacturer warranty. Please verify vehicle items and test drive report before delivery.'
     );
     setAssignedTechnicianName(user?.name || appt.acceptedByTechnicianName || '');
-    setWorkshopName(appt.workshop || '');
-    setWorkshopAddress('');
-    setWorkshopPhone('');
+    setWorkshopName(appt.workshop || 'Speed Auto Care Workshop');
+    setWorkshopAddress('House No # 2542, 100 Feet Road, Notunbazar, Dhaka-1212');
+    setWorkshopPhone('+880 1316-992803');
     setModalType('invoice');
   };
 
@@ -458,39 +460,42 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
         posterSrc="/posters/technician-poster.jpg"
         badgeText="Speed Auto Care Workshop Hub"
         badgeIcon="fa-screwdriver-wrench"
-        roleTag="Service Technician"
-        title={`Workshop Operations — ${user?.name || 'Service Partner'}`}
-        subtitle="Manage live workshop bays, dispatch diagnostic alerts to vehicle owners, and update vehicle repair milestones in real-time."
+        roleTag={t('Service Technician', 'সার্ভিস টেকনিশিয়ান')}
+        title={t(`Workshop Operations — ${user?.name || 'Service Partner'}`, `ওয়ার্কশপ কার্যক্রম — ${user?.name || 'সার্ভিস পার্টনার'}`)}
+        subtitle={t(
+          'Manage live workshop bays, dispatch diagnostic alerts to vehicle owners, and update vehicle repair milestones in real-time.',
+          'লাইভ ওয়ার্কশপ বে পরিচালনা করুন, গাড়ির মালিকদের জরুরি সতর্কতা পাঠান এবং রিয়েল-টাইমে মেরামতের অগ্রগতি আপডেট করুন।'
+        )}
         animationType="service-bay"
         actions={
           <button className="btn btn-secondary" onClick={() => onNavigate('/messages')}>
-            <i className="fa-solid fa-comments"></i> Customer Messages
+            <i className="fa-solid fa-comments"></i> {t('Customer Messages', 'গ্রাহকের বার্তা')}
           </button>
         }
       />
 
       <div className="grid-stats">
-        <StatCard icon="fa-clock"           number={pendingCount}    label="Pending Queue"      accentColor="var(--color-warning)" />
-        <StatCard icon="fa-screwdriver-wrench" number={inProgressCount} label="In Workshop"        accentColor="var(--color-gold)" />
-        <StatCard icon="fa-triangle-exclamation" number={openAlertsCount} label="Open Urgent Alerts" accentColor="var(--color-danger)" />
-        <StatCard icon="fa-circle-check"    number={completedCount}  label="Completed Orders"   accentColor="var(--color-success)" />
+        <StatCard icon="fa-clock" number={pendingCount} label={t('Pending Queue', 'অপেক্ষমাণ কিউ')} accentColor="var(--color-warning)" />
+        <StatCard icon="fa-screwdriver-wrench" number={inProgressCount} label={t('In Workshop', 'ওয়ার্কশপে চলমান')} accentColor="var(--color-gold)" />
+        <StatCard icon="fa-triangle-exclamation" number={openAlertsCount} label={t('Open Urgent Alerts', 'খোলা জরুরি সতর্কতা')} accentColor="var(--color-danger)" />
+        <StatCard icon="fa-circle-check" number={completedCount} label={t('Completed Orders', 'সম্পন্ন অর্ডার')} accentColor="var(--color-success)" />
       </div>
 
       {/* Active Service Jobs */}
       <div className="glass-card" style={{ marginTop: '24px' }}>
         <h2 className="section-title">
-          <i className="fa-solid fa-clipboard-list"></i> Active Service Jobs
+          <i className="fa-solid fa-clipboard-list"></i> {t('Active Service Jobs', 'চলমান সার্ভিস কাজসমূহ')}
         </h2>
 
         <div style={{ width: '100%', overflowX: 'auto', marginTop: '16px' }}>
           <table className="data-table tech-jobs-table">
             <thead>
               <tr>
-                <th>Customer</th>
-                <th>Vehicle</th>
-                <th>Problem / Service</th>
-                <th>Current Status</th>
-                <th>Actions</th>
+                <th>{t('Customer', 'গ্রাহক')}</th>
+                <th>{t('Vehicle', 'গাড়ি')}</th>
+                <th>{t('Problem / Service', 'সমস্যা / সার্ভিস')}</th>
+                <th>{t('Current Status', 'বর্তমান অবস্থা')}</th>
+                <th>{t('Actions', 'অ্যাকশন')}</th>
               </tr>
             </thead>
             <tbody>
@@ -528,8 +533,8 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                         </div>
                       </td>
                       <td>
-                        <div style={{ maxWidth: '220px', fontSize: '0.83rem', fontWeight: 600 }}>{a.problemDescription}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--color-graphite)', marginTop: '2px' }}>{a.serviceName || a.serviceType}</div>
+                        <div style={{ maxWidth: '220px', fontSize: '0.83rem', fontWeight: 600, color: '#FFFFFF' }}>{a.problemDescription}</div>
+                        <div style={{ fontSize: '0.76rem', color: '#9CA3AF', marginTop: '3px' }}>{a.serviceName || a.serviceType}</div>
                         {a.estimatedPriceDisplay && (
                           <div style={{ fontSize: '0.75rem', color: 'var(--color-gold)', fontWeight: 600, marginTop: '2px' }}>
                             <i className="fa-solid fa-tag" style={{ marginRight: '4px' }}></i> Est: {a.estimatedPriceDisplay}
@@ -576,7 +581,7 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                         )}
                       </td>
                       <td>
-                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px', minWidth: '220px' }}>
                           {next && next !== 'Completed' && (
                             <button
                               className="btn btn-secondary btn-sm"
@@ -662,29 +667,29 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       <div className="glass-card" style={{ marginTop: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 className="section-title" style={{ margin: 0 }}>
-            <i className="fa-solid fa-triangle-exclamation" style={{ color: '#c0392b' }}></i> Issued Urgent Alerts
+            <i className="fa-solid fa-triangle-exclamation" style={{ color: '#F87171' }}></i> {t('Issued Urgent Alerts', 'প্রেরিত জরুরি সতর্কতা')}
           </h2>
-          <span style={{ fontSize: '0.82rem', color: 'var(--color-muted)' }}>
-            {openAlertsCount} active unresolved alert(s)
+          <span style={{ fontSize: '0.82rem', color: '#9CA3AF' }}>
+            {openAlertsCount} {t('active unresolved alert(s)', 'টি সক্রিয় সতর্কতা')}
           </span>
         </div>
 
         <div style={{ overflowX: 'auto', marginTop: '16px' }}>
           {safeAlerts.length === 0 ? (
-            <p style={{ color: 'var(--color-muted)', fontSize: '0.86rem', textAlign: 'center', padding: '20px' }}>
-              No urgent alerts issued yet. Use "Send Alert" on any active service job above if a critical condition is discovered.
+            <p style={{ color: '#9CA3AF', fontSize: '0.86rem', textAlign: 'center', padding: '20px' }}>
+              {t('No urgent alerts issued yet. Use "Send Alert" on any active service job above if a critical condition is discovered.', 'এখনও কোনো জরুরি সতর্কতা পাঠানো হয়নি।')}
             </p>
           ) : (
             <div style={{ width: '100%', overflowX: 'auto' }}>
               <table className="data-table">
               <thead>
                 <tr>
-                  <th>Vehicle / Customer</th>
-                  <th>Alert Title & Issue</th>
-                  <th>Recommended Action</th>
-                  <th>Status</th>
-                  <th>Customer Read</th>
-                  <th>Action</th>
+                  <th>{t('Vehicle / Customer', 'গাড়ি / গ্রাহক')}</th>
+                  <th>{t('Alert Title & Issue', 'সতর্কতার শিরোনাম ও সমস্যা')}</th>
+                  <th>{t('Recommended Action', 'প্রস্তাবিত পদক্ষেপ')}</th>
+                  <th>{t('Status', 'অবস্থা')}</th>
+                  <th>{t('Customer Read', 'গ্রাহক দেখেছেন')}</th>
+                  <th>{t('Action', 'অ্যাকশন')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -696,12 +701,12 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                     <tr key={al._id}>
                       <td>
                         <strong>{vInfo.make || 'Vehicle'} {vInfo.model || ''}</strong>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
+                        <div style={{ fontSize: '0.75rem', color: '#9CA3AF' }}>
                           {vInfo.licensePlate || 'N/A'} · {oInfo.name || 'Owner'}
                         </div>
                       </td>
                       <td>
-                        <strong style={{ color: isOpenAlert ? '#c0392b' : 'var(--color-charcoal)' }}>{al.title}</strong>
+                        <strong style={{ color: isOpenAlert ? '#F87171' : '#FFFFFF' }}>{al.title}</strong>
                         <div style={{ fontSize: '0.78rem', color: 'var(--color-muted)', marginTop: '2px', maxWidth: '240px' }}>
                           {al.message}
                         </div>
@@ -944,6 +949,7 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                 required
                 value={invoiceDate}
                 onChange={(e) => setInvoiceDate(e.target.value)}
+                style={{ colorScheme: 'dark' }}
               />
             </div>
             <div className="form-group">
@@ -979,7 +985,7 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
               onChange={(e) => setCustomerAddress(e.target.value)}
             />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', alignItems: 'end' }}>
             <div className="form-group">
               <label>Vehicle Make &amp; Model *</label>
               <input
@@ -1043,7 +1049,7 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                   key={idx}
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'minmax(150px, 2fr) minmax(85px, 1fr) 64px minmax(85px, 0.9fr) 34px',
+                    gridTemplateColumns: 'minmax(140px, 2fr) minmax(105px, 1fr) 64px minmax(90px, 0.9fr) 34px',
                     gap: '6px',
                     alignItems: 'center',
                   }}
@@ -1076,7 +1082,7 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
                     value={item.quantity}
                     onChange={(e) => handleInvoiceItemChange(idx, 'quantity', e.target.value)}
                   />
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, textAlign: 'right', color: 'var(--color-charcoal)' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 700, textAlign: 'right', color: '#FFFFFF', whiteSpace: 'nowrap' }}>
                     ৳{rowTotal.toLocaleString()}
                   </div>
                   <button
@@ -1120,22 +1126,22 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
             </div>
           </div>
 
-          <div style={{ padding: '12px', background: 'var(--color-gold-bg)', borderRadius: 'var(--radius-sm)', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-muted)' }}>
+          <div style={{ padding: '14px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '12px', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#D1D5DB' }}>
               <span>Subtotal:</span>
-              <span>BDT {invoiceSubtotal.toLocaleString()}</span>
+              <span style={{ color: '#FFFFFF', fontWeight: 600 }}>BDT {invoiceSubtotal.toLocaleString()}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-muted)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#D1D5DB' }}>
               <span>VAT / Tax:</span>
-              <span>BDT {invoiceVat.toLocaleString()}</span>
+              <span style={{ color: '#FFFFFF', fontWeight: 600 }}>BDT {invoiceVat.toLocaleString()}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-muted)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#D1D5DB' }}>
               <span>Discount:</span>
-              <span>- BDT {invoiceDiscount.toLocaleString()}</span>
+              <span style={{ color: '#FFFFFF', fontWeight: 600 }}>- BDT {invoiceDiscount.toLocaleString()}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '6px', marginTop: '2px' }}>
-              <strong style={{ color: 'var(--color-charcoal)' }}>Grand Total:</strong>
-              <strong style={{ fontSize: '1.15rem', color: 'var(--color-gold)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '8px', marginTop: '2px' }}>
+              <strong style={{ color: '#FFFFFF' }}>Grand Total:</strong>
+              <strong style={{ fontSize: '1.15rem', color: '#E0AE4B' }}>
                 BDT {invoiceGrandTotal.toLocaleString()}
               </strong>
             </div>

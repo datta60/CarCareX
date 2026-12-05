@@ -2871,7 +2871,7 @@ body.has-dashboard-video .data-table tbody tr td strong {
 }
 
 body.has-dashboard-video .data-table tbody tr:hover td {
-  background: rgba(217, 164, 65, 0.18);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 /* Admin Users Table: Fits cleanly inside 1200px box from Name to Delete */
@@ -3194,7 +3194,7 @@ body.has-dashboard-video .role-owner {
 
 body.has-dashboard-video .role-center {
   background: rgba(49, 140, 231, 0.18);
-  color: #318CE7;
+  color: #93C5FD;
   border: 1px solid rgba(49, 140, 231, 0.45);
 }
 
@@ -3229,9 +3229,9 @@ body.has-dashboard-video .badge-confirmed {
 }
 
 body.has-dashboard-video .badge-danger {
-  background: rgba(239, 68, 68, 0.18);
-  color: #EF4444;
-  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.15);
+  color: #F87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
 }
 
 body.has-dashboard-video .badge-completed {
