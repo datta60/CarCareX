@@ -880,37 +880,39 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
         </div>
       </section>
 
-      {/* 9. CTA Banner */}
+      {/* 9. Standalone Elevated CTA Card */}
       <section className="landing-cta-band">
-        <div className="container landing-cta-inner">
-          <div>
-            <h2>Need help with your hybrid?</h2>
-            <p>
-              Send us a message or call +880 1316-992803 — Every day, 9:00 AM – 7:00 PM.
-            </p>
-          </div>
-          <div className="landing-cta-actions">
-            <button
-              type="button"
-              className="btn btn-primary landing-btn-lg"
-              onClick={handleBookNow}
-            >
-              <i className="fa-solid fa-calendar-check"></i>
-              Book an Appointment
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary landing-btn-lg"
-              onClick={() => onNavigate('/contact')}
-            >
-              <i className="fa-solid fa-phone-volume"></i>
-              Contact Us
-            </button>
+        <div className="container">
+          <div className="landing-cta-card landing-cta-inner">
+            <div>
+              <h2>Need help with your hybrid?</h2>
+              <p>
+                Send us a message or call +880 1316-992803 — Every day, 9:00 AM – 7:00 PM.
+              </p>
+            </div>
+            <div className="landing-cta-actions">
+              <button
+                type="button"
+                className="btn btn-primary landing-btn-lg"
+                onClick={handleBookNow}
+              >
+                <i className="fa-solid fa-calendar-check"></i>
+                Book an Appointment
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary landing-btn-lg"
+                onClick={() => onNavigate('/contact')}
+              >
+                <i className="fa-solid fa-phone-volume"></i>
+                Contact Us
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 10. Footer */}
+      {/* 10. Fixed Bottom Footer */}
       <footer className="landing-footer">
         <div className="container landing-footer-grid">
           <div className="landing-footer-col">
@@ -925,24 +927,42 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
+                className="landing-social-fb"
               >
-                <i className="fa-brands fa-facebook-f"></i>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <circle cx="12" cy="12" r="12" fill="#1877F2" />
+                  <path
+                    d="M15.12 12.75l.47-3.04h-2.92V7.74c0-.83.41-1.64 1.72-1.64h1.33V3.51S14.51 3.3 13.36 3.3c-2.41 0-3.98 1.46-3.98 4.1v2.31H6.71v3.04h2.67V20.1a10.6 10.6 0 003.29 0v-7.35h2.45z"
+                    fill="#FFFFFF"
+                  />
+                </svg>
               </a>
               <a
                 href="https://youtube.com/@speedautocare-r9d"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="YouTube"
+                className="landing-social-yt"
               >
-                <i className="fa-brands fa-youtube"></i>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#FF0000" />
+                  <path d="M10 9.1l5.5 2.9-5.5 2.9V9.1z" fill="#FFFFFF" />
+                </svg>
               </a>
               <a
                 href={WA_BASE}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="WhatsApp"
+                className="landing-social-wa"
               >
-                <i className="fa-brands fa-whatsapp"></i>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <circle cx="12" cy="12" r="12" fill="#25D366" />
+                  <path
+                    d="M17.47 14.38c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.03-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.12 4.52.71.31 1.27.49 1.71.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"
+                    fill="#FFFFFF"
+                  />
+                </svg>
               </a>
             </div>
           </div>
