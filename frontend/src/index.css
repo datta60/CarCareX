@@ -7281,6 +7281,8 @@ body.is-auth-page .auth-page-shell,
 
 .landing-page {
   width: 100%;
+  min-height: 100vh;
+  background: #070b14;
   color: #f8fafc;
 }
 

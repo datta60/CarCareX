@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -55,8 +55,8 @@ const STATS = [
 const CURRENT_OFFERS = [
   {
     title: 'Hybrid Battery Package',
-    img: `${BASE_IMG}/hybrid_car_battery_pack.jpeg`,
-    fallback: '/images/services/battery_health_test.jpg',
+    img: '/images/services/battery_health_test.jpg',
+    fallback: '/images/services/battery_replacement_labor.jpg',
     desc: 'Discounted hybrid battery fitting with service warranty.',
     waText: 'Hi Speed Auto Care, I am interested in the hybrid battery offer.',
   },
@@ -69,7 +69,7 @@ const CURRENT_OFFERS = [
   },
   {
     title: 'Winter Servicing',
-    img: `${BASE_IMG}/car_lifters_with_cars_pic.jpeg`,
+    img: '/images/services/ac_master_servicing.jpg',
     fallback: '/posters/offers-card-2.jpg',
     desc: 'Seasonal checkup — A/C, brake, engine oil, cooling system.',
     waText: 'Hi Speed Auto Care, I am interested in the winter servicing offer.',
@@ -111,6 +111,13 @@ export default function LandingPage({ onNavigate, onBookService }) {
   const { t } = useLanguage();
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const [videoError, setVideoError] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.add('has-dashboard-video');
+    return () => {
+      document.body.classList.remove('has-dashboard-video');
+    };
+  }, []);
 
   const dashboardRoute =
     user?.role === 'admin' ? '/admin' : user?.role === 'center' ? '/center' : '/owner';
