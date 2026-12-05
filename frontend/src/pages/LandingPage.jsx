@@ -302,9 +302,11 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
         <div className="auth-fullscreen-overlay" />
       </div>
 
+      {/* Main Content Wrapper (flex-1 so footer anchors cleanly at bottom) */}
+      <div className="landing-main">
       {/* 1. Hero Section */}
       <section className="landing-hero-wrapper">
-        <div className="container landing-hero-grid">
+        <div className="landing-container landing-hero-grid">
           {/* Left Column: Branding + 2x3 Info Grid */}
           <div className="auth-hero-branding">
             <div className="auth-hero-eyebrow">
@@ -362,7 +364,7 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
               <span className="auth-hero-pill">
                 <i className="fa-solid fa-location-dot"></i> #2542, 100 Feet, Notunbazar
               </span>
-              <span className="auth-hero-pill landing-pill-highlight">
+              <span className="auth-hero-pill landing-pill-glass">
                 <i className="fa-solid fa-bolt"></i> Hybrid &amp; Electric
               </span>
             </div>
@@ -565,16 +567,18 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
               </div>
             ) : (
               <>
-                <div className="landing-welcome-badges">
+                <div className="landing-welcome-badges-col">
                   <span className="landing-portal-pill">
                     <i className={`fa-solid ${isAuthenticated ? roleIcon : 'fa-car-side'}`}></i>
                     {t('SPEED AUTO CARE GARAGE PORTAL', 'SPEED AUTO CARE গ্যারেজ পোর্টাল')}
                   </span>
-                  {isAuthenticated && <span className="landing-role-pill">{roleLabel}</span>}
-                  <span className="landing-active-pill">
-                    <span className="landing-active-dot"></span>
-                    {t('Central Workshop Active', 'সেন্ট্রাল ওয়ার্কশপ চালু')}
-                  </span>
+                  <div className="landing-welcome-subbadges">
+                    {isAuthenticated && <span className="landing-role-pill">{roleLabel}</span>}
+                    <span className="landing-active-pill">
+                      <span className="landing-active-dot"></span>
+                      {t('Central Workshop Active', 'সেন্ট্রাল ওয়ার্কশপ চালু')}
+                    </span>
+                  </div>
                 </div>
 
                 <h2 className="landing-welcome-title">
@@ -637,7 +641,7 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
                   ) : (
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className="btn btn-primary landing-portal-signin-btn"
                       onClick={() => {
                         setShowInlineAuth(true);
                         setAuthTab('login');
@@ -658,10 +662,10 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
 
       {/* 2. Brands Running Marquee Strip (moved up & larger cards) */}
       <section className="landing-brands-section">
-        <div className="container">
-          <p className="landing-brands-heading">
+        <div className="landing-container landing-brands-heading-wrap">
+          <span className="landing-brands-sky-pill">
             SERVICING ALL MAJOR HYBRID &amp; ELECTRIC BRANDS
-          </p>
+          </span>
         </div>
         <div className="landing-brands-marquee">
           <div className="landing-brands-track">
@@ -882,7 +886,7 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
 
       {/* 9. Standalone Elevated CTA Card */}
       <section className="landing-cta-band">
-        <div className="container">
+        <div className="landing-container">
           <div className="landing-cta-card landing-cta-inner">
             <div>
               <h2>Need help with your hybrid?</h2>
@@ -911,8 +915,9 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
           </div>
         </div>
       </section>
+      </div>
 
-      {/* 10. Fixed Bottom Footer */}
+      {/* 10. Bottom-Anchored Footer */}
       <footer className="landing-footer">
         <div className="container landing-footer-grid">
           <div className="landing-footer-col">

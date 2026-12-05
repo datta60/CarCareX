@@ -74,17 +74,15 @@ export const Navbar = ({ currentPath, onNavigate }) => {
           <Logo size="sm" theme="dark" />
         </div>
 
-        {/* Mobile toggle (only when user is authenticated) */}
-        {user && (
-          <button
-            className="mobile-toggle"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle navigation menu"
-            aria-expanded={mobileOpen}
-          >
-            <i className={`fa-solid ${mobileOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
-          </button>
-        )}
+        {/* Mobile toggle */}
+        <button
+          className="mobile-toggle"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label="Toggle navigation menu"
+          aria-expanded={mobileOpen}
+        >
+          <i className={`fa-solid ${mobileOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
+        </button>
 
         {/* Nav Links & User Controls - Pushed to the right */}
         <nav className={`navbar-actions nav-links ${mobileOpen ? 'mobile-open' : ''}`}>
@@ -92,55 +90,88 @@ export const Navbar = ({ currentPath, onNavigate }) => {
             <>
               {currentPath !== '/auth' && (
                 <div className="nav-links-cluster">
-                  <button className={`nav-link ${currentPath === '/services' ? 'active' : ''}`} onClick={() => go('/services')}>
-                    <i className="fa-solid fa-tags"></i>
-                    <span>{t('Services', 'সার্ভিস')}</span>
-                  </button>
-                  <button className={`nav-link ${currentPath === '/offers' ? 'active' : ''}`} onClick={() => go('/offers')}>
-                    <i className="fa-solid fa-gift"></i>
-                    <span>{t('Offers', 'অফার')}</span>
-                  </button>
-                  <button className={`nav-link ${currentPath === '/parts' ? 'active' : ''}`} onClick={() => go('/parts')}>
-                    <i className="fa-solid fa-gears"></i>
-                    <span>{t('Parts', 'পার্টস')}</span>
-                  </button>
-                  <button className={`nav-link ${currentPath === '/contact' ? 'active' : ''}`} onClick={() => go('/contact')}>
-                    <i className="fa-solid fa-phone-volume"></i>
-                    <span>{t('Contact', 'যোগাযোগ')}</span>
+                  <button
+                    className={`nav-link ${currentPath === '/' ? 'active nav-home-active' : ''}`}
+                    onClick={() => go('/')}
+                  >
+                    <i className="fa-solid fa-house"></i>
+                    <span>{t('Home', 'হোম')}</span>
+                    {currentPath === '/' && <span className="nav-active-green-dot" aria-hidden="true"></span>}
                   </button>
                   <button className={`nav-link ${currentPath === '/about' ? 'active' : ''}`} onClick={() => go('/about')}>
                     <i className="fa-solid fa-circle-info"></i>
                     <span>{t('About', 'আমাদের সম্পর্কে')}</span>
                   </button>
+                  <button className={`nav-link ${currentPath === '/services' ? 'active' : ''}`} onClick={() => go('/services')}>
+                    <i className="fa-solid fa-tags"></i>
+                    <span>{t('Services', 'সার্ভিস')}</span>
+                  </button>
+                  <button className={`nav-link ${currentPath === '/parts' ? 'active' : ''}`} onClick={() => go('/parts')}>
+                    <i className="fa-solid fa-gears"></i>
+                    <span>{t('Parts', 'পার্টস')}</span>
+                  </button>
+                  <button className={`nav-link ${currentPath === '/offers' ? 'active' : ''}`} onClick={() => go('/offers')}>
+                    <i className="fa-solid fa-gift"></i>
+                    <span>{t('Offers', 'অফার')}</span>
+                  </button>
+                  <button className={`nav-link`} onClick={() => go('/about')}>
+                    <i className="fa-solid fa-images"></i>
+                    <span>{t('Gallery', 'গ্যালারি')}</span>
+                  </button>
+                  <button className={`nav-link ${currentPath === '/contact' ? 'active' : ''}`} onClick={() => go('/contact')}>
+                    <i className="fa-solid fa-phone-volume"></i>
+                    <span>{t('Contact', 'যোগাযোগ')}</span>
+                  </button>
                 </div>
               )}
-              {currentPath !== '/auth' ? (
+              <div className="nav-user-cluster">
                 <button
-                  className="btn btn-primary"
-                  style={{ padding: '8px 18px', fontSize: '0.84rem', borderRadius: '999px' }}
-                  onClick={() => {
-                    if (currentPath === '/') {
-                      window.dispatchEvent(new CustomEvent('carcarex-open-landing-signin'));
-                    } else {
-                      go('/');
-                      setTimeout(() => {
+                  type="button"
+                  className={`lang-wheel-toggle ${lang === 'bn' ? 'is-bn' : 'is-en'}`}
+                  onClick={toggleLang}
+                  title="Switch Language (English / বাংলা)"
+                  aria-label="Switch Language (English / বাংলা)"
+                  aria-pressed={lang === 'bn'}
+                >
+                  <span className="lang-wheel-track-label">
+                    {lang === 'en' ? 'বাংলা' : 'ENGLISH'}
+                  </span>
+                  <span className="lang-wheel-knob" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="100%" height="100%">
+                      <circle cx="32" cy="32" r="30" fill="#1b2028" />
+                      <circle cx="32" cy="32" r="20" fill="#0f141c" stroke="#94a3b8" strokeWidth="2.5" />
+                      <circle cx="32" cy="32" r="6" fill="#f2b84b" />
+                    </svg>
+                  </span>
+                </button>
+                {currentPath !== '/auth' ? (
+                  <button
+                    className="btn btn-primary"
+                    style={{ padding: '8px 18px', fontSize: '0.84rem', borderRadius: '999px' }}
+                    onClick={() => {
+                      if (currentPath === '/') {
                         window.dispatchEvent(new CustomEvent('carcarex-open-landing-signin'));
-                      }, 120);
-                    }
-                  }}
-                >
-                  <i className="fa-solid fa-right-to-bracket"></i>
-                  <span>Sign In</span>
-                </button>
-              ) : (
-                <button
-                  className="nav-link"
-                  onClick={() => go('/')}
-                >
-                  <i className="fa-solid fa-house"></i>
-                  <span>Home</span>
-                </button>
-              )}
+                      } else {
+                        go('/');
+                        setTimeout(() => {
+                          window.dispatchEvent(new CustomEvent('carcarex-open-landing-signin'));
+                        }, 120);
+                      }
+                    }}
+                  >
+                    <i className="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In</span>
+                  </button>
+                ) : (
+                  <button
+                    className="nav-link"
+                    onClick={() => go('/')}
+                  >
+                    <i className="fa-solid fa-house"></i>
+                    <span>Home</span>
+                  </button>
+                )}
+              </div>
             </>
           ) : (
             <>
