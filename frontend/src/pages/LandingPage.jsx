@@ -107,7 +107,7 @@ const WHY_CHOOSE_US = [
 ];
 
 export default function LandingPage({ onNavigate, onBookService }) {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const { t } = useLanguage();
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const [videoError, setVideoError] = useState(false);
@@ -234,14 +234,14 @@ export default function LandingPage({ onNavigate, onBookService }) {
             </div>
           </div>
 
-          {/* Right Column: CarCareX Glass Card -> Welcome Back Box */}
+          {/* Right Column: CarCareX Glass Card -> Welcome Back Box (or Sign In / Book Box when logged out) */}
           <div className="auth-glass-card landing-welcome-glass">
             <div className="landing-welcome-badges">
               <span className="landing-portal-pill">
-                <i className={`fa-solid ${roleIcon}`}></i>
+                <i className={`fa-solid ${isAuthenticated ? roleIcon : 'fa-car-side'}`}></i>
                 {t('SPEED AUTO CARE GARAGE PORTAL', 'SPEED AUTO CARE গ্যারেজ পোর্টাল')}
               </span>
-              <span className="landing-role-pill">{roleLabel}</span>
+              {isAuthenticated && <span className="landing-role-pill">{roleLabel}</span>}
               <span className="landing-active-pill">
                 <span className="landing-active-dot"></span>
                 {t('Central Workshop Active', 'সেন্ট্রাল ওয়ার্কশপ চালু')}
@@ -249,14 +249,21 @@ export default function LandingPage({ onNavigate, onBookService }) {
             </div>
 
             <h2 className="landing-welcome-title">
-              {t(`Welcome back, ${user?.name || 'Owner'}`, `স্বাগতম, ${user?.name || 'মালিক'}`)}
+              {isAuthenticated
+                ? t(`Welcome back, ${user?.name || 'Owner'}`, `স্বাগতম, ${user?.name || 'মালিক'}`)
+                : t('Welcome to Speed Auto Care', 'Speed Auto Care-এ স্বাগতম')}
             </h2>
 
             <p className="landing-welcome-desc">
-              {t(
-                'Manage your registered vehicles, track live workshop telemetry, and schedule certified servicing with upfront price transparency.',
-                'আপনার নিবন্ধিত গাড়ি পরিচালনা করুন, লাইভ ওয়ার্কশপ আপডেট দেখুন এবং স্বচ্ছ মূল্যে সার্টিফায়েড সার্ভিসিং বুক করুন।'
-              )}
+              {isAuthenticated
+                ? t(
+                    'Manage your registered vehicles, track live workshop telemetry, and schedule certified servicing with upfront price transparency.',
+                    'আপনার নিবন্ধিত গাড়ি পরিচালনা করুন, লাইভ ওয়ার্কশপ আপডেট দেখুন এবং স্বচ্ছ মূল্যে সার্টিফায়েড সার্ভিসিং বুক করুন।'
+                  )
+                : t(
+                    'Sign in to your garage portal to book certified hybrid servicing, track live repair telemetry, and get transparent written quotes.',
+                    'সার্টিফায়েড হাইব্রিড সার্ভিসিং বুক করতে, লাইভ মেরামত আপডেট দেখতে এবং স্বচ্ছ লিখিত কোটেশন পেতে সাইন ইন করুন।'
+                  )}
             </p>
 
             <div className="landing-welcome-meta">
@@ -275,26 +282,39 @@ export default function LandingPage({ onNavigate, onBookService }) {
             </div>
 
             <div className="landing-welcome-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleBookNow}
-              >
-                <i className="fa-solid fa-calendar-check"></i>
-                {user?.role === 'center'
-                  ? t('Open Workshop Queue', 'ওয়ার্কশপ কিউ')
-                  : user?.role === 'admin'
-                    ? t('Open Control Room', 'কন্ট্রোল রুম')
-                    : t('Book Service', 'সার্ভিস বুক করুন')}
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => onNavigate(dashboardRoute)}
-              >
-                <i className="fa-solid fa-gauge-high"></i>
-                {t('Dashboard', 'ড্যাশবোর্ড')}
-              </button>
+              {isAuthenticated ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={handleBookNow}
+                  >
+                    <i className="fa-solid fa-calendar-check"></i>
+                    {user?.role === 'center'
+                      ? t('Open Workshop Queue', 'ওয়ার্কশপ কিউ')
+                      : user?.role === 'admin'
+                        ? t('Open Control Room', 'কন্ট্রোল রুম')
+                        : t('Book Service', 'সার্ভিস বুক করুন')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => onNavigate(dashboardRoute)}
+                  >
+                    <i className="fa-solid fa-gauge-high"></i>
+                    {t('Dashboard', 'ড্যাশবোর্ড')}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => onNavigate('/auth')}
+                >
+                  <i className="fa-solid fa-right-to-bracket"></i>
+                  {t('Sign In / Book Service', 'সাইন ইন / সার্ভিস বুক করুন')}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-secondary"

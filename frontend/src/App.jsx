@@ -115,8 +115,11 @@ function AppContent() {
   const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/offers', '/parts', '/about', '/contact', '/messages', '/auth'];
   const normalizedPath = KNOWN_ROUTES.includes(currentPath) ? currentPath : '/';
 
-  // Enforce auth route guard
-  const activeRoute = !isAuthenticated ? '/auth' : normalizedPath === '/auth' ? '/' : normalizedPath;
+  // Enforce auth route guard: '/' and public info pages are always accessible; dashboards/messages require auth
+  const PUBLIC_ROUTES = ['/', '/auth', '/services', '/offers', '/parts', '/about', '/contact'];
+  const activeRoute = isAuthenticated
+    ? (normalizedPath === '/auth' ? '/' : normalizedPath)
+    : (PUBLIC_ROUTES.includes(normalizedPath) ? normalizedPath : '/auth');
 
   return (
     <>
@@ -142,10 +145,14 @@ function AppContent() {
           />
         )}
 
-        {isAuthenticated && activeRoute === '/' && (
+        {activeRoute === '/' && (
           <LandingPage
             onNavigate={navigateTo}
             onBookService={(serviceId, categoryId, tier) => {
+              if (!isAuthenticated) {
+                navigateTo('/auth');
+                return;
+              }
               setPreselectedBooking({ serviceId, categoryId, tier });
               navigateTo('/owner');
             }}
@@ -169,42 +176,54 @@ function AppContent() {
           />
         )}
 
-        {activeRoute === '/services' && isAuthenticated && (
+        {activeRoute === '/services' && (
           <ServicesPricingPage
             onNavigate={navigateTo}
             showToast={showToast}
             onBookService={(serviceId, categoryId, tier) => {
+              if (!isAuthenticated) {
+                navigateTo('/auth');
+                return;
+              }
               setPreselectedBooking({ serviceId, categoryId, tier });
               navigateTo('/owner');
             }}
           />
         )}
 
-        {activeRoute === '/offers' && isAuthenticated && (
+        {activeRoute === '/offers' && (
           <OffersPage
             onNavigate={navigateTo}
             onBookService={(serviceId, categoryId, tier) => {
+              if (!isAuthenticated) {
+                navigateTo('/auth');
+                return;
+              }
               setPreselectedBooking({ serviceId, categoryId, tier });
               navigateTo('/owner');
             }}
           />
         )}
 
-        {activeRoute === '/parts' && isAuthenticated && (
+        {activeRoute === '/parts' && (
           <PartsPage
             onNavigate={navigateTo}
             onBookService={(serviceId, categoryId, tier) => {
+              if (!isAuthenticated) {
+                navigateTo('/auth');
+                return;
+              }
               setPreselectedBooking({ serviceId, categoryId, tier });
               navigateTo('/owner');
             }}
           />
         )}
 
-        {activeRoute === '/about' && isAuthenticated && (
+        {activeRoute === '/about' && (
           <AboutPage onNavigate={navigateTo} />
         )}
 
-        {activeRoute === '/contact' && isAuthenticated && (
+        {activeRoute === '/contact' && (
           <ContactPage onNavigate={navigateTo} showToast={showToast} />
         )}
 

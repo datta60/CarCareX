@@ -89,15 +89,54 @@ export const Navbar = ({ currentPath, onNavigate }) => {
         {/* Nav Links & User Controls - Pushed to the right */}
         <nav className={`navbar-actions nav-links ${mobileOpen ? 'mobile-open' : ''}`}>
           {!user ? (
-            currentPath !== '/auth' ? (
-              <button
-                className="nav-link"
-                onClick={() => go('/auth')}
-              >
-                <i className="fa-solid fa-right-to-bracket"></i>
-                <span>Sign In</span>
-              </button>
-            ) : null
+            <>
+              {currentPath !== '/auth' && (
+                <div className="nav-links-cluster">
+                  <button className={`nav-link ${currentPath === '/' ? 'active' : ''}`} onClick={() => go('/')}>
+                    <i className="fa-solid fa-house"></i>
+                    <span>{t('Home', 'হোম')}</span>
+                  </button>
+                  <button className={`nav-link ${currentPath === '/services' ? 'active' : ''}`} onClick={() => go('/services')}>
+                    <i className="fa-solid fa-tags"></i>
+                    <span>{t('Services', 'সার্ভিস')}</span>
+                  </button>
+                  <button className={`nav-link ${currentPath === '/offers' ? 'active' : ''}`} onClick={() => go('/offers')}>
+                    <i className="fa-solid fa-gift"></i>
+                    <span>{t('Offers', 'অফার')}</span>
+                  </button>
+                  <button className={`nav-link ${currentPath === '/parts' ? 'active' : ''}`} onClick={() => go('/parts')}>
+                    <i className="fa-solid fa-gears"></i>
+                    <span>{t('Parts', 'পার্টস')}</span>
+                  </button>
+                  <button className={`nav-link ${currentPath === '/about' ? 'active' : ''}`} onClick={() => go('/about')}>
+                    <i className="fa-solid fa-circle-info"></i>
+                    <span>{t('About', 'আমাদের সম্পর্কে')}</span>
+                  </button>
+                  <button className={`nav-link ${currentPath === '/contact' ? 'active' : ''}`} onClick={() => go('/contact')}>
+                    <i className="fa-solid fa-phone-volume"></i>
+                    <span>{t('Contact', 'যোগাযোগ')}</span>
+                  </button>
+                </div>
+              )}
+              {currentPath !== '/auth' ? (
+                <button
+                  className="btn btn-primary"
+                  style={{ padding: '8px 16px', fontSize: '0.84rem', borderRadius: '999px' }}
+                  onClick={() => go('/auth')}
+                >
+                  <i className="fa-solid fa-right-to-bracket"></i>
+                  <span>Sign In</span>
+                </button>
+              ) : (
+                <button
+                  className="nav-link"
+                  onClick={() => go('/')}
+                >
+                  <i className="fa-solid fa-house"></i>
+                  <span>Home</span>
+                </button>
+              )}
+            </>
           ) : (
             <>
               {/* Primary Navigation Links */}
