@@ -148,9 +148,10 @@ function AppContent() {
         {activeRoute === '/' && (
           <LandingPage
             onNavigate={navigateTo}
+            showToast={showToast}
             onBookService={(serviceId, categoryId, tier) => {
               if (!isAuthenticated) {
-                navigateTo('/auth');
+                window.dispatchEvent(new CustomEvent('carcarex-open-landing-signin'));
                 return;
               }
               setPreselectedBooking({ serviceId, categoryId, tier });

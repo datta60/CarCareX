@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import API from '../api/client';
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 const WA_BASE = 'https://wa.me/8801316992803';
@@ -106,17 +107,53 @@ const WHY_CHOOSE_US = [
   },
 ];
 
-export default function LandingPage({ onNavigate, onBookService }) {
-  const { user, isAuthenticated } = useAuth();
+export default function LandingPage({ onNavigate, onBookService, showToast }) {
+  const { user, isAuthenticated, login } = useAuth();
   const { t } = useLanguage();
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const [videoError, setVideoError] = useState(false);
+
+  // Inline auth inside right-side hero box (never navigates away from landing page)
+  const [showInlineAuth, setShowInlineAuth] = useState(false);
+  const [authTab, setAuthTab] = useState('login');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+
+  // Sign In fields
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+
+  // Register fields
+  const [regName, setRegName] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regPhone, setRegPhone] = useState('');
+  const [regRole, setRegRole] = useState('owner');
+  const [regPass, setRegPass] = useState('');
+  const [regConfirm, setRegConfirm] = useState('');
+
+  // Email OTP state
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpEmail, setOtpEmail] = useState('');
+  const [otpCode, setOtpCode] = useState('');
 
   useEffect(() => {
     document.body.classList.add('has-dashboard-video');
     return () => {
       document.body.classList.remove('has-dashboard-video');
     };
+  }, []);
+
+  useEffect(() => {
+    const openSignIn = () => {
+      setShowInlineAuth(true);
+      setAuthTab('login');
+      setAuthError('');
+      const box = document.getElementById('landing-right-box');
+      box?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => document.getElementById('landing-login-email')?.focus(), 200);
+    };
+    window.addEventListener('carcarex-open-landing-signin', openSignIn);
+    return () => window.removeEventListener('carcarex-open-landing-signin', openSignIn);
   }, []);
 
   const dashboardRoute =
@@ -135,6 +172,14 @@ export default function LandingPage({ onNavigate, onBookService }) {
         : 'fa-car-side';
 
   const handleBookNow = () => {
+    if (!isAuthenticated) {
+      setShowInlineAuth(true);
+      setAuthTab('login');
+      const box = document.getElementById('landing-right-box');
+      box?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => document.getElementById('landing-login-email')?.focus(), 200);
+      return;
+    }
     if (user?.role === 'owner' || !user?.role) {
       if (onBookService) {
         onBookService('hybrid-battery-check', 'hybrid', 'Sedan / Hatchback');
@@ -144,6 +189,87 @@ export default function LandingPage({ onNavigate, onBookService }) {
       return;
     }
     onNavigate(dashboardRoute);
+  };
+
+  const handleInlineLogin = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthLoading(true);
+    try {
+      const res = await API.post('/auth/login', { email: loginEmail, password: loginPassword });
+      if (res?.token && res?.user) {
+        login(res.user, res.token);
+        setShowInlineAuth(false);
+        showToast?.('Signed in successfully!', 'success');
+      } else {
+        throw new Error(res?.message || 'Invalid credentials');
+      }
+    } catch (err) {
+      if (err?.data?.requiresVerification && err?.data?.email) {
+        setOtpEmail(err.data.email);
+        setOtpStep(true);
+        setAuthError('Please verify your email with the OTP sent to your inbox.');
+      } else {
+        setAuthError(err?.message || 'Sign in failed. Please check your credentials.');
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleInlineRegister = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    if (regPass !== regConfirm) {
+      setAuthError('Passwords do not match.');
+      return;
+    }
+    setAuthLoading(true);
+    try {
+      const res = await API.post('/auth/register', {
+        name: regName,
+        email: regEmail,
+        phone: regPhone,
+        role: regRole,
+        password: regPass,
+      });
+      if (res?.token && res?.user) {
+        login(res.user, res.token);
+        setShowInlineAuth(false);
+        showToast?.('Account created successfully!', 'success');
+      } else if (res?.requiresVerification) {
+        setOtpEmail(res.email || regEmail);
+        setOtpStep(true);
+        showToast?.('Verification OTP sent to your email.', 'info');
+      } else {
+        throw new Error(res?.message || 'Registration failed');
+      }
+    } catch (err) {
+      setAuthError(err?.message || 'Registration failed.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthLoading(true);
+    try {
+      const res = await API.post('/auth/verify-email', { email: otpEmail, code: otpCode });
+      if (res?.token && res?.user) {
+        login(res.user, res.token);
+        setOtpStep(false);
+        setShowInlineAuth(false);
+        showToast?.('Email verified and signed in!', 'success');
+      } else {
+        throw new Error(res?.message || 'Invalid verification code');
+      }
+    } catch (err) {
+      setAuthError(err?.message || 'Invalid or expired OTP code.');
+    } finally {
+      setAuthLoading(false);
+    }
   };
 
   return (
@@ -176,10 +302,10 @@ export default function LandingPage({ onNavigate, onBookService }) {
         <div className="auth-fullscreen-overlay" />
       </div>
 
-      {/* 1. CarCareX Hero Section with Speed Auto Care Content & Welcome Back Glass Box */}
+      {/* 1. Hero Section */}
       <section className="landing-hero-wrapper">
         <div className="container landing-hero-grid">
-          {/* Left Column: CarCareX Hero Branding & Typography + Speed Auto Care Info */}
+          {/* Left Column: Branding + 2x3 Info Grid */}
           <div className="auth-hero-branding">
             <div className="auth-hero-eyebrow">
               <span className="auth-hero-brand-tag">
@@ -210,7 +336,8 @@ export default function LandingPage({ onNavigate, onBookService }) {
               and a full mechanical workshop — all under one roof in 100 Feet, Notunbazar, Dhaka.
             </p>
 
-            <div className="auth-hero-pills auth-hero-pills-vertical">
+            {/* 2x3 Compact Grid matching requested layout */}
+            <div className="landing-hero-pills-grid">
               <span className="auth-hero-pill">
                 <i className="fa-solid fa-car-battery"></i> Hybrid Battery &amp; Diagnosis
               </span>
@@ -220,140 +347,331 @@ export default function LandingPage({ onNavigate, onBookService }) {
               <span className="auth-hero-pill">
                 <i className="fa-solid fa-clock"></i> Open Daily: 9:00 AM – 7:00 PM
               </span>
+              <a
+                href="tel:+8801316992803"
+                className="auth-hero-pill landing-pill-link"
+                onClick={() => {
+                  try {
+                    navigator.clipboard?.writeText('+8801316992803');
+                  } catch (_) {}
+                  showToast?.('Hotline +880 1316-992803 copied!', 'success');
+                }}
+              >
+                <i className="fa-solid fa-phone"></i> +880 1316-992803
+              </a>
               <span className="auth-hero-pill">
                 <i className="fa-solid fa-location-dot"></i> #2542, 100 Feet, Notunbazar
               </span>
-            </div>
-
-            <div className="auth-hero-cta-row">
-              <button
-                type="button"
-                className="btn btn-primary auth-hero-book-btn"
-                onClick={handleBookNow}
-              >
-                <i className="fa-solid fa-calendar-check"></i> {t('Book a Service', 'সার্ভিস বুক করুন')}
-              </button>
-              <a
-                href="tel:+8801316992803"
-                className="btn btn-secondary auth-hero-book-btn"
-              >
-                <i className="fa-solid fa-phone" style={{ color: '#f2b84b' }}></i> +880 1316-992803
-              </a>
+              <span className="auth-hero-pill landing-pill-highlight">
+                <i className="fa-solid fa-bolt"></i> Hybrid &amp; Electric
+              </span>
             </div>
           </div>
 
-          {/* Right Column: CarCareX Glass Card -> Welcome Back Box (or Sign In / Book Box when logged out) */}
-          <div className="auth-glass-card landing-welcome-glass">
-            <div className="landing-welcome-badges">
-              <span className="landing-portal-pill">
-                <i className={`fa-solid ${isAuthenticated ? roleIcon : 'fa-car-side'}`}></i>
-                {t('SPEED AUTO CARE GARAGE PORTAL', 'SPEED AUTO CARE গ্যারেজ পোর্টাল')}
-              </span>
-              {isAuthenticated && <span className="landing-role-pill">{roleLabel}</span>}
-              <span className="landing-active-pill">
-                <span className="landing-active-dot"></span>
-                {t('Central Workshop Active', 'সেন্ট্রাল ওয়ার্কশপ চালু')}
-              </span>
-            </div>
+          {/* Right Column: Shifted Right + Inline Sign In / Welcome Back inside this box */}
+          <div id="landing-right-box" className="auth-glass-card landing-welcome-glass">
+            {!isAuthenticated && showInlineAuth ? (
+              <div className="landing-inline-auth">
+                <div className="landing-inline-auth-top">
+                  <div className="auth-tab-row" style={{ marginBottom: 0, flex: 1 }}>
+                    <button
+                      type="button"
+                      className={`auth-tab-btn ${authTab === 'login' ? 'active' : ''}`}
+                      onClick={() => {
+                        setAuthTab('login');
+                        setOtpStep(false);
+                        setAuthError('');
+                      }}
+                    >
+                      Sign In
+                    </button>
+                    <button
+                      type="button"
+                      className={`auth-tab-btn ${authTab === 'register' ? 'active' : ''}`}
+                      onClick={() => {
+                        setAuthTab('register');
+                        setOtpStep(false);
+                        setAuthError('');
+                      }}
+                    >
+                      Create Account
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="landing-inline-close"
+                    onClick={() => {
+                      setShowInlineAuth(false);
+                      setOtpStep(false);
+                      setAuthError('');
+                    }}
+                    aria-label="Back to portal summary"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
 
-            <h2 className="landing-welcome-title">
-              {isAuthenticated
-                ? t(`Welcome back, ${user?.name || 'Owner'}`, `স্বাগতম, ${user?.name || 'মালিক'}`)
-                : t('Welcome to Speed Auto Care', 'Speed Auto Care-এ স্বাগতম')}
-            </h2>
+                {authError && (
+                  <div className="auth-error-banner" style={{ marginTop: '12px' }}>
+                    <i className="fa-solid fa-circle-exclamation"></i> {authError}
+                  </div>
+                )}
 
-            <p className="landing-welcome-desc">
-              {isAuthenticated
-                ? t(
-                    'Manage your registered vehicles, track live workshop telemetry, and schedule certified servicing with upfront price transparency.',
-                    'আপনার নিবন্ধিত গাড়ি পরিচালনা করুন, লাইভ ওয়ার্কশপ আপডেট দেখুন এবং স্বচ্ছ মূল্যে সার্টিফায়েড সার্ভিসিং বুক করুন।'
-                  )
-                : t(
-                    'Sign in to your garage portal to book certified hybrid servicing, track live repair telemetry, and get transparent written quotes.',
-                    'সার্টিফায়েড হাইব্রিড সার্ভিসিং বুক করতে, লাইভ মেরামত আপডেট দেখতে এবং স্বচ্ছ লিখিত কোটেশন পেতে সাইন ইন করুন।'
+                {otpStep ? (
+                  <form onSubmit={handleVerifyOtp} style={{ marginTop: '14px' }}>
+                    <p className="landing-welcome-desc" style={{ marginBottom: '12px' }}>
+                      Enter the verification code sent to <strong>{otpEmail}</strong>.
+                    </p>
+                    <div className="form-group">
+                      <label htmlFor="landing-otp-code">Verification Code</label>
+                      <input
+                        id="landing-otp-code"
+                        type="text"
+                        className="form-control"
+                        placeholder="6-digit code"
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <button type="submit" className="btn btn-primary btn-block" disabled={authLoading}>
+                      {authLoading ? (
+                        <><i className="fa-solid fa-spinner fa-spin"></i> Verifying...</>
+                      ) : (
+                        'Verify Email'
+                      )}
+                    </button>
+                  </form>
+                ) : authTab === 'login' ? (
+                  <form onSubmit={handleInlineLogin} style={{ marginTop: '14px' }}>
+                    <div className="form-group">
+                      <label htmlFor="landing-login-email">Email Address</label>
+                      <input
+                        id="landing-login-email"
+                        type="email"
+                        className="form-control"
+                        placeholder="you@example.com"
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label htmlFor="landing-login-password">Password</label>
+                      <input
+                        id="landing-login-password"
+                        type="password"
+                        className="form-control"
+                        placeholder="Enter password"
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <button type="submit" className="btn btn-primary btn-block" disabled={authLoading}>
+                      {authLoading ? (
+                        <><i className="fa-solid fa-spinner fa-spin"></i> Signing In...</>
+                      ) : (
+                        <><i className="fa-solid fa-right-to-bracket"></i> Sign In</>
+                      )}
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleInlineRegister} style={{ marginTop: '14px' }}>
+                    <div className="form-group">
+                      <label htmlFor="landing-reg-name">Full Name</label>
+                      <input
+                        id="landing-reg-name"
+                        type="text"
+                        className="form-control"
+                        placeholder="Your full name"
+                        value={regName}
+                        onChange={(e) => setRegName(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="landing-inline-reg-row">
+                      <div className="form-group">
+                        <label htmlFor="landing-reg-email">Email</label>
+                        <input
+                          id="landing-reg-email"
+                          type="email"
+                          className="form-control"
+                          placeholder="you@example.com"
+                          value={regEmail}
+                          onChange={(e) => setRegEmail(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label htmlFor="landing-reg-phone">Phone</label>
+                        <input
+                          id="landing-reg-phone"
+                          type="tel"
+                          className="form-control"
+                          placeholder="01XXXXXXXXX"
+                          value={regPhone}
+                          onChange={(e) => setRegPhone(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <div className="form-group">
+                      <label htmlFor="landing-reg-role">Account Type</label>
+                      <select
+                        id="landing-reg-role"
+                        className="form-control"
+                        value={regRole}
+                        onChange={(e) => setRegRole(e.target.value)}
+                      >
+                        <option value="owner">Vehicle Owner</option>
+                        <option value="center">Service Technician</option>
+                      </select>
+                    </div>
+                    <div className="landing-inline-reg-row">
+                      <div className="form-group">
+                        <label htmlFor="landing-reg-pass">Password</label>
+                        <input
+                          id="landing-reg-pass"
+                          type="password"
+                          className="form-control"
+                          placeholder="Password"
+                          value={regPass}
+                          onChange={(e) => setRegPass(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label htmlFor="landing-reg-confirm">Confirm</label>
+                        <input
+                          id="landing-reg-confirm"
+                          type="password"
+                          className="form-control"
+                          placeholder="Confirm"
+                          value={regConfirm}
+                          onChange={(e) => setRegConfirm(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </div>
+                    <button type="submit" className="btn btn-primary btn-block" disabled={authLoading}>
+                      {authLoading ? (
+                        <><i className="fa-solid fa-spinner fa-spin"></i> Creating...</>
+                      ) : (
+                        'Create Account'
+                      )}
+                    </button>
+                  </form>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="landing-welcome-badges">
+                  <span className="landing-portal-pill">
+                    <i className={`fa-solid ${isAuthenticated ? roleIcon : 'fa-car-side'}`}></i>
+                    {t('SPEED AUTO CARE GARAGE PORTAL', 'SPEED AUTO CARE গ্যারেজ পোর্টাল')}
+                  </span>
+                  {isAuthenticated && <span className="landing-role-pill">{roleLabel}</span>}
+                  <span className="landing-active-pill">
+                    <span className="landing-active-dot"></span>
+                    {t('Central Workshop Active', 'সেন্ট্রাল ওয়ার্কশপ চালু')}
+                  </span>
+                </div>
+
+                <h2 className="landing-welcome-title">
+                  {isAuthenticated
+                    ? t(`Welcome back, ${user?.name || 'Owner'}`, `স্বাগতম, ${user?.name || 'মালিক'}`)
+                    : t('Welcome to Speed Auto Care', 'Speed Auto Care-এ স্বাগতম')}
+                </h2>
+
+                <p className="landing-welcome-desc">
+                  {isAuthenticated
+                    ? t(
+                        'Manage your registered vehicles, track live workshop telemetry, and schedule certified servicing with upfront price transparency.',
+                        'আপনার নিবন্ধিত গাড়ি পরিচালনা করুন, লাইভ ওয়ার্কশপ আপডেট দেখুন এবং স্বচ্ছ মূল্যে সার্টিফায়েড সার্ভিসিং বুক করুন।'
+                      )
+                    : t(
+                        'Sign in to your garage portal to book certified hybrid servicing, track live repair telemetry, and get transparent written quotes.',
+                        'সার্টিফায়েড হাইব্রিড সার্ভিসিং বুক করতে, লাইভ মেরামত আপডেট দেখতে এবং স্বচ্ছ লিখিত কোটেশন পেতে সাইন ইন করুন।'
+                      )}
+                </p>
+
+                <div className="landing-welcome-meta">
+                  <div className="landing-welcome-meta-item">
+                    <i className="fa-solid fa-clock"></i>
+                    <span>Every day, 9:00 AM – 7:00 PM</span>
+                  </div>
+                  <div className="landing-welcome-meta-item">
+                    <i className="fa-solid fa-location-dot"></i>
+                    <span>#2542, 100 Feet, Notunbazar, Dhaka-1212</span>
+                  </div>
+                  <div className="landing-welcome-meta-item">
+                    <i className="fa-solid fa-envelope"></i>
+                    <span>speedautocare.sac@gmail.com</span>
+                  </div>
+                </div>
+
+                <div className="landing-welcome-actions">
+                  {isAuthenticated ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleBookNow}
+                      >
+                        <i className="fa-solid fa-calendar-check"></i>
+                        {user?.role === 'center'
+                          ? t('Open Workshop Queue', 'ওয়ার্কশপ কিউ')
+                          : user?.role === 'admin'
+                            ? t('Open Control Room', 'কন্ট্রোল রুম')
+                            : t('Book Service', 'সার্ভিস বুক করুন')}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => onNavigate(dashboardRoute)}
+                      >
+                        <i className="fa-solid fa-gauge-high"></i>
+                        {t('Dashboard', 'ড্যাশবোর্ড')}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => {
+                        setShowInlineAuth(true);
+                        setAuthTab('login');
+                        setAuthError('');
+                        setTimeout(() => document.getElementById('landing-login-email')?.focus(), 120);
+                      }}
+                    >
+                      <i className="fa-solid fa-right-to-bracket"></i>
+                      {t('Sign In / Book Service', 'সাইন ইন / সার্ভিস বুক করুন')}
+                    </button>
                   )}
-            </p>
-
-            <div className="landing-welcome-meta">
-              <div className="landing-welcome-meta-item">
-                <i className="fa-solid fa-clock"></i>
-                <span>Every day, 9:00 AM – 7:00 PM</span>
-              </div>
-              <div className="landing-welcome-meta-item">
-                <i className="fa-solid fa-location-dot"></i>
-                <span>#2542, 100 Feet, Notunbazar, Dhaka-1212</span>
-              </div>
-              <div className="landing-welcome-meta-item">
-                <i className="fa-solid fa-envelope"></i>
-                <span>speedautocare.sac@gmail.com</span>
-              </div>
-            </div>
-
-            <div className="landing-welcome-actions">
-              {isAuthenticated ? (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={handleBookNow}
-                  >
-                    <i className="fa-solid fa-calendar-check"></i>
-                    {user?.role === 'center'
-                      ? t('Open Workshop Queue', 'ওয়ার্কশপ কিউ')
-                      : user?.role === 'admin'
-                        ? t('Open Control Room', 'কন্ট্রোল রুম')
-                        : t('Book Service', 'সার্ভিস বুক করুন')}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => onNavigate(dashboardRoute)}
-                  >
-                    <i className="fa-solid fa-gauge-high"></i>
-                    {t('Dashboard', 'ড্যাশবোর্ড')}
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => onNavigate('/auth')}
-                >
-                  <i className="fa-solid fa-right-to-bracket"></i>
-                  {t('Sign In / Book Service', 'সাইন ইন / সার্ভিস বুক করুন')}
-                </button>
-              )}
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => onNavigate('/services')}
-              >
-                <i className="fa-solid fa-tags"></i>
-                {t('Services & Price List', 'সার্ভিস ও মূল্য')}
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => onNavigate('/parts')}
-              >
-                <i className="fa-solid fa-gears"></i>
-                {t('Parts', 'পার্টস')}
-              </button>
-            </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 2. Brands Strip */}
+      {/* 2. Brands Running Marquee Strip (moved up & larger cards) */}
       <section className="landing-brands-section">
         <div className="container">
           <p className="landing-brands-heading">
             SERVICING ALL MAJOR HYBRID &amp; ELECTRIC BRANDS
           </p>
-          <div className="landing-brands-grid">
-            {BRANDS.map((brand) => (
-              <div key={brand.name} className="landing-brand-card">
-                <img src={brand.img} alt={brand.alt} loading="lazy" />
+        </div>
+        <div className="landing-brands-marquee">
+          <div className="landing-brands-track">
+            {[...BRANDS, ...BRANDS].map((brand, idx) => (
+              <div
+                key={`${brand.name}-${idx}`}
+                className="landing-brand-card"
+                aria-hidden={idx >= BRANDS.length ? 'true' : undefined}
+              >
+                <img src={brand.img} alt={brand.alt} />
                 <span>{brand.name}</span>
               </div>
             ))}

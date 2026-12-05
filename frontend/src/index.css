@@ -7304,7 +7304,7 @@ body.is-auth-page .auth-page-shell,
 
 .landing-hero-wrapper {
   position: relative;
-  padding: 48px 0 54px;
+  padding: 26px 0 22px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -7312,14 +7312,73 @@ body.is-auth-page .auth-page-shell,
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
-  gap: 34px;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 48px;
   align-items: center;
 }
 
+.landing-hero-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+  max-width: 560px;
+}
+
+.landing-pill-link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.landing-pill-link:hover {
+  border-color: rgba(242, 184, 75, 0.55);
+  color: #fde68a;
+}
+
+.landing-pill-highlight {
+  background: rgba(242, 184, 75, 0.16) !important;
+  border-color: rgba(242, 184, 75, 0.45) !important;
+  color: #f2b84b !important;
+  font-weight: 700 !important;
+}
+
 .landing-welcome-glass {
-  padding: 28px !important;
+  padding: 26px !important;
   border-color: rgba(242, 184, 75, 0.28) !important;
+  max-width: 470px;
+  width: 100%;
+  margin-left: auto;
+}
+
+.landing-inline-auth-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.landing-inline-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.landing-inline-close:hover {
+  color: #ffffff;
+  border-color: rgba(242, 184, 75, 0.4);
+}
+
+.landing-inline-reg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .landing-eyebrow {
@@ -7478,51 +7537,74 @@ body.is-auth-page .auth-page-shell,
   gap: 9px;
 }
 
-/* Brands Strip */
+/* Brands Running Marquee Strip */
 .landing-brands-section {
-  padding: 28px 0 32px;
+  padding: 18px 0 24px;
   background: rgba(7, 11, 20, 0.56);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
 }
 
 .landing-brands-heading {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   color: #94a3b8;
-  margin: 0 0 18px;
+  margin: 0 0 14px;
 }
 
-.landing-brands-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px;
+.landing-brands-marquee {
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+.landing-brands-track {
+  display: flex;
+  gap: 18px;
+  width: max-content;
+  animation: landingBrandScroll 26s linear infinite;
+}
+
+.landing-brands-marquee:hover .landing-brands-track {
+  animation-play-state: paused;
+}
+
+@keyframes landingBrandScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .landing-brand-card {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
+  flex: 0 0 220px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 16px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
 }
 
 .landing-brand-card img {
   width: 100%;
-  height: 82px;
+  height: 128px;
   object-fit: cover;
   display: block;
 }
 
 .landing-brand-card span {
-  margin-top: 8px;
-  font-size: 0.82rem;
+  margin-top: 9px;
+  font-size: 0.92rem;
   font-weight: 700;
   color: #f8fafc;
 }
@@ -7940,6 +8022,12 @@ body.is-auth-page .auth-page-shell,
 @media (max-width: 1080px) {
   .landing-hero-grid {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .landing-welcome-glass {
+    margin-left: 0;
+    max-width: 100%;
   }
 
   .landing-cards-grid,
@@ -7948,20 +8036,25 @@ body.is-auth-page .auth-page-shell,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .landing-brands-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .landing-footer-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 640px) {
+  .landing-hero-pills-grid,
+  .landing-inline-reg-row,
   .landing-cards-grid,
   .landing-why-grid,
-  .landing-stats-grid,
-  .landing-brands-grid {
+  .landing-stats-grid {
     grid-template-columns: 1fr;
+  }
+
+  .landing-brand-card {
+    flex: 0 0 180px;
+  }
+
+  .landing-brand-card img {
+    height: 104px;
   }
 }
