@@ -16,6 +16,7 @@ const loadServicesPage = () => import('./pages/ServicesPricingPage');
 const loadOffersPage = () => import('./pages/OffersPage');
 const loadPartsPage = () => import('./pages/PartsPage');
 const loadAboutPage = () => import('./pages/AboutPage');
+const loadGalleryPage = () => import('./pages/GalleryPage');
 const loadContactPage = () => import('./pages/ContactPage');
 
 const LandingPage = lazy(loadLandingPage);
@@ -27,6 +28,7 @@ const ServicesPricingPage = lazy(loadServicesPage);
 const OffersPage = lazy(loadOffersPage);
 const PartsPage = lazy(loadPartsPage);
 const AboutPage = lazy(loadAboutPage);
+const GalleryPage = lazy(loadGalleryPage);
 const ContactPage = lazy(loadContactPage);
 
 const PageLoaderFallback = () => (
@@ -112,11 +114,11 @@ function AppContent() {
   };
 
   // Route normalization: safely fallback unknown routes to '/'
-  const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/offers', '/parts', '/about', '/contact', '/messages', '/auth'];
+  const KNOWN_ROUTES = ['/', '/owner', '/center', '/workshop', '/admin', '/services', '/offers', '/parts', '/about', '/gallery', '/contact', '/messages', '/auth'];
   const normalizedPath = KNOWN_ROUTES.includes(currentPath) ? currentPath : '/';
 
   // Enforce auth route guard: '/' and public info pages are always accessible; dashboards/messages require auth
-  const PUBLIC_ROUTES = ['/', '/auth', '/services', '/offers', '/parts', '/about', '/contact'];
+  const PUBLIC_ROUTES = ['/', '/auth', '/services', '/offers', '/parts', '/about', '/gallery', '/contact'];
   const activeRoute = isAuthenticated
     ? (normalizedPath === '/auth' ? '/' : normalizedPath)
     : (PUBLIC_ROUTES.includes(normalizedPath) ? normalizedPath : '/auth');
@@ -222,6 +224,10 @@ function AppContent() {
 
         {activeRoute === '/about' && (
           <AboutPage onNavigate={navigateTo} />
+        )}
+
+        {activeRoute === '/gallery' && (
+          <GalleryPage onNavigate={navigateTo} />
         )}
 
         {activeRoute === '/contact' && (

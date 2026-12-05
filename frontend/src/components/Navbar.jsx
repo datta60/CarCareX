@@ -114,7 +114,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
                     <i className="fa-solid fa-gift"></i>
                     <span>{t('Offers', 'অফার')}</span>
                   </button>
-                  <button className={`nav-link`} onClick={() => go('/about')}>
+                  <button className={`nav-link ${currentPath === '/gallery' ? 'active' : ''}`} onClick={() => go('/gallery')}>
                     <i className="fa-solid fa-images"></i>
                     <span>{t('Gallery', 'গ্যালারি')}</span>
                   </button>
