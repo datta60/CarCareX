@@ -308,7 +308,7 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
       <section className="landing-hero-wrapper">
         <div className="landing-container landing-hero-grid">
           {/* Left Column: Branding + 2x3 Info Grid */}
-          <div className="auth-hero-branding">
+          <div className="auth-hero-branding landing-hero-left">
             <div className="auth-hero-eyebrow">
               <span className="auth-hero-brand-tag">
                 <span className="brand-speed">Speed</span>{' '}

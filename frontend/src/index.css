@@ -2355,10 +2355,10 @@ body.has-dashboard-video #app-view {
 
 /* Frosted Dark Navbar when Dashboard Video Active */
 body.has-dashboard-video .glass-header {
-  background: rgba(16, 24, 39, 0.85) !important;
+  background: rgba(11, 15, 23, 0.85) !important;
   border-bottom: 1px solid rgba(217, 164, 65, 0.28) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 body.has-dashboard-video .nav-link {
@@ -7298,15 +7298,42 @@ body.is-auth-page .auth-page-shell,
   flex: 1;
 }
 
-.landing-container {
+.landing-container,
+.navbar-inner.landing-nav-inner {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 0 48px;
+  padding: 0 40px;
+  box-sizing: border-box;
 }
 
-@media (max-width: 900px) {
-  .landing-container {
+.navbar-inner.landing-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.landing-nav-actions {
+  flex: 1;
+  margin-left: 12px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.landing-nav-actions .nav-links-cluster {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  .landing-container,
+  .navbar-inner.landing-nav-inner {
     padding: 0 24px;
   }
 }
@@ -7348,10 +7375,17 @@ body.is-auth-page .auth-page-shell,
 .landing-hero-grid {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 40px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: space-between;
+  gap: 96px;
+}
+
+.landing-hero-left {
+  width: 100%;
+  max-width: 576px;
 }
 
 .landing-hero-pills-grid {
@@ -7359,7 +7393,7 @@ body.is-auth-page .auth-page-shell,
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-top: 18px;
-  max-width: 560px;
+  max-width: 576px;
 }
 
 .landing-pill-link {
@@ -7384,9 +7418,10 @@ body.is-auth-page .auth-page-shell,
 .landing-welcome-glass {
   padding: 26px !important;
   border-color: rgba(242, 184, 75, 0.28) !important;
-  max-width: 470px;
+  max-width: 430px;
   width: 100%;
-  margin-left: auto;
+  margin-left: 0;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
 }
@@ -8104,10 +8139,12 @@ body.is-auth-page .auth-page-shell,
 
 @media (max-width: 1080px) {
   .landing-hero-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 48px;
   }
 
+  .landing-hero-left,
   .landing-welcome-glass {
     margin-left: 0;
     max-width: 100%;

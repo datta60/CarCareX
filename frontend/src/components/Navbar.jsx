@@ -61,7 +61,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
 
   return (
     <header className={`glass-header ${currentPath === '/auth' ? 'auth-navbar-transparent' : ''}`}>
-      <div className={`navbar-inner ${currentPath === '/auth' ? 'auth-nav-wrapper' : ''}`}>
+      <div className={`navbar-inner ${currentPath === '/auth' ? 'auth-nav-wrapper' : ''} ${!user && currentPath !== '/auth' ? 'landing-nav-inner' : ''}`}>
         {/* Brand Logo - Aligned left */}
         <div
           className="navbar-brand logo-area"
@@ -84,8 +84,8 @@ export const Navbar = ({ currentPath, onNavigate }) => {
           <i className={`fa-solid ${mobileOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
         </button>
 
-        {/* Nav Links & User Controls - Pushed to the right */}
-        <nav className={`navbar-actions nav-links ${mobileOpen ? 'mobile-open' : ''}`}>
+        {/* Nav Links & User Controls */}
+        <nav className={`navbar-actions nav-links ${!user && currentPath !== '/auth' ? 'landing-nav-actions' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
           {!user ? (
             <>
               {currentPath !== '/auth' && (
