@@ -36,9 +36,19 @@ const WORKSHOP_VIDEOS = [
 ];
 
 const cardStyle = {
-  background: '#0d1322',
-  border: '1px solid rgba(255, 255, 255, 0.09)',
-  borderRadius: '14px',
+  background: 'rgba(11, 15, 23, 0.60)',
+  backdropFilter: 'blur(12px)',
+  WebkitBackdropFilter: 'blur(12px)',
+  border: '1px solid rgba(255, 255, 255, 0.10)',
+  borderRadius: '16px',
+};
+
+const subCardStyle = {
+  background: 'rgba(255, 255, 255, 0.03)',
+  backdropFilter: 'blur(6px)',
+  WebkitBackdropFilter: 'blur(6px)',
+  border: '1px solid rgba(255, 255, 255, 0.10)',
+  borderRadius: '12px',
 };
 
 export default function GalleryPage({ onNavigate }) {
@@ -55,7 +65,7 @@ export default function GalleryPage({ onNavigate }) {
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#070b14', paddingBottom: '70px', paddingTop: '24px' }}>
+    <div style={{ minHeight: '100vh', background: '#0B0F17', paddingBottom: '70px', paddingTop: '24px' }}>
       <div className="container">
         {/* Header Bar */}
         <div
@@ -71,7 +81,7 @@ export default function GalleryPage({ onNavigate }) {
           }}
         >
           <div>
-            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f2b84b', letterSpacing: '0.08em', marginBottom: '4px' }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#E0AE4B', letterSpacing: '0.08em', marginBottom: '4px' }}>
               100 FEET, NOTUNBAZAR, DHAKA
             </div>
             <h1 style={{ margin: 0, fontSize: '1.55rem', fontWeight: 800, color: '#f8fafc' }}>
@@ -122,10 +132,8 @@ export default function GalleryPage({ onNavigate }) {
                   tabIndex={0}
                   onKeyDown={(e) => e.key === 'Enter' && setSelectedPhoto(photo)}
                   style={{
-                    borderRadius: '12px',
+                    ...subCardStyle,
                     overflow: 'hidden',
-                    background: '#090e1a',
-                    border: '1px solid rgba(255, 255, 255, 0.09)',
                     cursor: 'pointer',
                   }}
                 >
@@ -155,10 +163,8 @@ export default function GalleryPage({ onNavigate }) {
                 <div
                   key={video.id}
                   style={{
-                    borderRadius: '12px',
+                    ...subCardStyle,
                     overflow: 'hidden',
-                    background: '#090e1a',
-                    border: '1px solid rgba(255, 255, 255, 0.09)',
                     display: 'flex',
                     flexDirection: 'column',
                   }}
@@ -195,8 +201,8 @@ export default function GalleryPage({ onNavigate }) {
                           width: '54px',
                           height: '54px',
                           borderRadius: '50%',
-                          background: '#f2b84b',
-                          color: '#0b0f17',
+                          background: '#E0AE4B',
+                          color: '#0B0F17',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -216,7 +222,7 @@ export default function GalleryPage({ onNavigate }) {
                       href={`https://www.youtube.com/watch?v=${video.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ fontSize: '0.8rem', color: '#f2b84b', textDecoration: 'none', fontWeight: 700 }}
+                      style={{ fontSize: '0.8rem', color: '#E0AE4B', textDecoration: 'none', fontWeight: 700 }}
                     >
                       <i className="fa-brands fa-youtube" style={{ marginRight: '6px' }}></i>
                       Watch on YouTube

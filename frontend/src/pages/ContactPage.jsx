@@ -88,7 +88,7 @@ export const ContactPage = ({ showToast }) => {
           background: 'rgba(10, 16, 30, 0.72)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
-          borderColor: 'rgba(217, 164, 65, 0.32)',
+          borderColor: 'rgba(255, 255, 255, 0.10)',
           textAlign: 'center',
         }}
       >

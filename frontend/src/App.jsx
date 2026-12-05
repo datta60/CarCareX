@@ -123,6 +123,15 @@ function AppContent() {
     ? (normalizedPath === '/auth' ? '/' : normalizedPath)
     : (PUBLIC_ROUTES.includes(normalizedPath) ? normalizedPath : '/auth');
 
+  // Apply unified dark frosted glass theme across all public pages and role dashboards
+  useEffect(() => {
+    const isDarkShell = activeRoute !== '/auth';
+    document.body.classList.toggle('has-dashboard-video', isDarkShell);
+    return () => {
+      document.body.classList.remove('has-dashboard-video');
+    };
+  }, [activeRoute]);
+
   return (
     <>
       {/* Background Glowing Ambient Orbs */}

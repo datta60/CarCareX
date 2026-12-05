@@ -23,9 +23,12 @@ const OFFER_IMAGES = {
 };
 
 const darkCardStyle = {
-  background: 'rgba(15, 23, 42, 0.90)',
-  border: '1px solid rgba(217, 164, 65, 0.35)',
-  color: '#F8FAFC',
+  background: 'rgba(11, 15, 23, 0.60)',
+  backdropFilter: 'blur(12px)',
+  WebkitBackdropFilter: 'blur(12px)',
+  border: '1px solid rgba(255, 255, 255, 0.10)',
+  borderRadius: '16px',
+  color: '#FFFFFF',
 };
 
 export const OffersPage = ({ onNavigate, onBookService }) => {
