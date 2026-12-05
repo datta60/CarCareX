@@ -148,35 +148,36 @@ export default function LandingPage({ onNavigate, onBookService }) {
 
   return (
     <div className="landing-page">
+      {/* Fixed Full-Page Background Video & Dark Overlay */}
+      <div className="landing-fixed-bg" aria-hidden="true">
+        {!videoError && (
+          <video
+            className={`auth-fullscreen-video ${isVideoLoaded ? 'is-loaded' : 'is-loading'}`}
+            src="/videos/speed-auto-care-hero.mp4"
+            poster="/posters/speed-auto-care-hero.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onLoadedData={() => setIsVideoLoaded(true)}
+            onCanPlay={() => setIsVideoLoaded(true)}
+            onPlaying={() => setIsVideoLoaded(true)}
+            onError={() => setVideoError(true)}
+          />
+        )}
+        {(!isVideoLoaded || videoError) && (
+          <img
+            src="/posters/speed-auto-care-hero.jpg"
+            alt="Speed Auto Care Workshop"
+            className="auth-fullscreen-fallback"
+          />
+        )}
+        <div className="auth-fullscreen-overlay" />
+      </div>
+
       {/* 1. CarCareX Hero Section with Speed Auto Care Content & Welcome Back Glass Box */}
       <section className="landing-hero-wrapper">
-        <div className="landing-hero-bg" aria-hidden="true">
-          {!videoError && (
-            <video
-              className={`auth-fullscreen-video ${isVideoLoaded ? 'is-loaded' : 'is-loading'}`}
-              src="/videos/speed-auto-care-hero.mp4"
-              poster="/posters/speed-auto-care-hero.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              onLoadedData={() => setIsVideoLoaded(true)}
-              onCanPlay={() => setIsVideoLoaded(true)}
-              onPlaying={() => setIsVideoLoaded(true)}
-              onError={() => setVideoError(true)}
-            />
-          )}
-          {(!isVideoLoaded || videoError) && (
-            <img
-              src="/posters/speed-auto-care-hero.jpg"
-              alt="Speed Auto Care Workshop"
-              className="auth-fullscreen-fallback"
-            />
-          )}
-          <div className="auth-fullscreen-overlay" />
-        </div>
-
         <div className="container landing-hero-grid">
           {/* Left Column: CarCareX Hero Branding & Typography + Speed Auto Care Info */}
           <div className="auth-hero-branding">

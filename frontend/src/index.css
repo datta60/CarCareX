@@ -7280,24 +7280,32 @@ body.is-auth-page .auth-page-shell,
    ========================================================================== */
 
 .landing-page {
+  position: relative;
   width: 100%;
   min-height: 100vh;
-  background: #070b14;
+  background: transparent;
   color: #f8fafc;
+}
+
+.landing-fixed-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #070b14;
+}
+
+.landing-page > section,
+.landing-page > footer {
+  position: relative;
+  z-index: 2;
 }
 
 .landing-hero-wrapper {
   position: relative;
-  overflow: hidden;
   padding: 48px 0 54px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.landing-hero-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
 }
 
 .landing-hero-grid {
@@ -7473,7 +7481,9 @@ body.is-auth-page .auth-page-shell,
 /* Brands Strip */
 .landing-brands-section {
   padding: 28px 0 32px;
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(7, 11, 20, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -7520,12 +7530,15 @@ body.is-auth-page .auth-page-shell,
 /* Generic Sections */
 .landing-section {
   padding: 54px 0;
+  background: rgba(7, 11, 20, 0.35);
 }
 
 .landing-section-alt {
-  background: rgba(255, 255, 255, 0.02);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(9, 14, 26, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .landing-section-header {
@@ -7817,7 +7830,9 @@ body.is-auth-page .auth-page-shell,
 
 /* Footer */
 .landing-footer {
-  background: #060911;
+  background: rgba(6, 9, 17, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding: 46px 0 24px;
 }
