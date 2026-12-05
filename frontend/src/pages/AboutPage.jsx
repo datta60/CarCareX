@@ -111,7 +111,7 @@ export const AboutPage = ({ onNavigate }) => {
             <div className="about-hero-center">
               <div
                 className="about-founder-portrait-wrap"
-                style={{ border: '1px solid rgba(242, 184, 75, 0.35)' }}
+                style={{ border: '1px solid rgba(242, 184, 75, 0.35)', background: 'rgba(255, 255, 255, 0.05)' }}
                 onClick={() => setSelectedPhoto({ src: `${BASE_IMG}/owner_pic.jpeg`, caption: 'Md Delour Hossen Nion — Founder & CEO, Speed Auto Care' })}
                 role="button"
                 tabIndex={0}
@@ -120,7 +120,11 @@ export const AboutPage = ({ onNavigate }) => {
                 <img
                   src={`${BASE_IMG}/owner_pic.jpeg`}
                   alt="Md Delour Hossen Nion — Founder & CEO of Speed Auto Care"
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
                   className="about-founder-portrait"
+                  style={{ background: 'rgba(255, 255, 255, 0.05)' }}
                 />
                 <div className="about-portrait-tag">
                   <strong>Md Delour Hossen Nion</strong>
@@ -253,12 +257,13 @@ export const AboutPage = ({ onNavigate }) => {
                 </div>
               ))}
 
-              {/* 6th Yellow Accent Quote Card */}
+              {/* 6th Dark Quote Card with Gold Accent */}
               <div
                 className="about-bento-quote-card"
                 style={{
-                  background: '#f2b84b',
-                  color: '#0b0f17',
+                  background: '#111827',
+                  border: '1px solid rgba(224, 174, 75, 0.3)',
+                  color: '#E5E7EB',
                   borderRadius: '14px',
                   padding: '22px',
                   display: 'flex',
@@ -266,11 +271,11 @@ export const AboutPage = ({ onNavigate }) => {
                   justifyContent: 'space-between',
                 }}
               >
-                <div style={{ fontSize: '1.8rem', fontWeight: 900, lineHeight: 1 }}>“</div>
-                <p style={{ fontWeight: 700, fontSize: '0.96rem', lineHeight: 1.55, margin: '10px 0' }}>
+                <div style={{ fontSize: '1.8rem', fontWeight: 900, lineHeight: 1, color: '#E0AE4B' }}>“</div>
+                <p style={{ fontWeight: 600, fontSize: '0.96rem', lineHeight: 1.55, margin: '10px 0', color: '#E5E7EB' }}>
                   Customer satisfaction, transparency, and honest service are at the core of everything we do at Speed Auto Care.
                 </p>
-                <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>— Md Delour Hossen Nion, Founder &amp; CEO</div>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#E0AE4B' }}>— Md Delour Hossen Nion, Founder &amp; CEO</div>
               </div>
             </div>
           </section>

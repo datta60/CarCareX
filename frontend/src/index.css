@@ -2355,8 +2355,8 @@ body.has-dashboard-video #app-view {
 
 /* Frosted Dark Navbar when Dashboard Video Active */
 body.has-dashboard-video .glass-header {
-  background: rgba(11, 15, 23, 0.85) !important;
-  border-bottom: 1px solid rgba(217, 164, 65, 0.28) !important;
+  background: rgba(11, 15, 23, 0.95) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
