@@ -7,6 +7,7 @@ import Chatbot from './components/Chatbot';
 import Toast from './components/Toast';
 
 const AuthPage = lazy(() => import('./pages/AuthPage'));
+const loadLandingPage = () => import('./pages/LandingPage');
 const loadOwnerDashboard = () => import('./pages/OwnerDashboard');
 const loadCenterDashboard = () => import('./pages/CenterDashboard');
 const loadAdminDashboard = () => import('./pages/AdminDashboard');
@@ -17,6 +18,7 @@ const loadPartsPage = () => import('./pages/PartsPage');
 const loadAboutPage = () => import('./pages/AboutPage');
 const loadContactPage = () => import('./pages/ContactPage');
 
+const LandingPage = lazy(loadLandingPage);
 const OwnerDashboard = lazy(loadOwnerDashboard);
 const CenterDashboard = lazy(loadCenterDashboard);
 const AdminDashboard = lazy(loadAdminDashboard);
@@ -91,6 +93,7 @@ function AppContent() {
             ? loadCenterDashboard
             : loadOwnerDashboard;
       Promise.allSettled([
+        loadLandingPage(),
         roleLoader(),
         loadServicesPage(),
         loadOffersPage(),
@@ -132,23 +135,32 @@ function AppContent() {
         <Suspense fallback={<PageLoaderFallback />}>
         {activeRoute === '/auth' && (
           <AuthPage
-            onAuthSuccess={(authUser) => {
-              const target = authUser?.role === 'admin' ? '/admin' : authUser?.role === 'center' ? '/center' : '/owner';
-              navigateTo(target);
+            onAuthSuccess={() => {
+              navigateTo('/');
             }}
             showToast={showToast}
           />
         )}
 
-        {isAuthenticated && (activeRoute === '/admin' || (activeRoute === '/' && user?.role === 'admin')) && (
+        {isAuthenticated && activeRoute === '/' && (
+          <LandingPage
+            onNavigate={navigateTo}
+            onBookService={(serviceId, categoryId, tier) => {
+              setPreselectedBooking({ serviceId, categoryId, tier });
+              navigateTo('/owner');
+            }}
+          />
+        )}
+
+        {isAuthenticated && activeRoute === '/admin' && (
           <AdminDashboard showToast={showToast} />
         )}
 
-        {isAuthenticated && (activeRoute === '/center' || activeRoute === '/workshop' || (activeRoute === '/' && user?.role === 'center')) && (
+        {isAuthenticated && (activeRoute === '/center' || activeRoute === '/workshop') && (
           <CenterDashboard onNavigate={navigateTo} showToast={showToast} />
         )}
 
-        {isAuthenticated && (activeRoute === '/owner' || (activeRoute === '/' && (!user?.role || user?.role === 'owner'))) && (
+        {isAuthenticated && activeRoute === '/owner' && (
           <OwnerDashboard
             onNavigate={navigateTo}
             showToast={showToast}
@@ -163,7 +175,7 @@ function AppContent() {
             showToast={showToast}
             onBookService={(serviceId, categoryId, tier) => {
               setPreselectedBooking({ serviceId, categoryId, tier });
-              navigateTo('/');
+              navigateTo('/owner');
             }}
           />
         )}
@@ -173,7 +185,7 @@ function AppContent() {
             onNavigate={navigateTo}
             onBookService={(serviceId, categoryId, tier) => {
               setPreselectedBooking({ serviceId, categoryId, tier });
-              navigateTo('/');
+              navigateTo('/owner');
             }}
           />
         )}
@@ -183,7 +195,7 @@ function AppContent() {
             onNavigate={navigateTo}
             onBookService={(serviceId, categoryId, tier) => {
               setPreselectedBooking({ serviceId, categoryId, tier });
-              navigateTo('/');
+              navigateTo('/owner');
             }}
           />
         )}

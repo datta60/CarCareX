@@ -1,0 +1,614 @@
+import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+
+const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
+const WA_BASE = 'https://wa.me/8801316992803';
+
+const BRANDS = [
+  { name: 'Toyota', img: '/posters/brands/toyota.jpg', alt: 'Toyota Hybrid' },
+  { name: 'Honda', img: '/posters/brands/honda.jpg', alt: 'Honda Hybrid' },
+  { name: 'Lexus', img: '/posters/brands/lexus.jpg', alt: 'Lexus Hybrid' },
+  { name: 'Nissan', img: '/posters/brands/nissan.jpg', alt: 'Nissan Hybrid' },
+  { name: 'Mazda', img: '/posters/brands/mazda.jpg', alt: 'Mazda Hybrid' },
+  { name: 'Suzuki', img: '/posters/brands/suzuki.jpg', alt: 'Suzuki Hybrid' },
+];
+
+const CORE_SERVICES = [
+  {
+    title: 'Hybrid Battery Service',
+    bnTitle: 'হাইব্রিড ব্যাটারি সার্ভিস',
+    img: `${BASE_IMG}/hybrid_battery_service.jpeg`,
+    fallback: '/images/services/battery_health_test.jpg',
+    desc: 'Genuine hybrid battery fitting, cell balancing and lab-tested refurbishment for Toyota, Honda, Lexus and Nissan models.',
+  },
+  {
+    title: 'Dealer-Level Diagnosis',
+    bnTitle: 'ডিলার-লেভেল ডায়াগনসিস',
+    img: `${BASE_IMG}/mechanic_working_on_the_hybrid_battery_pack.jpeg`,
+    fallback: '/images/services/battery_replacement_labor.jpg',
+    desc: 'We run full OBD-II and manufacturer-level hybrid diagnosis to pinpoint electrical, sensor and battery faults accurately.',
+  },
+  {
+    title: 'Brake Booster & Master Cylinder',
+    bnTitle: 'ব্রেক বুস্টার ও মাস্টার সিলিন্ডার',
+    img: `${BASE_IMG}/electronic_brake_actuator_assembly.jpeg`,
+    fallback: '/images/services/brake_pad_replacement_labor.jpg',
+    desc: 'Specialist brake booster replacement and master cylinder servicing — the single most common fix for hybrid brake warning lights.',
+  },
+  {
+    title: 'Denting & Painting Booth',
+    bnTitle: 'ডেন্টিং ও পেইন্টিং বুথ',
+    img: `${BASE_IMG}/paint_booth_pic.jpeg`,
+    fallback: '/images/services/interior_deep_clean.jpg',
+    desc: 'Full-body denting and painting in a proper paint booth. Showroom-condition finish with matched OEM paint codes.',
+  },
+];
+
+const STATS = [
+  { value: '9+', label: 'Years of Experience', bnLabel: 'বছরের অভিজ্ঞতা' },
+  { value: '20K+', label: 'Cars Serviced', bnLabel: 'গাড়ি সার্ভিস করা হয়েছে' },
+  { value: '35+', label: 'Service Categories', bnLabel: 'সার্ভিস ক্যাটাগরি' },
+  { value: '14K+', label: 'Happy Clients', bnLabel: 'সন্তুষ্ট গ্রাহক' },
+];
+
+const CURRENT_OFFERS = [
+  {
+    title: 'Hybrid Battery Package',
+    img: `${BASE_IMG}/hybrid_car_battery_pack.jpeg`,
+    fallback: '/images/services/battery_health_test.jpg',
+    desc: 'Discounted hybrid battery fitting with service warranty.',
+    waText: 'Hi Speed Auto Care, I am interested in the hybrid battery offer.',
+  },
+  {
+    title: 'Car Polish',
+    img: `${BASE_IMG}/car_polish.jpeg`,
+    fallback: '/posters/offers-card-1.jpg',
+    desc: "Machine polish to restore the paint's shine, remove swirl marks and light scratches — finished by hand for a showroom-ready look.",
+    waText: 'Hi Speed Auto Care, I am interested in the car polish offer.',
+  },
+  {
+    title: 'Winter Servicing',
+    img: `${BASE_IMG}/car_lifters_with_cars_pic.jpeg`,
+    fallback: '/posters/offers-card-2.jpg',
+    desc: 'Seasonal checkup — A/C, brake, engine oil, cooling system.',
+    waText: 'Hi Speed Auto Care, I am interested in the winter servicing offer.',
+  },
+  {
+    title: 'Denting & Paint Offer',
+    img: `${BASE_IMG}/black_car_painting.jpeg`,
+    fallback: '/posters/offers-card-3.jpg',
+    desc: 'Full-body denting and paint booth package at a fixed price.',
+    waText: 'Hi Speed Auto Care, I am interested in the denting and painting offer.',
+  },
+];
+
+const WHY_CHOOSE_US = [
+  {
+    icon: 'fa-bolt',
+    title: 'Hybrid Specialists',
+    desc: 'A team trained specifically on Toyota, Honda, Lexus and Nissan hybrid systems.',
+  },
+  {
+    icon: 'fa-microchip',
+    title: 'Dealer-Level Tools',
+    desc: 'Manufacturer-grade diagnostic tools — not a generic OBD scanner.',
+  },
+  {
+    icon: 'fa-file-invoice-dollar',
+    title: 'Transparent Quotes',
+    desc: 'Written quote before any work starts. No hidden fees, no surprises at pickup.',
+  },
+  {
+    icon: 'fa-stopwatch',
+    title: 'Quick Turnaround',
+    desc: "Most routine jobs are completed same day so you don't lose your car for a week.",
+  },
+];
+
+export default function LandingPage({ onNavigate, onBookService }) {
+  const { user } = useAuth();
+  const { t } = useLanguage();
+
+  const dashboardRoute =
+    user?.role === 'admin' ? '/admin' : user?.role === 'center' ? '/center' : '/owner';
+  const roleLabel =
+    user?.role === 'admin'
+      ? t('System Admin', 'সিস্টেম অ্যাডমিন')
+      : user?.role === 'center'
+        ? t('Service Technician', 'সার্ভিস টেকনিশিয়ান')
+        : t('Vehicle Owner', 'গাড়ির মালিক');
+  const roleIcon =
+    user?.role === 'admin'
+      ? 'fa-shield-halved'
+      : user?.role === 'center'
+        ? 'fa-screwdriver-wrench'
+        : 'fa-car-side';
+
+  const handleBookNow = () => {
+    if (user?.role === 'owner' || !user?.role) {
+      if (onBookService) {
+        onBookService('hybrid-battery-check', 'hybrid', 'Sedan / Hatchback');
+        return;
+      }
+      onNavigate('/owner');
+      return;
+    }
+    onNavigate(dashboardRoute);
+  };
+
+  return (
+    <div className="landing-page">
+      {/* 1. Hero Section (Left: Speed Auto Care Hero | Right: Welcome Back Box) */}
+      <section className="landing-hero-section">
+        <div className="container landing-hero-grid">
+          <div className="landing-hero-left">
+            <div className="landing-eyebrow">
+              <i className="fa-solid fa-bolt"></i>
+              <span>HYBRID &amp; ELECTRIC VEHICLE SPECIALISTS</span>
+            </div>
+
+            <h1 className="landing-hero-title">
+              Dhaka&apos;s trusted{' '}
+              <span className="landing-hero-accent">hybrid car workshop</span>{' '}
+              since 2017.
+            </h1>
+
+            <p className="landing-hero-subtitle">
+              Dealer-level diagnosis, genuine hybrid battery fitting, denting &amp; painting
+              booth, and a full mechanical workshop — all under one roof in 100 Feet,
+              Notunbazar, Dhaka.
+            </p>
+
+            <div className="landing-hero-cta-row">
+              <button
+                type="button"
+                className="btn btn-primary landing-btn-lg"
+                onClick={handleBookNow}
+              >
+                <i className="fa-solid fa-calendar-check"></i>
+                {t('Book a Service', 'সার্ভিস বুক করুন')}
+              </button>
+              <a
+                href="tel:+8801316992803"
+                className="btn btn-secondary landing-btn-lg"
+              >
+                <i className="fa-solid fa-phone"></i>
+                Call +880 1316-992803
+              </a>
+            </div>
+          </div>
+
+          {/* Right Column: Welcome Back Box (replaces Quick Booking box with our dark+yellow portal card) */}
+          <div className="landing-welcome-box">
+            <div className="landing-welcome-badges">
+              <span className="landing-portal-pill">
+                <i className={`fa-solid ${roleIcon}`}></i>
+                {t('SPEED AUTO CARE GARAGE PORTAL', 'SPEED AUTO CARE গ্যারেজ পোর্টাল')}
+              </span>
+              <span className="landing-role-pill">{roleLabel}</span>
+              <span className="landing-active-pill">
+                <span className="landing-active-dot"></span>
+                {t('Central Workshop Active', 'সেন্ট্রাল ওয়ার্কশপ চালু')}
+              </span>
+            </div>
+
+            <h2 className="landing-welcome-title">
+              {t(`Welcome back, ${user?.name || 'Owner'}`, `স্বাগতম, ${user?.name || 'মালিক'}`)}
+            </h2>
+
+            <p className="landing-welcome-desc">
+              {t(
+                'Manage your registered vehicles, track live workshop telemetry, and schedule certified servicing with upfront price transparency.',
+                'আপনার নিবন্ধিত গাড়ি পরিচালনা করুন, লাইভ ওয়ার্কশপ আপডেট দেখুন এবং স্বচ্ছ মূল্যে সার্টিফায়েড সার্ভিসিং বুক করুন।'
+              )}
+            </p>
+
+            <div className="landing-welcome-meta">
+              <div className="landing-welcome-meta-item">
+                <i className="fa-solid fa-clock"></i>
+                <span>Every day, 9:00 AM – 7:00 PM</span>
+              </div>
+              <div className="landing-welcome-meta-item">
+                <i className="fa-solid fa-location-dot"></i>
+                <span>#2542, 100 Feet, Notunbazar, Dhaka-1212</span>
+              </div>
+            </div>
+
+            <div className="landing-welcome-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleBookNow}
+              >
+                <i className="fa-solid fa-calendar-check"></i>
+                {user?.role === 'center'
+                  ? t('Open Workshop Queue', 'ওয়ার্কশপ কিউ')
+                  : user?.role === 'admin'
+                    ? t('Open Control Room', 'কন্ট্রোল রুম')
+                    : t('Book Service', 'সার্ভিস বুক করুন')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => onNavigate(dashboardRoute)}
+              >
+                <i className="fa-solid fa-gauge-high"></i>
+                {t('Dashboard', 'ড্যাশবোর্ড')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => onNavigate('/services')}
+              >
+                <i className="fa-solid fa-tags"></i>
+                {t('Services & Price List', 'সার্ভিস ও মূল্য')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => onNavigate('/parts')}
+              >
+                <i className="fa-solid fa-gears"></i>
+                {t('Parts', 'পার্টস')}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Brands Strip */}
+      <section className="landing-brands-section">
+        <div className="container">
+          <p className="landing-brands-heading">
+            SERVICING ALL MAJOR HYBRID &amp; ELECTRIC BRANDS
+          </p>
+          <div className="landing-brands-grid">
+            {BRANDS.map((brand) => (
+              <div key={brand.name} className="landing-brand-card">
+                <img src={brand.img} alt={brand.alt} loading="lazy" />
+                <span>{brand.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Team Banner Section */}
+      <section className="landing-section landing-section-alt">
+        <div className="container">
+          <div className="landing-section-header">
+            <h2>Meet the team behind every repair</h2>
+            <p>
+              A trained crew of hybrid and electric specialists, working under one roof in
+              100 Feet, Notunbazar, Dhaka.
+            </p>
+          </div>
+          <div className="landing-team-photo-wrap">
+            <img
+              src={`${BASE_IMG}/team_members_group_pic.jpeg`}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/images/storefront-main.jpeg';
+              }}
+              alt="The Speed Auto Care team — technicians and management at the Notunbazar workshop"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 4. What We Do Best (4 Service Cards) */}
+      <section className="landing-section">
+        <div className="container">
+          <div className="landing-section-header">
+            <h2>What We Do Best</h2>
+            <p>
+              A focused set of services built around the real needs of hybrid and electric
+              cars in Bangladesh.
+            </p>
+          </div>
+
+          <div className="landing-cards-grid">
+            {CORE_SERVICES.map((svc) => (
+              <article key={svc.title} className="landing-media-card">
+                <div className="landing-media-thumb">
+                  <img
+                    src={svc.img}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = svc.fallback;
+                    }}
+                    alt={svc.title}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="landing-media-body">
+                  <h3>{t(svc.title, svc.bnTitle)}</h3>
+                  <p>{svc.desc}</p>
+                  <button
+                    type="button"
+                    className="landing-learn-more-btn"
+                    onClick={() => onNavigate('/services')}
+                  >
+                    Learn more <i className="fa-solid fa-arrow-right"></i>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="landing-section-footer">
+            <button
+              type="button"
+              className="btn btn-secondary landing-btn-lg"
+              onClick={() => onNavigate('/services')}
+            >
+              View all services
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Stats Banner */}
+      <section className="landing-stats-banner">
+        <div className="container">
+          <div className="landing-section-header">
+            <h2>Trusted by thousands of drivers</h2>
+            <p>Numbers that speak for themselves.</p>
+          </div>
+
+          <div className="landing-stats-grid">
+            {STATS.map((stat) => (
+              <div key={stat.label} className="landing-stat-item">
+                <span className="landing-stat-value">{stat.value}</span>
+                <span className="landing-stat-label">{t(stat.label, stat.bnLabel)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Current Offers (4 Cards) */}
+      <section className="landing-section landing-section-alt">
+        <div className="container">
+          <div className="landing-section-header">
+            <h2>Current Offers</h2>
+            <p>
+              Seasonal packages on hybrid battery service, full foam wash and general
+              servicing.
+            </p>
+          </div>
+
+          <div className="landing-cards-grid">
+            {CURRENT_OFFERS.map((offer) => (
+              <article key={offer.title} className="landing-media-card">
+                <div className="landing-media-thumb">
+                  <img
+                    src={offer.img}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = offer.fallback;
+                    }}
+                    alt={offer.title}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="landing-media-body">
+                  <h3>{offer.title}</h3>
+                  <p>{offer.desc}</p>
+                  <a
+                    href={`${WA_BASE}?text=${encodeURIComponent(offer.waText)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="landing-wa-offer-btn"
+                  >
+                    <i className="fa-brands fa-whatsapp"></i>
+                    Inquire on WhatsApp
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="landing-section-footer">
+            <button
+              type="button"
+              className="btn btn-secondary landing-btn-lg"
+              onClick={() => onNavigate('/offers')}
+            >
+              See all offers
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. What Our Clients Say (Testimonial) */}
+      <section className="landing-section">
+        <div className="container">
+          <div className="landing-section-header">
+            <h2>What Our Clients Say</h2>
+          </div>
+
+          <div className="landing-testimonial-card">
+            <div className="landing-testimonial-stars" aria-label="5 out of 5 stars">
+              <i className="fa-solid fa-star"></i>
+              <i className="fa-solid fa-star"></i>
+              <i className="fa-solid fa-star"></i>
+              <i className="fa-solid fa-star"></i>
+              <i className="fa-solid fa-star"></i>
+            </div>
+            <blockquote>
+              &ldquo;Honest diagnosis, fair price, and my hybrid battery has been working
+              perfectly for over a year. The whole Speed Auto Care team actually knows
+              hybrid systems — most workshops in Dhaka just guess.&rdquo;
+            </blockquote>
+            <div className="landing-testimonial-author">
+              <strong>Raju</strong>
+              <span>Toyota Aqua owner</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Why Choose Us (4 Feature Cards) */}
+      <section className="landing-section landing-section-alt">
+        <div className="container">
+          <div className="landing-section-header">
+            <h2>Why Choose Us</h2>
+            <p>
+              Equipment, experience and honest pricing — the three things every car owner
+              in Dhaka asks for.
+            </p>
+          </div>
+
+          <div className="landing-why-grid">
+            {WHY_CHOOSE_US.map((item) => (
+              <div key={item.title} className="landing-why-card">
+                <div className="landing-why-icon">
+                  <i className={`fa-solid ${item.icon}`}></i>
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. CTA Banner */}
+      <section className="landing-cta-band">
+        <div className="container landing-cta-inner">
+          <div>
+            <h2>Need help with your hybrid?</h2>
+            <p>
+              Send us a message or call +880 1316-992803 — Every day, 9:00 AM – 7:00 PM.
+            </p>
+          </div>
+          <div className="landing-cta-actions">
+            <button
+              type="button"
+              className="btn btn-primary landing-btn-lg"
+              onClick={handleBookNow}
+            >
+              <i className="fa-solid fa-calendar-check"></i>
+              Book an Appointment
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary landing-btn-lg"
+              onClick={() => onNavigate('/contact')}
+            >
+              <i className="fa-solid fa-phone-volume"></i>
+              Contact Us
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Footer */}
+      <footer className="landing-footer">
+        <div className="container landing-footer-grid">
+          <div className="landing-footer-col">
+            <h4>SPEED AUTO CARE</h4>
+            <p>
+              Hybrid &amp; electric vehicle specialist workshop in 100 Feet, Notunbazar,
+              Dhaka. Dealer-level diagnosis, genuine parts, honest pricing — since 2017.
+            </p>
+            <div className="landing-footer-socials">
+              <a
+                href="https://www.facebook.com/speedautocare.SAC"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook"
+              >
+                <i className="fa-brands fa-facebook-f"></i>
+              </a>
+              <a
+                href="https://youtube.com/@speedautocare-r9d"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+              >
+                <i className="fa-brands fa-youtube"></i>
+              </a>
+              <a
+                href={WA_BASE}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="WhatsApp"
+              >
+                <i className="fa-brands fa-whatsapp"></i>
+              </a>
+            </div>
+          </div>
+
+          <div className="landing-footer-col">
+            <h4>QUICK LINKS</h4>
+            <ul>
+              <li>
+                <button type="button" onClick={() => onNavigate('/')}>
+                  Home
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('/about')}>
+                  About Us
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('/services')}>
+                  Services
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={handleBookNow}>
+                  Book Now
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('/offers')}>
+                  Offers
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('/contact')}>
+                  Contact
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div className="landing-footer-col">
+            <h4>CONTACT US</h4>
+            <ul className="landing-footer-contact">
+              <li>
+                <i className="fa-solid fa-location-dot"></i>
+                <span>
+                  House No # 2542, 100 Feet Road, Madani Avenue, Notunbazar, Vatara,
+                  Dhaka-1212
+                </span>
+              </li>
+              <li>
+                <i className="fa-solid fa-phone"></i>
+                <a href="tel:+8801316992803">+880 1316-992803</a>
+              </li>
+              <li>
+                <i className="fa-solid fa-envelope"></i>
+                <a href="mailto:speedautocare.sac@gmail.com">
+                  speedautocare.sac@gmail.com
+                </a>
+              </li>
+              <li>
+                <i className="fa-solid fa-clock"></i>
+                <span>Every day, 9:00 AM – 7:00 PM</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="container landing-footer-bottom">
+          <span>&copy; 2017–2026 Speed Auto Care. All rights reserved.</span>
+        </div>
+      </footer>
+    </div>
+  );
+}

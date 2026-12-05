@@ -43,9 +43,7 @@ export const Navbar = ({ currentPath, onNavigate }) => {
 
   const isLinkActive = (targetPath) => {
     if (currentPath === targetPath) return true;
-    if (targetPath === '/owner' && currentPath === '/') return true;
-    if (targetPath === '/center' && (currentPath === '/' || currentPath === '/workshop')) return true;
-    if (targetPath === '/admin' && currentPath === '/') return true;
+    if (targetPath === '/center' && currentPath === '/workshop') return true;
     return false;
   };
 
