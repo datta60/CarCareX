@@ -7359,25 +7359,24 @@ body.is-auth-page .auth-page-shell,
   padding: 0 40px;
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 48px;
 }
 
 .landing-hero-left {
   width: 100%;
-  max-width: 560px;
+  max-width: 460px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
 }
 
 .landing-hero-pills-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
-  max-width: 440px;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 6px 8px;
+  margin-top: 14px;
 }
 
 .landing-hero-pills-grid .auth-hero-pill {
@@ -7411,9 +7410,9 @@ body.is-auth-page .auth-page-shell,
 }
 
 .landing-welcome-glass {
-  padding: 22px 24px !important;
+  padding: 18px 20px !important;
   border-color: rgba(224, 174, 75, 0.42) !important;
-  max-width: 420px;
+  max-width: 380px;
   width: 100%;
   margin-left: 0;
   flex-shrink: 0;
