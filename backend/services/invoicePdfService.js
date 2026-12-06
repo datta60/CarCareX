@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const PDFDocument = require('pdfkit');
 
-const BRAND_LOGO_PATH = path.resolve(__dirname, '../../frontend/public/speed-autocare-logo.png');
+const BRAND_LOGO_PATH = path.resolve(__dirname, '../assets/speed-autocare-invoice-logo.jpg');
 
 function isInvoicePaid(invoice) {
   if (!invoice) return false;
@@ -175,19 +175,16 @@ function generateInvoicePdfBuffer(invoice) {
       let logoBottom = headerY;
 
       if (hasLogo) {
-        const badgeW = 84;
-        const badgeH = 44;
+        const logoBox = 66;
         doc.save();
-        doc.roundedRect(leftX, headerY, badgeW, badgeH, 6).fill('#0F172A');
-        doc.roundedRect(leftX, headerY, badgeW, badgeH, 6).lineWidth(1).strokeColor('#D9A441').stroke();
-        doc.image(BRAND_LOGO_PATH, leftX + 6, headerY + 5, {
-          fit: [badgeW - 12, badgeH - 10],
+        doc.image(BRAND_LOGO_PATH, leftX, headerY - 6, {
+          fit: [logoBox, logoBox],
           align: 'center',
           valign: 'center',
         });
         doc.restore();
-        textStartX = leftX + badgeW + 10;
-        logoBottom = headerY + badgeH;
+        textStartX = leftX + logoBox + 10;
+        logoBottom = headerY + logoBox - 12;
       }
 
       const headerTextW = hasLogo ? 225 : 280;

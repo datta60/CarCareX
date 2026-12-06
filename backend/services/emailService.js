@@ -738,7 +738,18 @@ async function sendInvoiceEmailViaGmail({
     return `<span style="display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;background:rgba(21,128,61,0.2);border:1px solid #22c55e;color:#4ade80;font-size:11px;font-weight:800;letter-spacing:0.8px;vertical-align:middle;">PAID</span>`;
   })();
 
+  const invoiceLogoUrl = process.env.FRONTEND_URL
+    ? `${process.env.FRONTEND_URL.replace(/\/+$/, '')}/speed-autocare-invoice-logo.jpg`
+    : '';
+
+  const invoiceHeaderHtml = invoiceLogoUrl
+    ? `<div style="margin:0 0 14px;padding:10px 14px;background-color:#ffffff;border-radius:10px;border:1px solid rgba(217,164,65,0.45);display:inline-block;">
+        <img src="${escapeHtml(invoiceLogoUrl)}" alt="Speed Auto Care" style="height:46px;width:auto;display:block;" />
+      </div>`
+    : '';
+
   const bodyHtml = `
+    ${invoiceHeaderHtml}
     <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Your Service Job &amp; Invoice Summary ${paidBadgeHtml}</h2>
     <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
       Hello ${escapeHtml(safeName)},<br /><br />
