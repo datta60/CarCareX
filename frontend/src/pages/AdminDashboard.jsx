@@ -179,26 +179,25 @@ export const AdminDashboard = ({ showToast }) => {
     return true;
   });
 
-  const exportUsersCsv = () => {
-    const headers = ['Name', 'Email', 'Phone', 'Role', 'Registered', 'Online', 'Last Login', 'Status'];
-    const rows = filteredUsers.map((u) => [
-      `"${String(u.name || '').replace(/"/g, '""')}"`,
-      `"${String(u.email || '').replace(/"/g, '""')}"`,
-      `"${String(u.phone || '').replace(/"/g, '""')}"`,
-      u.role || 'owner',
-      displayDate(u.createdAt),
-      u.isOnline ? 'Online' : 'Offline',
-      displayDateTime(u.lastLoginAt),
-      u.status === 'disabled' ? 'Disabled' : 'Active',
-    ]);
-    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `speedautocare-users-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const [exportingPdf, setExportingPdf] = useState(false);
+
+  const exportAdminReportPdf = async () => {
+    if (exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const blob = await API.fetchBlob('/users/export/pdf');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `speedautocare-admin-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast?.('Admin activity & orders PDF downloaded.', 'success');
+    } catch (err) {
+      showToast?.(err.message || 'Failed to export PDF report', 'error');
+    } finally {
+      setExportingPdf(false);
+    }
   };
 
   const displayDate = (dateStr) => {
@@ -723,8 +722,14 @@ export const AdminDashboard = ({ showToast }) => {
                     <option value="online">Online</option>
                     <option value="offline">Offline</option>
                   </select>
-                  <button type="button" className="btn btn-sm btn-primary" onClick={exportUsersCsv}>
-                    <i className="fa-solid fa-download"></i> Export
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={exportAdminReportPdf}
+                    disabled={exportingPdf}
+                  >
+                    <i className={`fa-solid ${exportingPdf ? 'fa-spinner fa-spin' : 'fa-file-pdf'}`}></i>{' '}
+                    {exportingPdf ? 'Exporting...' : 'Export PDF'}
                   </button>
                 </div>
               </div>

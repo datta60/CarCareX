@@ -6,6 +6,7 @@ const Appointment = require('../models/Appointment');
 const UrgentAlert = require('../models/UrgentAlert');
 const { protect, admin } = require('../middleware/authMiddleware');
 const { isDesignatedAdminEmail } = require('../config/adminConfig');
+const { generateAdminReportPdfBuffer } = require('../services/adminReportPdfService');
 
 const ONLINE_TIMEOUT_MS = 90 * 1000; // 90 seconds timeout
 
@@ -44,6 +45,36 @@ router.get('/', protect, admin, async (req, res) => {
     res.json(formatted);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+// @desc    Export System Admin PDF report (active users today/now + vehicle orders & completion status)
+// @route   GET /api/users/export/pdf
+// @access  Private/Admin
+router.get('/export/pdf', protect, admin, async (req, res) => {
+  try {
+    const [users, vehicles, appointments] = await Promise.all([
+      User.find({}).select('-password').sort({ createdAt: -1 }).lean(),
+      Vehicle.find({}).lean(),
+      Appointment.find({})
+        .populate('vehicle', 'make model year licensePlate')
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
+
+    const pdfBuffer = await generateAdminReportPdfBuffer({
+      users,
+      vehicles,
+      appointments,
+    });
+
+    const dateTag = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="speedautocare-admin-report-${dateTag}.pdf"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(pdfBuffer);
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Failed to generate admin PDF report.' });
   }
 });
 
