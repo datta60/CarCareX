@@ -372,7 +372,30 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
         return;
       }
 
-      const res = await API.post(`/invoices/finalize/${activeAppt._id}`, buildFinalizePayload(false));
+      let res;
+      try {
+        res = await API.post(`/invoices/finalize/${activeAppt._id}`, buildFinalizePayload(false));
+      } catch (postErr) {
+        if (postErr?.status === 409) {
+          const existing = await API.get(`/invoices/by-appointment/${activeAppt._id}`);
+          if (existing?._id) {
+            setInvoicesByAppt((prev) => ({ ...prev, [String(activeAppt._id)]: existing }));
+            if (existing.emailStatus === 'failed') {
+              const retryRes = await API.post(`/invoices/${existing._id}/retry-email`, {});
+              if (retryRes.invoice) {
+                setInvoicesByAppt((prev) => ({ ...prev, [String(activeAppt._id)]: retryRes.invoice }));
+              }
+              showToast?.(retryRes.message || 'Job details emailed to customer!', 'success');
+            } else {
+              showToast?.('Invoice already finalized & emailed to customer.', 'info');
+            }
+            setModalType(null);
+            setActiveAppt(null);
+            return;
+          }
+        }
+        throw postErr;
+      }
       const updatedAppt = res.appointment;
       const createdInvoice = res.invoice;
 
@@ -416,18 +439,32 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
     try {
       let targetInv = invoicesByAppt[String(activeAppt._id)];
       if (!targetInv?._id) {
-        const res = await API.post(`/invoices/finalize/${activeAppt._id}`, buildFinalizePayload(true));
-        if (res.appointment) {
-          setAppointments((prev) =>
-            prev.map((a) => (a._id === activeAppt._id ? res.appointment : a))
-          );
-        }
-        if (res.invoice) {
-          targetInv = res.invoice;
-          setInvoicesByAppt((prev) => ({
-            ...prev,
-            [String(activeAppt._id)]: res.invoice,
-          }));
+        try {
+          const res = await API.post(`/invoices/finalize/${activeAppt._id}`, buildFinalizePayload(true));
+          if (res.appointment) {
+            setAppointments((prev) =>
+              prev.map((a) => (a._id === activeAppt._id ? res.appointment : a))
+            );
+          }
+          if (res.invoice) {
+            targetInv = res.invoice;
+            setInvoicesByAppt((prev) => ({
+              ...prev,
+              [String(activeAppt._id)]: res.invoice,
+            }));
+          }
+        } catch (postErr) {
+          if (postErr?.status === 409) {
+            const existing = await API.get(`/invoices/by-appointment/${activeAppt._id}`);
+            if (existing?._id) {
+              targetInv = existing;
+              setInvoicesByAppt((prev) => ({ ...prev, [String(activeAppt._id)]: existing }));
+            } else {
+              throw postErr;
+            }
+          } else {
+            throw postErr;
+          }
         }
       }
       if (targetInv?._id) {

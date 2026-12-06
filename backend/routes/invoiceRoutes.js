@@ -150,10 +150,6 @@ router.post('/finalize/:appointmentId', protect, async (req, res) => {
       return res.status(404).json({ message: 'Service booking not found.' });
     }
 
-    if (appointment.status === 'Requested') {
-      return res.status(400).json({ message: 'Booking must be accepted before finalizing and issuing an invoice.' });
-    }
-
     if (
       appointment.acceptedByTechnicianId &&
       String(appointment.acceptedByTechnicianId) !== String(req.user._id)

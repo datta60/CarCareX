@@ -624,7 +624,7 @@ async function sendBookingConfirmationViaGmail({
   ].join('\n');
 
   const activeProvider = getActiveEmailProvider();
-  const useGmail = isGmailConfigured() || activeProvider === 'gmail' || activeProvider === 'gmail-smtp';
+  const useGmail = activeProvider === 'gmail' || activeProvider === 'gmail-smtp' || isGmailAppsScriptConfigured();
   const fallbackProvider = useGmail
     ? (isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp')
     : activeProvider;
@@ -819,7 +819,7 @@ async function sendInvoiceEmailViaGmail({
     : [];
 
   const activeProvider = getActiveEmailProvider();
-  const useGmail = isGmailConfigured() || activeProvider === 'gmail' || activeProvider === 'gmail-smtp';
+  const useGmail = activeProvider === 'gmail' || activeProvider === 'gmail-smtp' || isGmailAppsScriptConfigured();
   const fallbackProvider = useGmail
     ? (isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp')
     : activeProvider;
