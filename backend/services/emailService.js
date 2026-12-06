@@ -678,30 +678,89 @@ async function sendInvoiceEmailViaGmail({
   grandTotal,
   workshopName,
   pdfBuffer,
+  invoice = null,
 }) {
   const from = 'CarCareX <carcarex.support@gmail.com>';
   const subject = `Your CarCareX Service Invoice - Booking #${bookingRef}`;
-  const safeName = ownerName || 'Customer';
-  const formattedTotal = `BDT ${Number(grandTotal || 0).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  const safeName = ownerName || invoice?.customerName || 'Customer';
+  const formatBdt = (val) =>
+    `BDT ${Number(val || 0).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  const formattedTotal = formatBdt(grandTotal ?? invoice?.grandTotal);
+
+  const invDate = invoice?.invoiceDate
+    ? new Date(invoice.invoiceDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const items = Array.isArray(invoice?.items) ? invoice.items : [];
+
+  const itemRowsHtml = items.length > 0
+    ? `
+      <p style="margin:16px 0 8px;color:#f2b84b;font-weight:700;font-size:14px;">Service &amp; Parts Breakdown</p>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 16px;background-color:#0f172a;border:1px solid rgba(217,164,65,0.35);border-radius:10px;border-collapse:collapse;">
+        <thead>
+          <tr style="background-color:rgba(217,164,65,0.12);">
+            <th align="left" style="padding:9px 12px;color:#f2b84b;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.08);">Description</th>
+            <th align="right" style="padding:9px 12px;color:#f2b84b;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.08);">Unit</th>
+            <th align="right" style="padding:9px 12px;color:#f2b84b;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.08);">Qty</th>
+            <th align="right" style="padding:9px 12px;color:#f2b84b;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.08);">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items
+            .map(
+              (it) => `
+            <tr>
+              <td style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(it.description)}</td>
+              <td align="right" style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.06);color:#cbd5e1;font-size:13px;">${escapeHtml(formatBdt(it.unitPrice))}</td>
+              <td align="right" style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.06);color:#cbd5e1;font-size:13px;">${escapeHtml(String(it.quantity))}</td>
+              <td align="right" style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(formatBdt(it.rowTotal ?? Number(it.unitPrice || 0) * Number(it.quantity || 1)))}</td>
+            </tr>`
+            )
+            .join('')}
+        </tbody>
+      </table>`
+    : '';
+
+  const detailRow = (label, value, highlight = false) =>
+    value
+      ? `<tr><td style="padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;width:38%;">${label}</td><td style="padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:${highlight ? '#f2b84b' : '#ffffff'};font-weight:${highlight ? '800' : '600'};font-size:13px;">${escapeHtml(String(value))}</td></tr>`
+      : '';
 
   const bodyHtml = `
-    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Your Service Invoice Is Ready</h2>
+    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Your Service Job &amp; Invoice Summary</h2>
     <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
       Hello ${escapeHtml(safeName)},<br /><br />
-      Your vehicle service has been completed. Please find your official PDF invoice attached to this email.
+      Your vehicle service has been completed and finalized. Below are your complete job, diagnosis, and invoice details:
     </p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;background-color:#0f172a;border:1px solid rgba(217,164,65,0.35);border-radius:10px;">
-      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Booking ID</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">#${escapeHtml(bookingRef)}</td></tr>
-      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Invoice Number</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(invoiceNumber)}</td></tr>
-      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Vehicle</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(vehicleDetails)}</td></tr>
-      <tr><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Service Summary</td><td style="padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${escapeHtml(serviceSummary)}</td></tr>
-      <tr><td style="padding:10px 16px;color:#94a3b8;font-size:13px;">Total Invoice Amount</td><td style="padding:10px 16px;color:#f2b84b;font-weight:800;font-size:14px;">${escapeHtml(formattedTotal)}</td></tr>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 16px;background-color:#0f172a;border:1px solid rgba(217,164,65,0.35);border-radius:10px;">
+      ${detailRow('Booking ID', `#${bookingRef}`)}
+      ${detailRow('Invoice Number', invoiceNumber)}
+      ${detailRow('Invoice Date', invDate)}
+      ${detailRow('Customer Name', safeName)}
+      ${detailRow('Customer Phone', invoice?.customerPhone)}
+      ${detailRow('Customer Address', invoice?.customerAddress)}
+      ${detailRow('Vehicle', vehicleDetails)}
+      ${detailRow('Current Mileage', invoice?.currentMileage !== undefined ? `${Number(invoice.currentMileage).toLocaleString('en-US')} km` : '')}
+      ${detailRow('Diagnosis Summary', invoice?.diagnosisSummary)}
+      ${detailRow('Work Performed', invoice?.workPerformed || serviceSummary)}
+      ${detailRow('Parts Replaced / Serviced', invoice?.partsReplaced)}
+      ${detailRow('Assigned Technician', invoice?.assignedTechnicianName)}
+      ${detailRow('Workshop Name', workshopName || invoice?.workshopName || 'Speed Auto Care Workshop')}
+      ${detailRow('Workshop Phone', invoice?.workshopPhone)}
+      ${detailRow('Workshop Address', invoice?.workshopAddress)}
+      ${detailRow('Payment Method', invoice?.paymentMethod)}
+      ${detailRow('Reference / Transaction ID', invoice?.transactionRef)}
+      ${detailRow('Subtotal', invoice ? formatBdt(invoice.subtotal) : '')}
+      ${detailRow('VAT / Tax', invoice ? formatBdt(invoice.vatAmount) : '')}
+      ${detailRow('Discount', invoice && Number(invoice.discount || 0) > 0 ? `- ${formatBdt(invoice.discount)}` : '')}
+      ${detailRow('Grand Total', formattedTotal, true)}
+      ${detailRow('Terms &amp; Warranty', invoice?.termsAndWarranty)}
     </table>
+    ${itemRowsHtml}
     <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.6;">
-      Thank you for choosing <strong>${escapeHtml(workshopName || 'CarCareX')}</strong>. You can also view and download your invoice anytime from your CarCareX Owner Dashboard.
+      Thank you for choosing <strong>${escapeHtml(workshopName || invoice?.workshopName || 'Speed Auto Care')}</strong>. You can also view and download your invoice anytime from your Owner Dashboard.
     </p>
   `;
 
@@ -711,27 +770,59 @@ async function sendInvoiceEmailViaGmail({
     bodyHtml,
   });
 
+  const itemLinesText = items.map(
+    (it) => `- ${it.description}: ${it.quantity} x ${formatBdt(it.unitPrice)} = ${formatBdt(it.rowTotal ?? Number(it.unitPrice || 0) * Number(it.quantity || 1))}`
+  );
+
   const text = [
     `Hello ${safeName},`,
     '',
-    'Your vehicle service has been completed. Please find your official PDF invoice attached.',
+    'Your vehicle service has been completed and finalized. Here are your complete job & invoice details:',
     '',
     `Booking ID: #${bookingRef}`,
     `Invoice Number: ${invoiceNumber}`,
+    `Invoice Date: ${invDate}`,
+    `Customer Name: ${safeName}`,
+    invoice?.customerPhone ? `Customer Phone: ${invoice.customerPhone}` : null,
+    invoice?.customerAddress ? `Customer Address: ${invoice.customerAddress}` : null,
     `Vehicle: ${vehicleDetails}`,
-    `Completed Service Summary: ${serviceSummary}`,
+    invoice?.currentMileage !== undefined ? `Current Mileage: ${Number(invoice.currentMileage).toLocaleString('en-US')} km` : null,
+    invoice?.diagnosisSummary ? `Diagnosis Summary: ${invoice.diagnosisSummary}` : null,
+    `Completed Service Summary: ${invoice?.workPerformed || serviceSummary}`,
+    invoice?.partsReplaced ? `Parts Replaced / Serviced: ${invoice.partsReplaced}` : null,
+    invoice?.assignedTechnicianName ? `Assigned Technician: ${invoice.assignedTechnicianName}` : null,
+    `Workshop: ${workshopName || invoice?.workshopName || 'Speed Auto Care Workshop'}`,
+    invoice?.workshopPhone ? `Workshop Phone: ${invoice.workshopPhone}` : null,
+    invoice?.workshopAddress ? `Workshop Address: ${invoice.workshopAddress}` : null,
+    invoice?.paymentMethod ? `Payment Method: ${invoice.paymentMethod}` : null,
+    invoice?.transactionRef ? `Reference / Transaction ID: ${invoice.transactionRef}` : null,
+    ...(itemLinesText.length > 0 ? ['', 'Service & Parts Breakdown:', ...itemLinesText] : []),
+    invoice ? `Subtotal: ${formatBdt(invoice.subtotal)}` : null,
+    invoice ? `VAT / Tax: ${formatBdt(invoice.vatAmount)}` : null,
+    invoice && Number(invoice.discount || 0) > 0 ? `Discount: -${formatBdt(invoice.discount)}` : null,
     `Total Invoice Amount: ${formattedTotal}`,
+    invoice?.termsAndWarranty ? `Terms & Warranty: ${invoice.termsAndWarranty}` : null,
     '',
-    `Thank you for trusting ${workshopName || 'CarCareX'}!`,
-  ].join('\n');
+    `Thank you for trusting ${workshopName || invoice?.workshopName || 'Speed Auto Care'}!`,
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
 
-  const attachments = [
-    {
-      filename: `${invoiceNumber}.pdf`,
-      content: pdfBuffer,
-      contentType: 'application/pdf',
-    },
-  ];
+  const attachments = pdfBuffer
+    ? [
+        {
+          filename: `${invoiceNumber}.pdf`,
+          content: pdfBuffer,
+          contentType: 'application/pdf',
+        },
+      ]
+    : [];
+
+  const activeProvider = getActiveEmailProvider();
+  const useGmail = isGmailConfigured() || activeProvider === 'gmail' || activeProvider === 'gmail-smtp';
+  const fallbackProvider = useGmail
+    ? (isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp')
+    : activeProvider;
 
   try {
     let info;
@@ -745,16 +836,18 @@ async function sendInvoiceEmailViaGmail({
         attachments,
         provider: 'gmail-smtp',
       });
-    } else {
+    } else if (useGmail) {
       info = await sendViaGmail({ to, subject, html, text, attachments, from });
+    } else {
+      info = await sendEmail({ to, toName: safeName, subject, html, text });
     }
 
     const messageId = info?.messageId || info?.id || null;
-    const usedProvider = info?.provider || (isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp');
+    const usedProvider = info?.provider || fallbackProvider;
     await recordEmailLog({
       recipientEmail: to,
       emailType: 'Service Invoice',
-      status: 'Sent',
+      status: usedProvider === 'dev-local' ? 'Unknown' : 'Sent',
       provider: usedProvider,
       providerMessageId: messageId,
     });
@@ -764,7 +857,7 @@ async function sendInvoiceEmailViaGmail({
       recipientEmail: to,
       emailType: 'Service Invoice',
       status: 'Failed',
-      provider: isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp',
+      provider: fallbackProvider,
       errorMessage: err.message,
     });
     throw err;

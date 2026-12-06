@@ -371,7 +371,13 @@ router.post('/finalize/:appointmentId', protect, async (req, res) => {
     let emailUncertain = false;
 
     try {
-      const pdfBuffer = await generateInvoicePdfBuffer(createdInvoice.toObject());
+      const invoiceObj = createdInvoice.toObject();
+      let pdfBuffer = null;
+      try {
+        pdfBuffer = await generateInvoicePdfBuffer(invoiceObj);
+      } catch (pdfErr) {
+        console.error('Invoice PDF generation warning:', pdfErr.message);
+      }
       await sendInvoiceEmailViaGmail({
         to: ownerDoc.email,
         ownerName: ownerDoc.name,
@@ -382,6 +388,7 @@ router.post('/finalize/:appointmentId', protect, async (req, res) => {
         grandTotal: createdInvoice.grandTotal,
         workshopName: resolvedWorkshopName,
         pdfBuffer,
+        invoice: invoiceObj,
       });
 
       emailSent = true;
@@ -471,7 +478,12 @@ router.post('/:id/retry-email', protect, async (req, res) => {
     }
 
     try {
-      const pdfBuffer = await generateInvoicePdfBuffer(claimed);
+      let pdfBuffer = null;
+      try {
+        pdfBuffer = await generateInvoicePdfBuffer(claimed);
+      } catch (pdfErr) {
+        console.error('Invoice PDF generation warning:', pdfErr.message);
+      }
       await sendInvoiceEmailViaGmail({
         to: claimed.emailRecipient,
         ownerName: claimed.customerName,
@@ -482,6 +494,7 @@ router.post('/:id/retry-email', protect, async (req, res) => {
         grandTotal: claimed.grandTotal,
         workshopName: claimed.workshopName,
         pdfBuffer,
+        invoice: claimed,
       });
 
       const updated = await Invoice.findByIdAndUpdate(
