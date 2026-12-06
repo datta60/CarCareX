@@ -304,6 +304,17 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
     }
   };
 
+  const handleDeletePart = async (part) => {
+    if (!isAdmin || !part?.id) return;
+    if (!window.confirm(`Delete part "${part.title || part.name}"? This will remove it from inventory.`)) return;
+    try {
+      await API.delete(`/catalogue/parts/${part.id}`);
+      refreshParts();
+    } catch (err) {
+      window.alert(err.message || 'Failed to delete part');
+    }
+  };
+
   const filteredParts = parts.filter((p) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
@@ -482,14 +493,24 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
                 </button>
               )}
               {isAdmin && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => openEditPartModal(part)}
-                  style={{ whiteSpace: 'nowrap' }}
-                >
-                  <i className="fa-solid fa-pen-to-square"></i> {t('Edit', 'এডিট')}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => openEditPartModal(part)}
+                    style={{ whiteSpace: 'nowrap' }}
+                  >
+                    <i className="fa-solid fa-pen-to-square"></i> {t('Edit', 'এডিট')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => handleDeletePart(part)}
+                    style={{ whiteSpace: 'nowrap' }}
+                  >
+                    <i className="fa-solid fa-trash"></i> {t('Delete', 'ডিলিট')}
+                  </button>
+                </>
               )}
             </div>
           </div>

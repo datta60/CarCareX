@@ -239,6 +239,17 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
     }
   };
 
+  const handleDeleteService = async (svc) => {
+    if (!isAdmin || !svc?.id) return;
+    if (!window.confirm(`Delete service "${svc.name}"? This will remove it from the catalogue.`)) return;
+    try {
+      await API.delete(`/catalogue/services/${svc.id}`);
+      refreshServices();
+    } catch (err) {
+      window.alert(err.message || 'Failed to delete service');
+    }
+  };
+
   return (
     <div className="container" style={{ paddingBottom: '70px', paddingTop: '20px', position: 'relative' }}>
       <FullPageAutomotiveBackground mediaItems={SERVICES_BG_MEDIA} overlayBackground={SERVICES_DARK_OVERLAY} />
@@ -522,26 +533,37 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
                     <span>Speed Auto Care ({svc.source?.researchDate || 'Oct 2026'})</span>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     <button
                       type="button"
                       className="btn btn-primary btn-block"
                       onClick={() => handleBookClick(svc)}
-                      style={{ fontSize: '0.86rem', fontWeight: 700, flex: 1 }}
+                      style={{ fontSize: '0.86rem', fontWeight: 700, flex: '1 1 140px' }}
                     >
                       <i className="fa-solid fa-calendar-check" style={{ marginRight: '6px' }}></i>
                       {t('Book This Service', 'এই সার্ভিস বুক করুন')}
                     </button>
                     {isAdmin && (
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => openEditServiceModal(svc)}
-                        title="Edit Service Details & Price"
-                        style={{ whiteSpace: 'nowrap' }}
-                      >
-                        <i className="fa-solid fa-pen-to-square"></i> {t('Edit', 'এডিট')}
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => openEditServiceModal(svc)}
+                          title="Edit Service Details & Price"
+                          style={{ whiteSpace: 'nowrap' }}
+                        >
+                          <i className="fa-solid fa-pen-to-square"></i> {t('Edit', 'এডিট')}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={() => handleDeleteService(svc)}
+                          title="Delete Service"
+                          style={{ whiteSpace: 'nowrap' }}
+                        >
+                          <i className="fa-solid fa-trash"></i> {t('Delete', 'ডিলিট')}
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>

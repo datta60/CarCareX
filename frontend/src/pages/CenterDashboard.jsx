@@ -324,39 +324,55 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
   const invoiceDiscount = Math.max(0, Number(discountAmount) || 0);
   const invoiceGrandTotal = Math.max(0, invoiceSubtotal + invoiceVat - invoiceDiscount);
 
+  const buildFinalizePayload = (skipEmail = false) => ({
+    diagnosisSummary,
+    workPerformed,
+    partsReplaced,
+    invoiceDate,
+    customerPhone,
+    customerAddress,
+    vehicleMakeModel,
+    vehicleYear: Number(vehicleYear),
+    registrationNumber,
+    currentMileage: Number(currentMileage),
+    items: invoiceItems.map((it) => ({
+      description: it.description,
+      unitPrice: Number(it.unitPrice),
+      quantity: Number(it.quantity),
+    })),
+    vatAmount: Number(vatAmount) || 0,
+    discount: Number(discountAmount) || 0,
+    paymentMethod,
+    transactionRef: transactionRef.trim() || null,
+    termsAndWarranty,
+    assignedTechnicianName,
+    workshopName,
+    workshopAddress,
+    workshopPhone: workshopPhone.trim() || '',
+    skipEmail,
+  });
+
   const handleFinalizeInvoice = async (e) => {
     e.preventDefault();
     if (!activeAppt) return;
     setUpdating(true);
     try {
-      const payload = {
-        diagnosisSummary,
-        workPerformed,
-        partsReplaced,
-        invoiceDate,
-        customerPhone,
-        customerAddress,
-        vehicleMakeModel,
-        vehicleYear: Number(vehicleYear),
-        registrationNumber,
-        currentMileage: Number(currentMileage),
-        items: invoiceItems.map((it) => ({
-          description: it.description,
-          unitPrice: Number(it.unitPrice),
-          quantity: Number(it.quantity),
-        })),
-        vatAmount: Number(vatAmount) || 0,
-        discount: Number(discountAmount) || 0,
-        paymentMethod,
-        transactionRef: transactionRef.trim() || null,
-        termsAndWarranty,
-        assignedTechnicianName,
-        workshopName,
-        workshopAddress,
-        workshopPhone: workshopPhone.trim() || '',
-      };
+      const existingInv = invoicesByAppt[String(activeAppt._id)];
+      if (existingInv?._id) {
+        const retryRes = await API.post(`/invoices/${existingInv._id}/retry-email`, {});
+        if (retryRes.invoice) {
+          setInvoicesByAppt((prev) => ({
+            ...prev,
+            [String(activeAppt._id)]: retryRes.invoice,
+          }));
+        }
+        showToast?.(retryRes.message || 'Job details emailed to customer!', 'success');
+        setModalType(null);
+        setActiveAppt(null);
+        return;
+      }
 
-      const res = await API.post(`/invoices/finalize/${activeAppt._id}`, payload);
+      const res = await API.post(`/invoices/finalize/${activeAppt._id}`, buildFinalizePayload(false));
       const updatedAppt = res.appointment;
       const createdInvoice = res.invoice;
 
@@ -374,12 +390,12 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
 
       if (res.emailSent) {
         showToast?.(
-          `Job completed, PDF invoice ${createdInvoice?.invoiceNumber || ''} created & emailed to ${createdInvoice?.emailRecipient}!`,
+          `Job completed, invoice ${createdInvoice?.invoiceNumber || ''} created & emailed to ${createdInvoice?.emailRecipient}!`,
           'success'
         );
       } else {
         showToast?.(
-          res.warning || 'Job completed & PDF invoice saved, but email delivery failed. You can retry sending.',
+          res.warning || 'Job completed & invoice saved, but email delivery failed. You can retry sending.',
           'warning'
         );
       }
@@ -387,6 +403,39 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
       setActiveAppt(null);
     } catch (err) {
       showToast?.(err.message || 'Failed to finalize job & invoice', 'error');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleFinalizeAndDownloadPdf = async (e) => {
+    const formEl = e?.currentTarget?.form;
+    if (formEl && !formEl.reportValidity()) return;
+    if (!activeAppt || updating) return;
+    setUpdating(true);
+    try {
+      let targetInv = invoicesByAppt[String(activeAppt._id)];
+      if (!targetInv?._id) {
+        const res = await API.post(`/invoices/finalize/${activeAppt._id}`, buildFinalizePayload(true));
+        if (res.appointment) {
+          setAppointments((prev) =>
+            prev.map((a) => (a._id === activeAppt._id ? res.appointment : a))
+          );
+        }
+        if (res.invoice) {
+          targetInv = res.invoice;
+          setInvoicesByAppt((prev) => ({
+            ...prev,
+            [String(activeAppt._id)]: res.invoice,
+          }));
+        }
+      }
+      if (targetInv?._id) {
+        await handleDownloadInvoicePdf(targetInv);
+        showToast?.(`PDF ${targetInv.invoiceNumber || ''} downloaded!`, 'success');
+      }
+    } catch (err) {
+      showToast?.(err.message || 'Failed to generate & download PDF', 'error');
     } finally {
       setUpdating(false);
     }
@@ -1232,12 +1281,20 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
             />
           </div>
 
-          <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-secondary" onClick={() => { setModalType(null); setActiveAppt(null); }}>
               Cancel
             </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={updating}
+              onClick={handleFinalizeAndDownloadPdf}
+            >
+              <i className="fa-solid fa-file-pdf"></i> {updating ? 'Preparing PDF...' : 'PDF'}
+            </button>
             <button type="submit" className="btn btn-primary" disabled={updating}>
-              <i className="fa-solid fa-clipboard-check"></i> {updating ? 'Finalizing & Generating PDF...' : 'Finalize & Complete Job'}
+              <i className="fa-solid fa-paper-plane"></i> {updating ? 'Sending Mail...' : 'To Mail'}
             </button>
           </div>
         </form>

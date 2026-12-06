@@ -140,6 +140,17 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
     }
   };
 
+  const handleDeleteOffer = async (offer) => {
+    if (!isAdmin || !offer?.id) return;
+    if (!window.confirm(`Delete offer "${offer.title}"? This will remove it from offers.`)) return;
+    try {
+      await API.delete(`/catalogue/offers/${offer.id}`);
+      refreshOffers();
+    } catch (err) {
+      window.alert(err.message || 'Failed to delete offer');
+    }
+  };
+
   const handleBookOffer = (offer) => {
     if (onBookService) {
       onBookService(offer.serviceId, offer.categoryId, 'Sedan / Hatchback');
@@ -228,24 +239,34 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
               </div>
             </div>
 
-            <div style={{ padding: '0 18px 18px', marginTop: 'auto', display: 'flex', gap: '10px' }}>
+            <div style={{ padding: '0 18px 18px', marginTop: 'auto', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn btn-primary btn-block"
                 onClick={() => handleBookOffer(offer)}
-                style={{ flex: 1 }}
+                style={{ flex: '1 1 140px' }}
               >
                 <i className="fa-solid fa-calendar-check"></i> {t('Book Package', 'প্যাকেজ বুক করুন')}
               </button>
               {isAdmin && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => openEditOfferModal(offer)}
-                  style={{ whiteSpace: 'nowrap' }}
-                >
-                  <i className="fa-solid fa-pen-to-square"></i> {t('Edit', 'এডিট')}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => openEditOfferModal(offer)}
+                    style={{ whiteSpace: 'nowrap' }}
+                  >
+                    <i className="fa-solid fa-pen-to-square"></i> {t('Edit', 'এডিট')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => handleDeleteOffer(offer)}
+                    style={{ whiteSpace: 'nowrap' }}
+                  >
+                    <i className="fa-solid fa-trash"></i> {t('Delete', 'ডিলিট')}
+                  </button>
+                </>
               )}
             </div>
           </div>

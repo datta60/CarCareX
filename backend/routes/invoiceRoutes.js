@@ -364,55 +364,66 @@ router.post('/finalize/:appointmentId', protect, async (req, res) => {
     appointment.technicianNotes = `Invoice ${createdInvoice.invoiceNumber} — Diagnosis: ${createdInvoice.diagnosisSummary}. Work: ${createdInvoice.workPerformed}. Total: BDT ${createdInvoice.grandTotal.toLocaleString()}`;
     await appointment.save();
 
-    // Generate PDF & send email via Gmail SMTP
+    // Generate PDF & send email (unless skipEmail is explicitly requested for PDF-only download)
+    const skipEmail = Boolean(req.body?.skipEmail);
     let emailSent = false;
-    let emailStatus = 'sent';
+    let emailStatus = skipEmail ? 'failed' : 'sent';
     let emailError = null;
     let emailUncertain = false;
 
-    try {
-      const invoiceObj = createdInvoice.toObject();
-      let pdfBuffer = null;
-      try {
-        pdfBuffer = await generateInvoicePdfBuffer(invoiceObj);
-      } catch (pdfErr) {
-        console.error('Invoice PDF generation warning:', pdfErr.message);
-      }
-      await sendInvoiceEmailViaGmail({
-        to: ownerDoc.email,
-        ownerName: ownerDoc.name,
-        bookingRef,
-        invoiceNumber: createdInvoice.invoiceNumber,
-        vehicleDetails: `${resolvedMakeModel} (${parsedYear}) — ${resolvedReg}`,
-        serviceSummary: `${createdInvoice.workPerformed} | Parts: ${createdInvoice.partsReplaced}`,
-        grandTotal: createdInvoice.grandTotal,
-        workshopName: resolvedWorkshopName,
-        pdfBuffer,
-        invoice: invoiceObj,
-      });
-
-      emailSent = true;
-      emailStatus = 'sent';
-      await Invoice.findByIdAndUpdate(createdInvoice._id, {
-        $set: {
-          emailStatus: 'sent',
-          emailSentAt: new Date(),
-          emailError: null,
-          emailUncertain: false,
-        },
-      });
-    } catch (mailErr) {
-      emailSent = false;
-      emailStatus = 'failed';
-      emailUncertain = isTimeoutError(mailErr);
-      emailError = sanitizeEmailError(mailErr.message || 'Failed to send invoice email');
+    if (skipEmail) {
       await Invoice.findByIdAndUpdate(createdInvoice._id, {
         $set: {
           emailStatus: 'failed',
-          emailError,
-          emailUncertain,
+          emailError: 'PDF downloaded without sending email yet.',
+          emailUncertain: false,
         },
       });
+    } else {
+      try {
+        const invoiceObj = createdInvoice.toObject();
+        let pdfBuffer = null;
+        try {
+          pdfBuffer = await generateInvoicePdfBuffer(invoiceObj);
+        } catch (pdfErr) {
+          console.error('Invoice PDF generation warning:', pdfErr.message);
+        }
+        await sendInvoiceEmailViaGmail({
+          to: ownerDoc.email,
+          ownerName: ownerDoc.name,
+          bookingRef,
+          invoiceNumber: createdInvoice.invoiceNumber,
+          vehicleDetails: `${resolvedMakeModel} (${parsedYear}) — ${resolvedReg}`,
+          serviceSummary: `${createdInvoice.workPerformed} | Parts: ${createdInvoice.partsReplaced}`,
+          grandTotal: createdInvoice.grandTotal,
+          workshopName: resolvedWorkshopName,
+          pdfBuffer,
+          invoice: invoiceObj,
+        });
+
+        emailSent = true;
+        emailStatus = 'sent';
+        await Invoice.findByIdAndUpdate(createdInvoice._id, {
+          $set: {
+            emailStatus: 'sent',
+            emailSentAt: new Date(),
+            emailError: null,
+            emailUncertain: false,
+          },
+        });
+      } catch (mailErr) {
+        emailSent = false;
+        emailStatus = 'failed';
+        emailUncertain = isTimeoutError(mailErr);
+        emailError = sanitizeEmailError(mailErr.message || 'Failed to send invoice email');
+        await Invoice.findByIdAndUpdate(createdInvoice._id, {
+          $set: {
+            emailStatus: 'failed',
+            emailError,
+            emailUncertain,
+          },
+        });
+      }
     }
 
     const finalInvoice = await Invoice.findById(createdInvoice._id).lean();

@@ -38,20 +38,23 @@ router.get('/services', async (req, res) => {
     const matchedIds = new Set();
 
     const merged = SERVICE_CATALOGUE.map((cat) => {
-      const updatedServices = (cat.services || []).map((svc) => {
-        const ov = overrideMap.get(svc.id);
-        if (ov) {
-          matchedIds.add(svc.id);
-          return { ...svc, ...ov.data, id: svc.id };
-        }
-        return svc;
-      });
+      const updatedServices = (cat.services || [])
+        .map((svc) => {
+          const ov = overrideMap.get(svc.id);
+          if (ov) {
+            matchedIds.add(svc.id);
+            if (ov.data?.deleted) return null;
+            return { ...svc, ...ov.data, id: svc.id };
+          }
+          return svc;
+        })
+        .filter(Boolean);
       return { ...cat, services: updatedServices };
     });
 
     // Append newly created Admin services to their target category
     overrides.forEach((ov) => {
-      if (matchedIds.has(ov.itemId)) return;
+      if (matchedIds.has(ov.itemId) || ov.data?.deleted) return;
       const targetCatId = ov.categoryId || ov.data?.categoryId || 'general_servicing';
       const targetCat = merged.find((c) => c.id === targetCatId) || merged[0];
       if (targetCat) {
@@ -162,6 +165,47 @@ router.put('/services/:id', protect, admin, async (req, res) => {
   }
 });
 
+// @desc    Delete a service card (System Admin only)
+// @route   DELETE /api/catalogue/services/:id
+// @access  Private (System Admin)
+router.delete('/services/:id', protect, admin, async (req, res) => {
+  try {
+    const itemId = req.params.id;
+    const existingOv = await CatalogueItem.findOne({ type: 'service', itemId }).lean();
+    let baseSvc = null;
+    let baseCatId = '';
+    for (const cat of SERVICE_CATALOGUE) {
+      const found = (cat.services || []).find((s) => s.id === itemId);
+      if (found) {
+        baseSvc = found;
+        baseCatId = cat.id;
+        break;
+      }
+    }
+
+    if (!baseSvc && !existingOv) {
+      return res.status(404).json({ message: 'Service not found' });
+    }
+
+    const prevData = existingOv?.data || baseSvc || {};
+    await CatalogueItem.findOneAndUpdate(
+      { type: 'service', itemId },
+      {
+        $set: {
+          categoryId: existingOv?.categoryId || baseCatId || 'general_servicing',
+          data: { ...prevData, id: itemId, deleted: true },
+          updatedBy: req.user._id,
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    res.json({ message: 'Service deleted successfully', id: itemId });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 // @desc    Get featured seasonal & hybrid service packages + admin overrides
 // @route   GET /api/catalogue/offers
 // @access  Public
@@ -175,13 +219,14 @@ router.get('/offers', async (req, res) => {
       const ov = overrideMap.get(offer.id);
       if (ov) {
         matchedIds.add(offer.id);
+        if (ov.data?.deleted) return null;
         return { ...offer, ...ov.data, id: offer.id };
       }
       return offer;
-    });
+    }).filter(Boolean);
 
     overrides.forEach((ov) => {
-      if (!matchedIds.has(ov.itemId)) {
+      if (!matchedIds.has(ov.itemId) && !ov.data?.deleted) {
         merged.push({ ...ov.data, id: ov.itemId });
       }
     });
@@ -273,6 +318,38 @@ router.put('/offers/:id', protect, admin, async (req, res) => {
   }
 });
 
+// @desc    Delete an offer card (System Admin only)
+// @route   DELETE /api/catalogue/offers/:id
+// @access  Private (System Admin)
+router.delete('/offers/:id', protect, admin, async (req, res) => {
+  try {
+    const itemId = req.params.id;
+    const existingOv = await CatalogueItem.findOne({ type: 'offer', itemId }).lean();
+    const baseOffer = SERVICE_OFFERS.find((o) => o.id === itemId);
+
+    if (!baseOffer && !existingOv) {
+      return res.status(404).json({ message: 'Offer not found' });
+    }
+
+    const prevData = existingOv?.data || baseOffer || {};
+    await CatalogueItem.findOneAndUpdate(
+      { type: 'offer', itemId },
+      {
+        $set: {
+          categoryId: existingOv?.categoryId || '',
+          data: { ...prevData, id: itemId, deleted: true },
+          updatedBy: req.user._id,
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    res.json({ message: 'Offer deleted successfully', id: itemId });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 // @desc    Get parts inventory + admin overrides
 // @route   GET /api/catalogue/parts
 // @access  Public
@@ -286,13 +363,14 @@ router.get('/parts', async (req, res) => {
       const ov = overrideMap.get(part.id);
       if (ov) {
         matchedIds.add(part.id);
+        if (ov.data?.deleted) return null;
         return { ...part, ...ov.data, id: part.id };
       }
       return part;
-    });
+    }).filter(Boolean);
 
     overrides.forEach((ov) => {
-      if (!matchedIds.has(ov.itemId)) {
+      if (!matchedIds.has(ov.itemId) && !ov.data?.deleted) {
         merged.push({ ...ov.data, id: ov.itemId });
       }
     });
@@ -377,6 +455,38 @@ router.put('/parts/:id', protect, admin, async (req, res) => {
     );
 
     res.json(updated.data);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// @desc    Delete a part card (System Admin only)
+// @route   DELETE /api/catalogue/parts/:id
+// @access  Private (System Admin)
+router.delete('/parts/:id', protect, admin, async (req, res) => {
+  try {
+    const itemId = req.params.id;
+    const existingOv = await CatalogueItem.findOne({ type: 'part', itemId }).lean();
+    const basePart = PARTS_CATALOGUE.find((p) => p.id === itemId);
+
+    if (!basePart && !existingOv) {
+      return res.status(404).json({ message: 'Part not found' });
+    }
+
+    const prevData = existingOv?.data || basePart || {};
+    await CatalogueItem.findOneAndUpdate(
+      { type: 'part', itemId },
+      {
+        $set: {
+          categoryId: existingOv?.categoryId || '',
+          data: { ...prevData, id: itemId, deleted: true },
+          updatedBy: req.user._id,
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    res.json({ message: 'Part deleted successfully', id: itemId });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
