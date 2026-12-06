@@ -348,22 +348,13 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
               <span className="auth-hero-pill">
                 <i className="fa-solid fa-clock"></i> Daily: 9 AM – 7 PM
               </span>
-              <a
-                href="tel:01765736"
-                className="auth-hero-pill landing-pill-link"
-                onClick={() => {
-                  try {
-                    navigator.clipboard?.writeText('01765736');
-                  } catch (_) {}
-                  showToast?.('Hotline 01765736 copied!', 'success');
-                }}
-              >
-                <i className="fa-solid fa-phone"></i> 01765736
-              </a>
+              <span className="auth-hero-pill">
+                <i className="fa-solid fa-file-invoice"></i> Digital Service
+              </span>
               <span className="auth-hero-pill">
                 <i className="fa-solid fa-location-dot"></i> 100 Feet, Notunbazar
               </span>
-              <span className="auth-hero-pill landing-pill-glass">
+              <span className="auth-hero-pill">
                 <i className="fa-solid fa-satellite-dish"></i> Live Tracking
               </span>
             </div>
@@ -668,7 +659,7 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
         </div>
         <div className="landing-brands-marquee">
           <div className="landing-brands-track">
-            {[...BRANDS, ...BRANDS].map((brand, idx) => (
+            {[...BRANDS, ...BRANDS, ...BRANDS, ...BRANDS].map((brand, idx) => (
               <div
                 key={`${brand.name}-${idx}`}
                 className="landing-brand-card"

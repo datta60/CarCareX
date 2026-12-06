@@ -1262,7 +1262,7 @@ body.is-auth-page .main-container.auth-main-container {
   height: 100%;
   object-fit: cover;
   object-position: center center;
-  filter: brightness(0.82) contrast(1.14) saturate(1.08);
+  filter: brightness(0.88) contrast(1.16) saturate(1.08);
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
   will-change: transform;
@@ -1307,12 +1307,12 @@ body.is-auth-page .main-container.auth-main-container {
   position: absolute;
   inset: 0;
   background:
-    /* Balanced dark vignette — keeps 4K/FHD video bright, clear, and readable */
-    linear-gradient(180deg, rgba(4, 6, 11, 0.48) 0%, rgba(5, 7, 12, 0.22) 48%, rgba(3, 5, 9, 0.62) 100%),
+    /* Clear darkish vignette — sharp 4K/FHD video with +5-7% brightness */
+    linear-gradient(180deg, rgba(4, 6, 11, 0.44) 0%, rgba(5, 7, 12, 0.18) 48%, rgba(3, 5, 9, 0.58) 100%),
     /* Localized soft shadow behind left hero text */
-    radial-gradient(ellipse at 18% 50%, rgba(4, 6, 11, 0.58) 0%, rgba(4, 6, 11, 0.20) 55%, transparent 82%),
+    radial-gradient(ellipse at 18% 50%, rgba(4, 6, 11, 0.54) 0%, rgba(4, 6, 11, 0.18) 55%, transparent 82%),
     /* Localized soft shadow behind right card */
-    radial-gradient(ellipse at 85% 50%, rgba(4, 6, 11, 0.48) 0%, rgba(4, 6, 11, 0.14) 52%, transparent 78%),
+    radial-gradient(ellipse at 85% 50%, rgba(4, 6, 11, 0.44) 0%, rgba(4, 6, 11, 0.12) 52%, transparent 78%),
     /* Subtle warm gold ambient rim */
     radial-gradient(circle at 65% 45%, rgba(224, 174, 75, 0.06) 0%, transparent 58%);
   z-index: 1;
@@ -7347,7 +7347,7 @@ body.is-auth-page .auth-page-shell,
 
 .landing-hero-wrapper {
   position: relative;
-  padding: 28px 0 24px;
+  padding: 36px 0 38px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -7355,35 +7355,40 @@ body.is-auth-page .auth-page-shell,
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1480px;
-  padding: 0 24px;
+  max-width: 1360px;
+  padding: 0 40px;
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 48px;
 }
 
 .landing-hero-left {
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .landing-hero-pills-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
-  max-width: 500px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  max-width: 440px;
 }
 
 .landing-hero-pills-grid .auth-hero-pill {
-  padding: 5px 10px;
-  font-size: 0.72rem;
+  padding: 3px 9px;
+  font-size: 0.66rem;
   line-height: 1.25;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  background: rgba(8, 11, 18, 0.86);
+  border: 0.5px solid rgba(224, 174, 75, 0.42);
+  color: #F5F7FA;
+  box-shadow: none;
 }
 
 .landing-pill-link {
@@ -7406,14 +7411,15 @@ body.is-auth-page .auth-page-shell,
 }
 
 .landing-welcome-glass {
-  padding: 26px !important;
-  border-color: rgba(242, 184, 75, 0.28) !important;
-  max-width: 430px;
+  padding: 22px 24px !important;
+  border-color: rgba(224, 174, 75, 0.42) !important;
+  max-width: 420px;
   width: 100%;
   margin-left: 0;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
 }
 
 .landing-welcome-badges-col {
@@ -7625,8 +7631,9 @@ body.is-auth-page .auth-page-shell,
 
 /* Brands Running Marquee Strip */
 .landing-brands-section {
-  padding: 18px 0 24px;
-  background: rgba(7, 11, 20, 0.56);
+  margin-top: 18px;
+  padding: 26px 0 28px;
+  background: rgba(4, 6, 12, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -7664,8 +7671,9 @@ body.is-auth-page .auth-page-shell,
 .landing-brands-track {
   display: flex;
   gap: 18px;
+  padding-right: 18px;
   width: max-content;
-  animation: landingBrandScroll 26s linear infinite;
+  animation: landingBrandScroll 38s linear infinite;
 }
 
 .landing-brands-marquee:hover .landing-brands-track {
