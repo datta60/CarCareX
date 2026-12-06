@@ -1262,7 +1262,7 @@ body.is-auth-page .main-container.auth-main-container {
   height: 100%;
   object-fit: cover;
   object-position: center center;
-  filter: brightness(0.46) contrast(1.24) saturate(1.06);
+  filter: brightness(0.82) contrast(1.14) saturate(1.08);
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
   will-change: transform;
@@ -1307,12 +1307,12 @@ body.is-auth-page .main-container.auth-main-container {
   position: absolute;
   inset: 0;
   background:
-    /* Pure deep obsidian vignette — zero milky veil so 4K/FHD video stays razor-sharp */
-    linear-gradient(180deg, rgba(4, 6, 11, 0.72) 0%, rgba(5, 7, 12, 0.42) 48%, rgba(3, 5, 9, 0.86) 100%),
-    /* Localized deep shadow behind left hero text */
-    radial-gradient(ellipse at 18% 50%, rgba(4, 6, 11, 0.78) 0%, rgba(4, 6, 11, 0.32) 55%, transparent 82%),
-    /* Localized deep shadow behind right card */
-    radial-gradient(ellipse at 85% 50%, rgba(4, 6, 11, 0.68) 0%, rgba(4, 6, 11, 0.22) 52%, transparent 78%),
+    /* Balanced dark vignette — keeps 4K/FHD video bright, clear, and readable */
+    linear-gradient(180deg, rgba(4, 6, 11, 0.48) 0%, rgba(5, 7, 12, 0.22) 48%, rgba(3, 5, 9, 0.62) 100%),
+    /* Localized soft shadow behind left hero text */
+    radial-gradient(ellipse at 18% 50%, rgba(4, 6, 11, 0.58) 0%, rgba(4, 6, 11, 0.20) 55%, transparent 82%),
+    /* Localized soft shadow behind right card */
+    radial-gradient(ellipse at 85% 50%, rgba(4, 6, 11, 0.48) 0%, rgba(4, 6, 11, 0.14) 52%, transparent 78%),
     /* Subtle warm gold ambient rim */
     radial-gradient(circle at 65% 45%, rgba(224, 174, 75, 0.06) 0%, transparent 58%);
   z-index: 1;
