@@ -1,4 +1,22 @@
+const fs = require('fs');
+const path = require('path');
 const PDFDocument = require('pdfkit');
+
+const BRAND_LOGO_PATH = path.resolve(__dirname, '../../frontend/public/speed-autocare-logo.png');
+
+function isInvoicePaid(invoice) {
+  if (!invoice) return false;
+  if (
+    invoice.paymentStatus !== undefined &&
+    invoice.paymentStatus !== null &&
+    String(invoice.paymentStatus).trim() !== ''
+  ) {
+    return String(invoice.paymentStatus).trim().toLowerCase() === 'paid';
+  }
+  const method = String(invoice.paymentMethod || '').trim().toLowerCase();
+  if (!method || method === 'unpaid' || method === 'pending') return false;
+  return true;
+}
 
 function formatMoneyBDT(value) {
   const num = Number(value || 0);
@@ -63,21 +81,61 @@ function drawTableHeader(doc, y, col) {
 }
 
 function drawStamp(doc, cx, cy, workshopName) {
+  const outerR = 36;
+  const innerR = 31;
+  const rawName = String(workshopName || 'SPEED AUTO CARE').trim();
+  const shortBrand = /speed\s*auto\s*care/i.test(rawName)
+    ? 'SPEED AUTO CARE'
+    : rawName.slice(0, 18).toUpperCase();
+
   doc.save();
-  doc.circle(cx, cy, 30).lineWidth(2).strokeColor('#B91C1C').stroke();
-  doc.circle(cx, cy, 25).lineWidth(0.8).strokeColor('#B91C1C').stroke();
+  doc.circle(cx, cy, outerR).lineWidth(2).strokeColor('#B91C1C').stroke();
+  doc.circle(cx, cy, innerR).lineWidth(0.8).strokeColor('#B91C1C').stroke();
 
-  doc.fillColor('#B91C1C').font('Helvetica-Bold').fontSize(6.5);
-  doc.text('VERIFIED SERVICE', cx - 24, cy - 15, { width: 48, align: 'center' });
+  // Subtle horizontal divider lines framing the center brand name
+  doc.moveTo(cx - 26, cy - 8).lineTo(cx + 26, cy - 8).lineWidth(0.6).strokeColor('#B91C1C').stroke();
+  doc.moveTo(cx - 26, cy + 7).lineTo(cx + 26, cy + 7).lineWidth(0.6).strokeColor('#B91C1C').stroke();
 
-  doc.fontSize(7.2).text(
-    String(workshopName || 'WORKSHOP').slice(0, 18).toUpperCase(),
-    cx - 24,
-    cy - 4,
-    { width: 48, align: 'center' }
-  );
+  doc.fillColor('#B91C1C').font('Helvetica-Bold').fontSize(5.4);
+  doc.text('VERIFIED SERVICE', cx - 28, cy - 19, {
+    width: 56,
+    align: 'center',
+    lineBreak: false,
+  });
 
-  doc.fontSize(6).text('AUTHORIZED', cx - 24, cy + 10, { width: 48, align: 'center' });
+  doc.fontSize(5.8).text(shortBrand, cx - 30, cy - 3.5, {
+    width: 60,
+    align: 'center',
+    lineBreak: false,
+  });
+
+  doc.fontSize(5.4).text('AUTHORIZED', cx - 26, cy + 12, {
+    width: 52,
+    align: 'center',
+    lineBreak: false,
+  });
+  doc.restore();
+}
+
+function drawPaidSeal(doc, cx, cy, paymentMethod) {
+  doc.save();
+  doc.translate(cx, cy);
+  doc.rotate(-10);
+
+  const w = 78;
+  const h = 34;
+  const x = -w / 2;
+  const y = -h / 2;
+
+  doc.roundedRect(x, y, w, h, 4).lineWidth(2).strokeColor('#15803D').stroke();
+  doc.roundedRect(x + 3, y + 3, w - 6, h - 6, 3).lineWidth(0.7).strokeColor('#15803D').stroke();
+
+  doc.fillColor('#15803D').font('Helvetica-Bold').fontSize(14);
+  doc.text('PAID', x, y + 5, { width: w, align: 'center', lineBreak: false });
+
+  const subLabel = paymentMethod ? String(paymentMethod).toUpperCase() : 'SETTLED';
+  doc.fontSize(5.5).text(subLabel, x, y + 22, { width: w, align: 'center', lineBreak: false });
+
   doc.restore();
 }
 
@@ -90,7 +148,7 @@ function generateInvoicePdfBuffer(invoice) {
     try {
       const doc = new PDFDocument({
         size: 'A4',
-        margin: 42,
+        margins: { top: 32, bottom: 14, left: 36, right: 36 },
         bufferPages: true,
         info: {
           Title: `Service Invoice ${invoice.invoiceNumber}`,
@@ -104,45 +162,66 @@ function generateInvoicePdfBuffer(invoice) {
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
-      const leftX = 42;
-      const rightEdge = doc.page.width - 42;
+      const leftX = 36;
+      const rightEdge = doc.page.width - 36;
       const contentWidth = rightEdge - leftX;
 
       drawLeftAccentStripe(doc);
 
       // ── HEADER ─────────────────────────────────────────────
-      const headerY = 38;
-      doc.fillColor('#0F172A').font('Helvetica-Bold').fontSize(17);
-      doc.text(invoice.workshopName || 'Service Workshop', leftX, headerY, {
-        width: 280,
+      const headerY = 28;
+      const hasLogo = fs.existsSync(BRAND_LOGO_PATH);
+      let textStartX = leftX;
+      let logoBottom = headerY;
+
+      if (hasLogo) {
+        const badgeW = 84;
+        const badgeH = 44;
+        doc.save();
+        doc.roundedRect(leftX, headerY, badgeW, badgeH, 6).fill('#0F172A');
+        doc.roundedRect(leftX, headerY, badgeW, badgeH, 6).lineWidth(1).strokeColor('#D9A441').stroke();
+        doc.image(BRAND_LOGO_PATH, leftX + 6, headerY + 5, {
+          fit: [badgeW - 12, badgeH - 10],
+          align: 'center',
+          valign: 'center',
+        });
+        doc.restore();
+        textStartX = leftX + badgeW + 10;
+        logoBottom = headerY + badgeH;
+      }
+
+      const headerTextW = hasLogo ? 225 : 280;
+      doc.fillColor('#0F172A').font('Helvetica-Bold').fontSize(15);
+      doc.text(invoice.workshopName || 'Service Workshop', textStartX, headerY, {
+        width: headerTextW,
       });
 
-      const afterWorkshopNameY = doc.y + 2;
-      doc.fillColor('#1E5AA8').font('Helvetica-Bold').fontSize(9.5);
-      doc.text('Vehicle Service & Diagnostic Center', leftX, afterWorkshopNameY, { width: 280 });
+      const afterWorkshopNameY = doc.y + 1;
+      doc.fillColor('#1E5AA8').font('Helvetica-Bold').fontSize(8.5);
+      doc.text('Vehicle Service & Diagnostic Center', textStartX, afterWorkshopNameY, { width: headerTextW });
 
-      doc.fillColor('#334155').font('Helvetica').fontSize(8.5);
-      doc.text(invoice.workshopAddress || '', leftX, doc.y + 3, { width: 280 });
+      doc.fillColor('#334155').font('Helvetica').fontSize(8);
+      doc.text(invoice.workshopAddress || '', textStartX, doc.y + 2, { width: headerTextW });
       if (invoice.workshopPhone) {
-        doc.text(`Phone: ${invoice.workshopPhone}`, leftX, doc.y + 2, { width: 280 });
+        doc.text(`Phone: ${invoice.workshopPhone}`, textStartX, doc.y + 1, { width: headerTextW });
       }
-      const leftHeaderBottom = doc.y;
+      const leftHeaderBottom = Math.max(doc.y, logoBottom);
 
       // Right-hand INVOICE title
-      doc.fillColor('#1E5AA8').font('Helvetica-Bold').fontSize(25);
-      doc.text('INVOICE', rightEdge - 200, headerY, { width: 200, align: 'right' });
-      doc.rect(rightEdge - 165, headerY + 30, 165, 3).fill('#D9A441');
-      doc.fillColor('#475569').font('Helvetica-Oblique').fontSize(8.5);
+      doc.fillColor('#1E5AA8').font('Helvetica-Bold').fontSize(22);
+      doc.text('INVOICE', rightEdge - 190, headerY, { width: 190, align: 'right' });
+      doc.rect(rightEdge - 155, headerY + 26, 155, 2.5).fill('#D9A441');
+      doc.fillColor('#475569').font('Helvetica-Oblique').fontSize(8);
       doc.text(
         'Dealer-level diagnosis, genuine parts & transparent billing',
-        rightEdge - 210,
-        headerY + 38,
-        { width: 210, align: 'right' }
+        rightEdge - 205,
+        headerY + 33,
+        { width: 205, align: 'right' }
       );
 
-      let y = Math.max(leftHeaderBottom, headerY + 64) + 14;
+      let y = Math.max(leftHeaderBottom, headerY + 52) + 8;
       doc.moveTo(leftX, y).lineTo(rightEdge, y).lineWidth(0.75).strokeColor('#CBD5E1').stroke();
-      y += 10;
+      y += 8;
 
       // ── 3-COLUMN METADATA STRIP ────────────────────────────
       const colW = contentWidth / 3;
@@ -185,15 +264,15 @@ function generateInvoicePdfBuffer(invoice) {
         colW - 8
       );
 
-      y = Math.max(r2a, r2b, r2c) + 10;
+      y = Math.max(r2a, r2b, r2c) + 7;
       doc.moveTo(leftX, y).lineTo(rightEdge, y).lineWidth(0.75).strokeColor('#CBD5E1').stroke();
-      y += 10;
+      y += 7;
 
       // ── JOB & DIAGNOSIS SUMMARY ────────────────────────────
       doc.save();
       const diagBoxY = y;
-      doc.fillColor('#1E5AA8').font('Helvetica-Bold').fontSize(8.5).text('JOB & DIAGNOSIS SUMMARY', leftX, y);
-      y = doc.y + 4;
+      doc.fillColor('#1E5AA8').font('Helvetica-Bold').fontSize(8.5).text('JOB & DIAGNOSIS SUMMARY', leftX + 6, y);
+      y = doc.y + 3;
 
       const writeJobLine = (label, val) => {
         doc.fillColor('#334155').font('Helvetica-Bold').fontSize(8).text(`${label}: `, leftX + 6, y, {
@@ -202,18 +281,18 @@ function generateInvoicePdfBuffer(invoice) {
         doc.fillColor('#0F172A').font('Helvetica').fontSize(8).text(String(val || 'N/A'), {
           width: contentWidth - 12,
         });
-        y = doc.y + 2;
+        y = doc.y + 1.5;
       };
 
       writeJobLine('Diagnosis', invoice.diagnosisSummary);
       writeJobLine('Work Performed', invoice.workPerformed);
       writeJobLine('Parts Replaced / Serviced', invoice.partsReplaced);
-      doc.roundedRect(leftX, diagBoxY - 3, contentWidth, y - diagBoxY + 5, 4)
+      doc.roundedRect(leftX, diagBoxY - 3, contentWidth, y - diagBoxY + 4, 4)
         .lineWidth(0.6)
         .strokeColor('#E2E8F0')
         .stroke();
       doc.restore();
-      y += 10;
+      y += 8;
 
       // ── SERVICE & PARTS TABLE ──────────────────────────────
       const col = {
@@ -283,18 +362,18 @@ function generateInvoicePdfBuffer(invoice) {
         y += rowH;
       });
 
-      y += 14;
+      y += 10;
 
       // Ensure bottom summary + signature block fits cleanly on current page
-      if (y + 195 > doc.page.height - 45) {
+      if (y + 215 > doc.page.height - 32) {
         doc.addPage();
         drawLeftAccentStripe(doc);
-        y = 44;
+        y = 36;
       }
 
       // ── PAYMENT & TOTALS SECTION ───────────────────────────
-      const leftBlockW = contentWidth * 0.56;
-      const rightBlockX = leftX + leftBlockW + 18;
+      const leftBlockW = contentWidth * 0.48;
+      const rightBlockX = leftX + contentWidth * 0.58;
       const rightBlockW = rightEdge - rightBlockX;
 
       const summaryStartY = y;
@@ -364,8 +443,8 @@ function generateInvoicePdfBuffer(invoice) {
       });
       const rightSummaryEndY = ry + 28;
 
-      // ── THANK YOU & AUTHORIZED SIGNATURE ───────────────────
-      const footerTopY = Math.max(leftSummaryEndY, rightSummaryEndY) + 22;
+      // ── THANK YOU, PAID SEAL & AUTHORIZED SIGNATURE ────────
+      const footerTopY = Math.max(leftSummaryEndY, rightSummaryEndY) + 16;
 
       doc.fillColor('#1E5AA8').font('Helvetica-Bold').fontSize(9.5).text(
         `Thank You For Trusting ${invoice.workshopName}!`,
@@ -387,22 +466,28 @@ function generateInvoicePdfBuffer(invoice) {
         { width: leftBlockW }
       );
 
-      // Stamp + Signature on right
-      const sigCenterX = rightBlockX + rightBlockW / 2;
-      drawStamp(doc, sigCenterX, footerTopY + 18, invoice.workshopName);
+      // Conditional PAID seal in open center-left space (no overlap with left text or right seal)
+      if (isInvoicePaid(invoice)) {
+        const paidCenterX = leftX + leftBlockW + (rightBlockX - (leftX + leftBlockW)) / 2 + 12;
+        drawPaidSeal(doc, paidCenterX, footerTopY + 38, invoice.paymentMethod);
+      }
 
-      const sigLineY = footerTopY + 56;
+      // Workshop Seal + Authorized Signature on right
+      const sigCenterX = rightBlockX + rightBlockW / 2;
+      drawStamp(doc, sigCenterX, footerTopY + 32, invoice.workshopName);
+
+      const sigLineY = footerTopY + 76;
       doc.moveTo(rightBlockX + 12, sigLineY).lineTo(rightEdge - 12, sigLineY).lineWidth(0.8).strokeColor('#475569').stroke();
       doc.fillColor('#B45309').font('Helvetica-Bold').fontSize(8.5).text(
         'Authorized Signature',
         rightBlockX,
-        sigLineY + 4,
+        sigLineY + 5,
         { width: rightBlockW, align: 'center' }
       );
       doc.fillColor('#1E5AA8').font('Helvetica-Bold').fontSize(7.5).text(
         `${invoice.assignedTechnicianName} — ${invoice.workshopName}`,
         rightBlockX,
-        sigLineY + 15,
+        sigLineY + 17,
         { width: rightBlockW, align: 'center' }
       );
 
@@ -410,7 +495,9 @@ function generateInvoicePdfBuffer(invoice) {
       const range = doc.bufferedPageRange();
       for (let i = 0; i < range.count; i++) {
         doc.switchToPage(i);
-        const bottomY = doc.page.height - 28;
+        const savedBottomMargin = doc.page.margins.bottom;
+        doc.page.margins.bottom = 0;
+        const bottomY = doc.page.height - 24;
         doc.fillColor('#64748B').font('Helvetica').fontSize(7.5);
         doc.text(`${invoice.workshopName} — Service Invoice`, leftX, bottomY, {
           width: contentWidth * 0.7,
@@ -422,6 +509,7 @@ function generateInvoicePdfBuffer(invoice) {
           align: 'right',
           lineBreak: false,
         });
+        doc.page.margins.bottom = savedBottomMargin;
       }
 
       doc.end();

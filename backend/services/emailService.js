@@ -728,8 +728,18 @@ async function sendInvoiceEmailViaGmail({
       ? `<tr><td style="padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;width:38%;">${label}</td><td style="padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:${highlight ? '#f2b84b' : '#ffffff'};font-weight:${highlight ? '800' : '600'};font-size:13px;">${escapeHtml(String(value))}</td></tr>`
       : '';
 
+  const paidBadgeHtml = (() => {
+    const statusRaw =
+      invoice?.paymentStatus !== undefined && invoice?.paymentStatus !== null && String(invoice.paymentStatus).trim() !== ''
+        ? String(invoice.paymentStatus).trim().toLowerCase()
+        : String(invoice?.paymentMethod || '').trim().toLowerCase();
+    const isPaid = Boolean(statusRaw && statusRaw !== 'unpaid' && statusRaw !== 'pending');
+    if (!isPaid) return '';
+    return `<span style="display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;background:rgba(21,128,61,0.2);border:1px solid #22c55e;color:#4ade80;font-size:11px;font-weight:800;letter-spacing:0.8px;vertical-align:middle;">PAID</span>`;
+  })();
+
   const bodyHtml = `
-    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Your Service Job &amp; Invoice Summary</h2>
+    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">Your Service Job &amp; Invoice Summary ${paidBadgeHtml}</h2>
     <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
       Hello ${escapeHtml(safeName)},<br /><br />
       Your vehicle service has been completed and finalized. Below are your complete job, diagnosis, and invoice details:
