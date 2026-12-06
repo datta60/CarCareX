@@ -7359,7 +7359,7 @@ body.is-auth-page .auth-page-shell,
   padding: 0 40px;
   display: flex;
   flex-direction: row;
-  align-items: stretch;
+  align-items: center;
   justify-content: space-between;
   gap: 48px;
 }
@@ -7369,7 +7369,7 @@ body.is-auth-page .auth-page-shell,
   max-width: 560px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .landing-hero-pills-grid {
