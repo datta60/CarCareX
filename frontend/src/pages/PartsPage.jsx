@@ -415,7 +415,18 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
             }}
           >
             <div>
-              <div style={{ position: 'relative', aspectRatio: '16 / 10', width: '100%', background: '#070b14', overflow: 'hidden', borderBottom: '1px solid rgba(217, 164, 65, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div
+                className="catalogue-card-media"
+                style={{
+                  position: 'relative',
+                  aspectRatio: '16 / 10',
+                  width: '100%',
+                  background: '#070b14',
+                  overflow: 'hidden',
+                  padding: 0,
+                  borderBottom: '1px solid rgba(217, 164, 65, 0.25)',
+                }}
+              >
                 <img
                   src={part.image}
                   alt={part.alt}
@@ -424,7 +435,7 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = '/posters/parts-card-1.jpg';
                   }}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', display: 'block' }}
                 />
                 <span className="parts-condition-badge" style={{ position: 'absolute', top: '10px', left: '10px' }}>
                   {part.condition}

@@ -85,10 +85,11 @@ export const ContactPage = ({ showToast }) => {
         style={{
           marginBottom: '20px',
           padding: '22px 24px',
-          background: 'rgba(10, 16, 30, 0.72)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          borderColor: 'rgba(255, 255, 255, 0.10)',
+          background: 'rgba(13, 18, 28, 0.82)',
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
+          border: '1px solid rgba(224, 174, 75, 0.65)',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
           textAlign: 'center',
         }}
       >
@@ -102,9 +103,9 @@ export const ContactPage = ({ showToast }) => {
             fontWeight: 800,
             letterSpacing: '0.09em',
             textTransform: 'uppercase',
-            color: '#38bdf8',
-            background: 'rgba(14, 165, 233, 0.14)',
-            border: '1px solid rgba(56, 189, 248, 0.35)',
+            color: '#E0AE4B',
+            background: 'rgba(224, 174, 75, 0.12)',
+            border: '0.5px solid rgba(224, 174, 75, 0.45)',
             padding: '4px 12px',
             borderRadius: '999px',
             marginBottom: '10px',
@@ -263,9 +264,11 @@ export const ContactPage = ({ showToast }) => {
           className="glass-card"
           style={{
             padding: '22px',
-            background: 'rgba(10, 16, 30, 0.72)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
+            background: 'rgba(13, 18, 28, 0.82)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+            border: '1px solid rgba(224, 174, 75, 0.65)',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
           }}
         >
           <h2 className="section-title" style={{ marginBottom: '4px' }}>
@@ -304,6 +307,7 @@ export const ContactPage = ({ showToast }) => {
                   placeholder={t('Your name', 'আপনার নাম')}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  style={{ background: 'rgba(255, 255, 255, 0.035)', border: '0.5px solid rgba(255, 255, 255, 0.14)', color: '#FFFFFF' }}
                 />
               </div>
               <div className="form-group">
@@ -315,6 +319,7 @@ export const ContactPage = ({ showToast }) => {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  style={{ background: 'rgba(255, 255, 255, 0.035)', border: '0.5px solid rgba(255, 255, 255, 0.14)', color: '#FFFFFF' }}
                 />
               </div>
             </div>
@@ -326,6 +331,7 @@ export const ContactPage = ({ showToast }) => {
                 placeholder="01XXXXXXXXX"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                style={{ background: 'rgba(255, 255, 255, 0.035)', border: '0.5px solid rgba(255, 255, 255, 0.14)', color: '#FFFFFF' }}
               />
             </div>
             <div className="form-group">
@@ -337,6 +343,7 @@ export const ContactPage = ({ showToast }) => {
                 placeholder={t('How can we help with your vehicle?', 'আপনার গাড়ি নিয়ে কীভাবে সাহায্য করতে পারি?')}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
+                style={{ background: 'rgba(255, 255, 255, 0.035)', border: '0.5px solid rgba(255, 255, 255, 0.14)', color: '#FFFFFF' }}
               />
             </div>
 
@@ -380,9 +387,11 @@ export const ContactPage = ({ showToast }) => {
             position: 'relative',
             overflow: 'hidden',
             padding: '22px',
-            background: 'rgba(10, 16, 30, 0.72)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
+            background: 'rgba(13, 18, 28, 0.82)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+            border: '1px solid rgba(224, 174, 75, 0.65)',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
             display: 'flex',
             flexDirection: 'column',
             gap: '14px',

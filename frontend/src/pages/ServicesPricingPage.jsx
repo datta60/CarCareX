@@ -403,24 +403,24 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
                 }}
               >
                 <div>
-                  {/* Service Related Image — Full uncropped & uniform size */}
+                  {/* Service Related Image — Full bleed cover */}
                   <div
+                    className="catalogue-card-media"
                     style={{
                       position: 'relative',
+                      width: '100%',
                       height: '190px',
                       background: '#050811',
                       overflow: 'hidden',
+                      padding: 0,
                       borderBottom: '1px solid rgba(217, 164, 65, 0.30)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
                     }}
                   >
                     <img
                       src={getServicePhoto(svc)}
                       alt={localizedServiceName}
                       loading="lazy"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', display: 'block' }}
                     />
                     <span
                       className={`badge ${pricingBadgeClass}`}
@@ -452,17 +452,17 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
                     </h3>
 
                     <div style={{
-                      background: 'rgba(15, 23, 42, 0.95)',
+                      background: 'rgba(255, 255, 255, 0.035)',
                       padding: '12px 14px',
                       borderRadius: '8px',
                       marginBottom: '14px',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      borderLeft: '3px solid #F2B84B',
+                      border: '0.5px solid rgba(255, 255, 255, 0.14)',
+                      borderLeft: '2px solid #E0AE4B',
                     }}>
                       <div style={{ fontSize: '0.74rem', color: '#E2E8F0', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>
                         {t('Estimated Cost', 'আনুমানিক খরচ')} ({localizedTier})
                       </div>
-                      <div style={{ fontFamily: 'var(--font-headings)', fontSize: '1.35rem', fontWeight: 800, color: '#FACC15', marginTop: '2px' }}>
+                      <div style={{ fontFamily: 'var(--font-headings)', fontSize: '1.35rem', fontWeight: 800, color: '#E0AE4B', marginTop: '2px' }}>
                         {displayPrice}
                       </div>
                     </div>
