@@ -227,7 +227,7 @@ export default function GalleryPage({ onNavigate }) {
                             width: '54px',
                             height: '54px',
                             borderRadius: '50%',
-                            background: '#D19500',
+                            background: '#B57F00',
                             color: '#0B0F17',
                             display: 'flex',
                             alignItems: 'center',

@@ -380,7 +380,7 @@ export const MessagesPage = ({ showToast }) => {
             <button
               type="submit"
               className="btn btn-primary"
-              style={{ padding: '0 24px', background: '#D19500', color: '#0B0F17' }}
+              style={{ padding: '0 24px', background: '#B57F00', color: '#0B0F17' }}
               disabled={sending || (isTech && !selectedOwnerId)}
             >
               <i className="fa-solid fa-paper-plane" style={{ color: '#0B0F17' }}></i>

@@ -558,19 +558,19 @@ img, svg { display: block; }
   transform: none !important;
 }
 
-/* Primary — Deep Gold (#D19500) with #0B0F17 text */
+/* Primary — Darker Rich Gold (#B57F00) with #0B0F17 text */
 .btn-primary {
-  background: #D19500 !important;
+  background: #B57F00 !important;
   color: #0B0F17 !important;
-  border: 1px solid #D19500 !important;
+  border: 1px solid #B57F00 !important;
   font-weight: 600 !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22) !important;
   text-shadow: none !important;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #E0A614 !important;
-  border-color: #E0A614 !important;
+  background: #C78D04 !important;
+  border-color: #C78D04 !important;
   color: #0B0F17 !important;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28) !important;
@@ -578,28 +578,28 @@ img, svg { display: block; }
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(209, 149, 0, 0.3) !important;
+  box-shadow: 0 2px 8px rgba(181, 127, 0, 0.3) !important;
 }
 
 .btn-primary:focus-visible {
-  outline: 2px solid #D19500;
+  outline: 2px solid #B57F00;
   outline-offset: 2px;
 }
 
 /* Gold accent button alias */
 .btn-gold {
-  background: #D19500 !important;
+  background: #B57F00 !important;
   color: #0B0F17 !important;
-  border: 1px solid #D19500 !important;
+  border: 1px solid #B57F00 !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 14px rgba(209, 149, 0, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(181, 127, 0, 0.35) !important;
 }
 
 .btn-gold:hover:not(:disabled) {
-  background: #E0A614 !important;
-  border-color: #E0A614 !important;
+  background: #C78D04 !important;
+  border-color: #C78D04 !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(209, 149, 0, 0.5) !important;
+  box-shadow: 0 6px 20px rgba(181, 127, 0, 0.5) !important;
 }
 
 /* Secondary — Dark Navy / Charcoal with visible gold border and soft white text */
@@ -630,30 +630,30 @@ img, svg { display: block; }
   outline-offset: 2px;
 }
 
-/* Danger — #C83720 red styling with white text */
+/* Danger — Darker #A82916 red styling with white text */
 .btn-danger {
-  background: #C83720 !important;
+  background: #A82916 !important;
   color: #FFFFFF !important;
-  border: 1px solid #C83720 !important;
+  border: 1px solid #A82916 !important;
   font-weight: 600 !important;
-  box-shadow: 0 4px 14px rgba(200, 55, 32, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(168, 41, 22, 0.35) !important;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #D9442B !important;
-  border-color: #D9442B !important;
+  background: #BD311C !important;
+  border-color: #BD311C !important;
   color: #FFFFFF !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(200, 55, 32, 0.5) !important;
+  box-shadow: 0 6px 20px rgba(168, 41, 22, 0.5) !important;
 }
 
 .btn-danger:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(200, 55, 32, 0.32) !important;
+  box-shadow: 0 2px 6px rgba(168, 41, 22, 0.32) !important;
 }
 
 .btn-danger:focus-visible {
-  outline: 2px solid #C83720;
+  outline: 2px solid #A82916;
   outline-offset: 2px;
 }
 
@@ -1535,10 +1535,10 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 .auth-glass-card .auth-tab-btn.active {
-  background: #D19500;
+  background: #B57F00;
   color: #0B0F17;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(209, 149, 0, 0.35);
+  box-shadow: 0 4px 14px rgba(181, 127, 0, 0.35);
 }
 
 .auth-glass-card .form-group {
@@ -1578,14 +1578,14 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 .auth-glass-card .btn-primary {
-  background: #D19500 !important;
+  background: #B57F00 !important;
   color: #0B0F17 !important;
   font-weight: 700 !important;
-  border: 1px solid #D19500 !important;
+  border: 1px solid #B57F00 !important;
   border-radius: 10px !important;
   padding: 12px 18px !important;
   font-size: 0.92rem !important;
-  box-shadow: 0 6px 20px rgba(209, 149, 0, 0.35) !important;
+  box-shadow: 0 6px 20px rgba(181, 127, 0, 0.35) !important;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
   cursor: pointer;
   display: inline-flex;
@@ -1595,10 +1595,10 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 .auth-glass-card .btn-primary:hover:not(:disabled) {
-  background: #E0A614 !important;
-  border-color: #E0A614 !important;
+  background: #C78D04 !important;
+  border-color: #C78D04 !important;
   transform: translateY(-2px) !important;
-  box-shadow: 0 8px 26px rgba(209, 149, 0, 0.48) !important;
+  box-shadow: 0 8px 26px rgba(181, 127, 0, 0.48) !important;
 }
 
 .auth-glass-card .form-divider {
@@ -3489,7 +3489,7 @@ body.has-dashboard-video .badge-completed {
   gap: 9px;
   padding: 4px 14px 4px 4px;
   border-radius: 999px;
-  background: #D19500;
+  background: #B57F00;
   color: #0B0F17;
   font-size: 0.78rem;
   font-weight: 600;
@@ -3510,7 +3510,7 @@ body.has-dashboard-video .badge-completed {
 
 .wa-slide-btn:hover {
   transform: translateY(-1px);
-  background: #E0A614;
+  background: #C78D04;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 
@@ -6946,8 +6946,8 @@ body.is-auth-page .auth-page-shell,
   width: 176px;
   height: 44px;
   border-radius: 9999px;
-  background: #D19500;
-  box-shadow: 0 6px 18px rgba(209, 149, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28);
+  background: #B57F00;
+  box-shadow: 0 6px 18px rgba(181, 127, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -8245,17 +8245,17 @@ body.is-auth-page .auth-page-shell,
   background: rgba(224, 174, 75, 0.7);
 }
 
-/* Danger Flat Button (System Admin) — #C83720 with white text */
+/* Danger Flat Button (System Admin) — #A82916 with white text */
 .btn-danger-flat {
-  background: #C83720 !important;
+  background: #A82916 !important;
   color: #FFFFFF !important;
-  border: 0.5px solid #C83720 !important;
+  border: 0.5px solid #A82916 !important;
   box-shadow: none !important;
 }
 
 .btn-danger-flat:hover:not(:disabled) {
-  background: #D9442B !important;
-  border-color: #D9442B !important;
+  background: #BD311C !important;
+  border-color: #BD311C !important;
   color: #FFFFFF !important;
 }
 
