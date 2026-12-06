@@ -325,7 +325,7 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
   const invoiceGrandTotal = Math.max(0, invoiceSubtotal + invoiceVat - invoiceDiscount);
 
   const buildFinalizePayload = (skipEmail = false) => ({
-    diagnosisSummary,
+    diagnosisSummary: diagnosisDetails || '',
     workPerformed,
     partsReplaced,
     invoiceDate,
