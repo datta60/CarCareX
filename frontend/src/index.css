@@ -630,30 +630,30 @@ img, svg { display: block; }
   outline-offset: 2px;
 }
 
-/* Danger — Clearly visible red styling with white text */
+/* Danger — #C83720 red styling with white text */
 .btn-danger {
-  background: #EF4444 !important;
+  background: #C83720 !important;
   color: #FFFFFF !important;
-  border: 1px solid #DC2626 !important;
+  border: 1px solid #C83720 !important;
   font-weight: 600 !important;
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(200, 55, 32, 0.35) !important;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #DC2626 !important;
-  border-color: #B91C1C !important;
+  background: #D9442B !important;
+  border-color: #D9442B !important;
   color: #FFFFFF !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5) !important;
+  box-shadow: 0 6px 20px rgba(200, 55, 32, 0.5) !important;
 }
 
 .btn-danger:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.32) !important;
+  box-shadow: 0 2px 6px rgba(200, 55, 32, 0.32) !important;
 }
 
 .btn-danger:focus-visible {
-  outline: 2px solid #EF4444;
+  outline: 2px solid #C83720;
   outline-offset: 2px;
 }
 
@@ -8245,17 +8245,18 @@ body.is-auth-page .auth-page-shell,
   background: rgba(224, 174, 75, 0.7);
 }
 
-/* Understated Flat Danger Button (System Admin) */
+/* Danger Flat Button (System Admin) — #C83720 with white text */
 .btn-danger-flat {
-  background: rgba(239, 68, 68, 0.14) !important;
-  color: #F87171 !important;
-  border: 0.5px solid rgba(239, 68, 68, 0.4) !important;
+  background: #C83720 !important;
+  color: #FFFFFF !important;
+  border: 0.5px solid #C83720 !important;
   box-shadow: none !important;
 }
 
 .btn-danger-flat:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.24) !important;
-  border-color: rgba(239, 68, 68, 0.6) !important;
+  background: #D9442B !important;
+  border-color: #D9442B !important;
+  color: #FFFFFF !important;
 }
 
 /* Edge-to-edge card header photos for Parts & Services */
