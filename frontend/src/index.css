@@ -550,19 +550,19 @@ img, svg { display: block; }
   transform: none !important;
 }
 
-/* Primary — Unified Warm Gold (#E0AE4B) with #0B0F17 text */
+/* Primary — Medium Gold Yellow (#DAA521) with #0B0F17 text */
 .btn-primary {
-  background: #E0AE4B !important;
+  background: #DAA521 !important;
   color: #0B0F17 !important;
-  border: 1px solid #E0AE4B !important;
+  border: 1px solid #DAA521 !important;
   font-weight: 600 !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22) !important;
   text-shadow: none !important;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #ebc066 !important;
-  border-color: #ebc066 !important;
+  background: #E5B53B !important;
+  border-color: #E5B53B !important;
   color: #0B0F17 !important;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28) !important;
@@ -570,27 +570,28 @@ img, svg { display: block; }
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(224, 174, 75, 0.3) !important;
+  box-shadow: 0 2px 8px rgba(218, 165, 33, 0.3) !important;
 }
 
 .btn-primary:focus-visible {
-  outline: 2px solid #E0AE4B;
+  outline: 2px solid #DAA521;
   outline-offset: 2px;
 }
 
 /* Gold accent button alias */
 .btn-gold {
-  background: #E0AE4B !important;
+  background: #DAA521 !important;
   color: #0B0F17 !important;
-  border: 1px solid #E0AE4B !important;
+  border: 1px solid #DAA521 !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 14px rgba(217, 164, 65, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(218, 165, 33, 0.35) !important;
 }
 
 .btn-gold:hover:not(:disabled) {
-  background: linear-gradient(135deg, #E2B04E 0%, #F5C35E 100%) !important;
+  background: #E5B53B !important;
+  border-color: #E5B53B !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(242, 184, 75, 0.5) !important;
+  box-shadow: 0 6px 20px rgba(218, 165, 33, 0.5) !important;
 }
 
 /* Secondary — Dark Navy / Charcoal with visible gold border and soft white text */
@@ -1526,10 +1527,10 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 .auth-glass-card .auth-tab-btn.active {
-  background: linear-gradient(135deg, #D9A441 0%, #C8A261 100%);
-  color: #101827;
+  background: #DAA521;
+  color: #0B0F17;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(217, 164, 65, 0.35);
+  box-shadow: 0 4px 14px rgba(218, 165, 33, 0.35);
 }
 
 .auth-glass-card .form-group {
@@ -1569,14 +1570,14 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 .auth-glass-card .btn-primary {
-  background: linear-gradient(135deg, #D9A441 0%, #C8A261 100%) !important;
-  color: #101827 !important;
+  background: #DAA521 !important;
+  color: #0B0F17 !important;
   font-weight: 700 !important;
-  border: none !important;
+  border: 1px solid #DAA521 !important;
   border-radius: 10px !important;
   padding: 12px 18px !important;
   font-size: 0.92rem !important;
-  box-shadow: 0 6px 20px rgba(217, 164, 65, 0.35) !important;
+  box-shadow: 0 6px 20px rgba(218, 165, 33, 0.35) !important;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
   cursor: pointer;
   display: inline-flex;
@@ -1586,8 +1587,10 @@ body.is-auth-page .main-container.auth-main-container {
 }
 
 .auth-glass-card .btn-primary:hover:not(:disabled) {
+  background: #E5B53B !important;
+  border-color: #E5B53B !important;
   transform: translateY(-2px) !important;
-  box-shadow: 0 8px 26px rgba(217, 164, 65, 0.5) !important;
+  box-shadow: 0 8px 26px rgba(218, 165, 33, 0.48) !important;
 }
 
 .auth-glass-card .form-divider {
@@ -3478,7 +3481,7 @@ body.has-dashboard-video .badge-completed {
   gap: 9px;
   padding: 4px 14px 4px 4px;
   border-radius: 999px;
-  background: #E0AE4B;
+  background: #DAA521;
   color: #0B0F17;
   font-size: 0.78rem;
   font-weight: 600;
@@ -3499,7 +3502,7 @@ body.has-dashboard-video .badge-completed {
 
 .wa-slide-btn:hover {
   transform: translateY(-1px);
-  background: #ebc066;
+  background: #E5B53B;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 
@@ -6935,8 +6938,8 @@ body.is-auth-page .auth-page-shell,
   width: 176px;
   height: 44px;
   border-radius: 9999px;
-  background: #E0AE4B;
-  box-shadow: 0 6px 18px rgba(224, 174, 75, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28);
+  background: #DAA521;
+  box-shadow: 0 6px 18px rgba(218, 165, 33, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28);
   display: inline-flex;
   align-items: center;
   justify-content: center;
