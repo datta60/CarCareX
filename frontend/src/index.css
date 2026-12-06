@@ -7410,15 +7410,17 @@ body.is-auth-page .auth-page-shell,
 }
 
 .landing-welcome-glass {
-  padding: 18px 20px !important;
+  padding: 20px 22px !important;
   border-color: rgba(224, 174, 75, 0.42) !important;
-  max-width: 380px;
+  max-width: 410px;
   width: 100%;
   margin-left: 0;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .landing-welcome-badges-col {
@@ -7584,36 +7586,41 @@ body.is-auth-page .auth-page-shell,
 }
 
 .landing-welcome-title {
-  margin: 0 0 10px;
-  font-size: 1.55rem;
+  margin: 0 0 8px;
+  font-size: clamp(1.22rem, 1.7vw, 1.35rem);
+  line-height: 1.25;
   font-weight: 800;
   color: #ffffff;
+  overflow-wrap: break-word;
 }
 
 .landing-welcome-desc {
-  margin: 0 0 16px;
-  font-size: 0.9rem;
-  line-height: 1.55;
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  line-height: 1.5;
   color: #cbd5e1;
+  overflow-wrap: break-word;
 }
 
 .landing-welcome-meta {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 12px 14px;
+  padding: 11px 13px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 18px;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 16px;
 }
 
 .landing-welcome-meta-item {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 0.82rem;
+  font-size: 0.79rem;
   color: #e2e8f0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .landing-welcome-meta-item i {
