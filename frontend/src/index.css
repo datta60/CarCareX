@@ -7652,7 +7652,7 @@ body.is-auth-page .auth-page-shell,
 .landing-brands-section {
   margin-top: 18px;
   padding: 26px 0 28px;
-  background: rgba(4, 6, 12, 0.72);
+  background: rgba(6, 10, 18, 0.36);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -7737,11 +7737,11 @@ body.is-auth-page .auth-page-shell,
 /* Generic Sections */
 .landing-section {
   padding: 54px 0;
-  background: rgba(3, 5, 10, 0.62);
+  background: rgba(5, 8, 15, 0.30);
 }
 
 .landing-section-alt {
-  background: rgba(4, 6, 12, 0.84);
+  background: rgba(6, 10, 18, 0.42);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-top: 1px solid rgba(255, 255, 255, 0.06);
