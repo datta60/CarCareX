@@ -1,4 +1,4 @@
-// CarCareX Bangladesh Vehicle Catalogue
+// Speed Auto Care Bangladesh Vehicle Catalogue
 // Comprehensive list of popular makes and models driven in Bangladesh
 
 const VEHICLE_CATEGORIES = [

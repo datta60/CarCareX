@@ -87,7 +87,7 @@ const invoiceRoutes = require('./routes/invoiceRoutes');
 app.get(['/', '/api/health'], (req, res) => {
   res.json({
     status: 'ok',
-    message: 'CarCareX API is running successfully',
+    message: 'Speed Auto Care API is running successfully',
     timestamp: new Date().toISOString()
   });
 });
@@ -108,7 +108,7 @@ const PORT = process.env.PORT || 5000;
 let server;
 if (process.env.NODE_ENV !== 'test') {
   server = app.listen(PORT, () => {
-    console.log(`CarCareX server running on port ${PORT}`);
+    console.log(`Speed Auto Care server running on port ${PORT}`);
   });
 }
 

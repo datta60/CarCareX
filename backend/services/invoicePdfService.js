@@ -152,7 +152,7 @@ function generateInvoicePdfBuffer(invoice) {
         bufferPages: true,
         info: {
           Title: `Service Invoice ${invoice.invoiceNumber}`,
-          Author: invoice.workshopName || 'CarCareX Partner Workshop',
+          Author: invoice.workshopName || 'Speed Auto Care Partner Workshop',
           Subject: `Service Invoice for Booking #${invoice.bookingRef}`,
         },
       });

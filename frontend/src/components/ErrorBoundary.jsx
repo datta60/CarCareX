@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * CarCareX Production ErrorBoundary
+ * Speed Auto Care Production ErrorBoundary
  * Catches JavaScript errors anywhere in child component tree,
  * logs error info, and displays a luxury recovery UI instead of a blank screen.
  */
@@ -17,7 +17,7 @@ export class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     this.setState({ errorInfo });
-    console.error('CarCareX Uncaught Component Error:', error, errorInfo);
+    console.error('Speed Auto Care Uncaught Component Error:', error, errorInfo);
   }
 
   handleReload = () => {
