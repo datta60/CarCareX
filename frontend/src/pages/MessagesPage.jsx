@@ -4,6 +4,21 @@ import API from '../api/client';
 
 export const MessagesPage = ({ showToast }) => {
   const { user, unreadCount, refreshUnread } = useAuth();
+  const [chatTheme, setChatTheme] = useState(() => {
+    try {
+      return localStorage.getItem('carcarex_chat_theme') === 'day' ? 'day' : 'night';
+    } catch (_) {
+      return 'night';
+    }
+  });
+  const isNight = chatTheme === 'night';
+  const toggleChatTheme = () => {
+    const next = isNight ? 'day' : 'night';
+    setChatTheme(next);
+    try {
+      localStorage.setItem('carcarex_chat_theme', next);
+    } catch (_) {}
+  };
   const [messages, setMessages] = useState(() => API.getCached('messages_active') || []);
   const [inputText, setInputText] = useState('');
   const [sending, setSending] = useState(false);
@@ -153,239 +168,312 @@ export const MessagesPage = ({ showToast }) => {
   };
 
   return (
-    <div className="container" style={{ paddingTop: '24px', paddingBottom: '48px' }}>
-      <div className="dashboard-header" style={{ marginBottom: '18px' }}>
-        <h1 style={{ color: '#FFFFFF' }}>
-          Service Support <span style={{ color: '#E0AE4B' }}>Direct Workshop Chat</span>
-        </h1>
-      </div>
-
-      <div
-        className="glass-card"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '280px 1fr',
-          minHeight: '600px',
-          padding: 0,
-          overflow: 'hidden',
-          background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%)',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-          border: '0.5px solid rgba(224, 174, 75, 0.42)',
-          boxShadow: '0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
-          borderRadius: '16px',
-        }}
-      >
-        {/* Left Sidebar */}
+    <div
+      style={{
+        minHeight: 'calc(100vh - 72px)',
+        background: isNight
+          ? 'radial-gradient(circle at 50% 0%, rgba(224, 174, 75, 0.08) 0%, transparent 55%), linear-gradient(180deg, #090d16 0%, #060911 100%)'
+          : 'linear-gradient(180deg, #F8FAFC 0%, #EEF2F6 100%)',
+        transition: 'background 0.25s ease',
+      }}
+    >
+      <div className="container" style={{ paddingTop: '24px', paddingBottom: '48px' }}>
         <div
+          className="dashboard-header"
           style={{
-            borderRight: '1px solid rgba(255, 255, 255, 0.1)',
-            background: 'rgba(255, 255, 255, 0.02)',
-            padding: '16px',
+            marginBottom: '18px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
           }}
         >
-          <h3 style={{ fontSize: '0.78rem', color: '#9CA3AF', marginBottom: '14px', letterSpacing: '0.06em', fontWeight: 700 }}>
-            {isTech ? 'CUSTOMER CONVERSATIONS' : 'ACTIVE CONVERSATIONS'}
-          </h3>
-
-          {isTech ? (
-            // Technician sees list of owner threads with individual unread badges
-            threads.length === 0 ? (
-              <p style={{ fontSize: '0.82rem', color: '#9CA3AF' }}>No customer messages yet.</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {threads.map(t => {
-                  const isActive = selectedOwnerId === t.ownerId;
-                  return (
-                    <div
-                      key={t.ownerId}
-                      onClick={() => setSelectedOwnerId(t.ownerId)}
-                      style={{
-                        padding: '12px',
-                        borderRadius: '10px',
-                        cursor: 'pointer',
-                        background: isActive ? 'rgba(224, 174, 75, 0.12)' : 'rgba(255, 255, 255, 0.02)',
-                        border: isActive ? '1px solid rgba(224, 174, 75, 0.45)' : '1px solid rgba(255, 255, 255, 0.06)',
-                        transition: 'var(--transition-fast)',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <i className="fa-solid fa-circle" style={{ fontSize: '0.5rem', color: '#22C55E' }}></i>
-                          <strong style={{ fontSize: '0.88rem', color: isActive ? '#FFFFFF' : '#E5E7EB' }}>{t.ownerName}</strong>
-                        </div>
-                        {t.unreadCount > 0 && (
-                          <span className="nav-unread-badge" style={{ margin: 0, fontSize: '0.62rem', height: '16px', minWidth: '16px' }}>
-                            {t.unreadCount}
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ fontSize: '0.74rem', color: isActive ? '#D1D5DB' : '#9CA3AF', marginTop: '4px', marginLeft: '16px' }}>
-                        {t.lastMessage?.text?.slice(0, 36)}{t.lastMessage?.text?.length > 36 ? '…' : ''}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )
-          ) : (
-            // Owner sees single CarCareX Central Workshop entry
-            <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(224, 174, 75, 0.12)', border: '1px solid rgba(224, 174, 75, 0.45)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <i className="fa-solid fa-circle" style={{ fontSize: '0.5rem', color: '#22C55E' }}></i>
-                  <strong style={{ fontSize: '0.88rem', color: '#FFFFFF' }}>Speed Auto Care Workshop</strong>
-                </div>
-                {unreadCount > 0 && (
-                  <span className="nav-unread-badge" style={{ margin: 0, fontSize: '0.62rem', height: '16px', minWidth: '16px' }}>
-                    {unreadCount}
-                  </span>
-                )}
-              </div>
-              <div style={{ fontSize: '0.73rem', color: '#D1D5DB', marginTop: '4px', marginLeft: '16px' }}>
-                Official Service &amp; Support
-              </div>
-            </div>
-          )}
+          <h1 style={{ color: isNight ? '#FFFFFF' : '#0F172A', margin: 0 }}>
+            Service Support <span style={{ color: isNight ? '#E0AE4B' : '#B45309' }}>Direct Workshop Chat</span>
+          </h1>
         </div>
 
-        {/* Chat Area */}
-        <div style={{ display: 'flex', flexDirection: 'column', height: '600px' }}>
-          {/* Chat Header */}
+        <div
+          className="glass-card"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '280px 1fr',
+            minHeight: '600px',
+            padding: 0,
+            overflow: 'hidden',
+            background: isNight
+              ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(12, 16, 26, 0.86) 45%, rgba(8, 11, 18, 0.95) 100%)'
+              : '#FFFFFF',
+            backdropFilter: isNight ? 'blur(14px)' : 'none',
+            WebkitBackdropFilter: isNight ? 'blur(14px)' : 'none',
+            border: isNight
+              ? '1px solid rgba(224, 174, 75, 0.52)'
+              : '1px solid rgba(217, 164, 65, 0.55)',
+            boxShadow: isNight
+              ? '0 18px 42px rgba(0, 0, 0, 0.68), 0 0 22px rgba(224, 174, 75, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.14)'
+              : '0 16px 38px rgba(15, 23, 42, 0.10)',
+            borderRadius: '16px',
+            transition: 'background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease',
+          }}
+        >
+          {/* Left Sidebar */}
           <div
             style={{
-              padding: '14px 24px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              background: 'rgba(11, 15, 23, 0.72)',
+              borderRight: isNight ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #E2E8F0',
+              background: isNight ? 'rgba(255, 255, 255, 0.02)' : '#F8FAFC',
+              padding: '16px',
+              transition: 'background 0.25s ease, border-color 0.25s ease',
             }}
           >
-            <div
-              style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '50%',
-                background: 'rgba(224, 174, 75, 0.14)',
-                border: '1px solid rgba(224, 174, 75, 0.35)',
-                color: '#E0AE4B',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '1.1rem',
-              }}
-            >
-              <i className="fa-solid fa-headset"></i>
-            </div>
-            <div>
-              <div style={{ fontWeight: 700, color: '#FFFFFF' }}>
-                {isTech
-                  ? (threads.find(t => t.ownerId === selectedOwnerId)?.ownerName || 'Customer Support Thread')
-                  : 'Speed Auto Care Workshop'}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: '#9CA3AF' }}>
-                {isTech ? 'Vehicle Owner' : 'Official Support'}
-              </div>
-            </div>
-          </div>
+            <h3 style={{ fontSize: '0.78rem', color: isNight ? '#9CA3AF' : '#64748B', marginBottom: '14px', letterSpacing: '0.06em', fontWeight: 700 }}>
+              {isTech ? 'CUSTOMER CONVERSATIONS' : 'ACTIVE CONVERSATIONS'}
+            </h3>
 
-          {/* Messages Feed */}
-          <div
-            style={{
-              flex: 1,
-              padding: '20px 24px',
-              overflowY: 'auto',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '14px',
-              background: 'rgba(7, 11, 20, 0.45)',
-            }}
-          >
-            {messages.length === 0 && (
-              <div style={{ textAlign: 'center', color: '#9CA3AF', marginTop: '40px' }}>
-                <i className="fa-regular fa-comments" style={{ fontSize: '2rem', marginBottom: '12px', color: '#E0AE4B', display: 'block' }}></i>
-                <p style={{ fontSize: '0.88rem' }}>
-                  {isTech && !selectedOwnerId
-                    ? 'Select a customer thread to view messages.'
-                    : 'Send a message to start the conversation.'}
-                </p>
+            {isTech ? (
+              // Technician sees list of owner threads with individual unread badges
+              threads.length === 0 ? (
+                <p style={{ fontSize: '0.82rem', color: isNight ? '#9CA3AF' : '#64748B' }}>No customer messages yet.</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {threads.map(t => {
+                    const isActive = selectedOwnerId === t.ownerId;
+                    return (
+                      <div
+                        key={t.ownerId}
+                        onClick={() => setSelectedOwnerId(t.ownerId)}
+                        style={{
+                          padding: '12px',
+                          borderRadius: '10px',
+                          cursor: 'pointer',
+                          background: isActive
+                            ? (isNight ? 'rgba(224, 174, 75, 0.14)' : 'rgba(224, 174, 75, 0.18)')
+                            : (isNight ? 'rgba(255, 255, 255, 0.02)' : '#FFFFFF'),
+                          border: isActive
+                            ? '1px solid rgba(224, 174, 75, 0.52)'
+                            : (isNight ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid #E2E8F0'),
+                          transition: 'var(--transition-fast)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <i className="fa-solid fa-circle" style={{ fontSize: '0.5rem', color: '#22C55E' }}></i>
+                            <strong style={{ fontSize: '0.88rem', color: isNight ? (isActive ? '#FFFFFF' : '#E5E7EB') : '#0F172A' }}>{t.ownerName}</strong>
+                          </div>
+                          {t.unreadCount > 0 && (
+                            <span className="nav-unread-badge" style={{ margin: 0, fontSize: '0.62rem', height: '16px', minWidth: '16px' }}>
+                              {t.unreadCount}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: '0.74rem', color: isNight ? (isActive ? '#D1D5DB' : '#9CA3AF') : '#475569', marginTop: '4px', marginLeft: '16px' }}>
+                          {t.lastMessage?.text?.slice(0, 36)}{t.lastMessage?.text?.length > 36 ? '…' : ''}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )
+            ) : (
+              // Owner sees single CarCareX Central Workshop entry
+              <div
+                style={{
+                  padding: '12px',
+                  borderRadius: '10px',
+                  background: isNight ? 'rgba(224, 174, 75, 0.14)' : 'rgba(224, 174, 75, 0.18)',
+                  border: '1px solid rgba(224, 174, 75, 0.52)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <i className="fa-solid fa-circle" style={{ fontSize: '0.5rem', color: '#22C55E' }}></i>
+                    <strong style={{ fontSize: '0.88rem', color: isNight ? '#FFFFFF' : '#0F172A' }}>Speed Auto Care Workshop</strong>
+                  </div>
+                  {unreadCount > 0 && (
+                    <span className="nav-unread-badge" style={{ margin: 0, fontSize: '0.62rem', height: '16px', minWidth: '16px' }}>
+                      {unreadCount}
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontSize: '0.73rem', color: isNight ? '#D1D5DB' : '#475569', marginTop: '4px', marginLeft: '16px' }}>
+                  Official Service &amp; Support
+                </div>
               </div>
             )}
-
-            {messages.map((m) => {
-              const mine = isMyMessage(m);
-              const displayName = mine ? 'You' : (m.senderName || m.senderId?.name || 'Support');
-              const roleLabel = m.senderRole === 'center' ? 'Technician' : m.senderRole === 'admin' ? 'System Admin' : 'Owner';
-              return (
-                <div
-                  key={m._id}
-                  style={{
-                    alignSelf: mine ? 'flex-end' : 'flex-start',
-                    maxWidth: '75%',
-                  }}
-                >
-                  {!mine && (
-                    <div style={{ fontSize: '0.7rem', fontWeight: 600, color: '#E0AE4B', marginBottom: '3px', marginLeft: '2px' }}>
-                      {displayName} · {roleLabel}
-                    </div>
-                  )}
-                  <div
-                    style={{
-                      background: mine ? 'rgba(224, 174, 75, 0.18)' : 'rgba(255, 255, 255, 0.07)',
-                      border: mine ? '1px solid rgba(224, 174, 75, 0.35)' : '1px solid rgba(255, 255, 255, 0.1)',
-                      color: mine ? '#FFFFFF' : '#F3F4F6',
-                      padding: '11px 15px',
-                      borderRadius: mine
-                        ? '14px 14px 4px 14px'
-                        : '4px 14px 14px 14px',
-                    }}
-                  >
-                    <div style={{ fontSize: '0.88rem', lineHeight: 1.5 }}>{m.text}</div>
-                    <div style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.55)', textAlign: 'right', marginTop: '5px' }}>
-                      {formatTime(m.createdAt)}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-            <div ref={messagesEndRef} />
           </div>
 
-          {/* Input */}
-          <form
-            onSubmit={handleSend}
-            style={{
-              padding: '14px 24px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-              display: 'flex',
-              gap: '12px',
-              background: 'rgba(11, 15, 23, 0.72)',
-            }}
-          >
-            <input
-              type="text"
-              className="form-control"
-              placeholder={isTech && !selectedOwnerId ? 'Select a customer first...' : 'Type your message...'}
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              disabled={sending || (isTech && !selectedOwnerId)}
+          {/* Chat Area */}
+          <div style={{ display: 'flex', flexDirection: 'column', height: '600px' }}>
+            {/* Chat Header */}
+            <div
+              style={{
+                padding: '14px 24px',
+                borderBottom: isNight ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #E2E8F0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                background: isNight ? 'rgba(11, 15, 23, 0.72)' : '#FFFFFF',
+                transition: 'background 0.25s ease, border-color 0.25s ease',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '50%',
+                    background: isNight ? 'rgba(224, 174, 75, 0.14)' : 'rgba(224, 174, 75, 0.18)',
+                    border: '1px solid rgba(224, 174, 75, 0.45)',
+                    color: isNight ? '#E0AE4B' : '#B45309',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '1.1rem',
+                  }}
+                >
+                  <i className="fa-solid fa-headset"></i>
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, color: isNight ? '#FFFFFF' : '#0F172A' }}>
+                    {isTech
+                      ? (threads.find(t => t.ownerId === selectedOwnerId)?.ownerName || 'Customer Support Thread')
+                      : 'Speed Auto Care Workshop'}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: isNight ? '#9CA3AF' : '#64748B' }}>
+                    {isTech ? 'Vehicle Owner' : 'Official Support'}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleChatTheme}
+                aria-label={`Switch to ${isNight ? 'Day' : 'Night'} mode`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  padding: '6px 13px',
+                  borderRadius: '999px',
+                  cursor: 'pointer',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  border: isNight ? '1px solid rgba(224, 174, 75, 0.45)' : '1px solid rgba(180, 83, 9, 0.35)',
+                  background: isNight ? 'rgba(255, 255, 255, 0.06)' : '#F8FAFC',
+                  color: isNight ? '#E0AE4B' : '#0F172A',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <i className={`fa-solid ${isNight ? 'fa-sun' : 'fa-moon'}`} style={{ color: isNight ? '#E0AE4B' : '#B45309' }}></i>
+                <span>{isNight ? 'Day' : 'Night'}</span>
+              </button>
+            </div>
+
+            {/* Messages Feed */}
+            <div
               style={{
                 flex: 1,
-                background: 'rgba(255, 255, 255, 0.05)',
-                color: '#FFFFFF',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                padding: '20px 24px',
+                overflowY: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+                background: isNight ? 'rgba(7, 11, 20, 0.45)' : '#F1F5F9',
+                transition: 'background 0.25s ease',
               }}
-            />
-            <button
-              type="submit"
-              className="btn btn-primary"
-              style={{ padding: '0 24px', background: '#B57F00', color: '#0B0F17' }}
-              disabled={sending || (isTech && !selectedOwnerId)}
             >
-              <i className="fa-solid fa-paper-plane" style={{ color: '#0B0F17' }}></i>
-            </button>
-          </form>
+              {messages.length === 0 && (
+                <div style={{ textAlign: 'center', color: isNight ? '#9CA3AF' : '#64748B', marginTop: '40px' }}>
+                  <i className="fa-regular fa-comments" style={{ fontSize: '2rem', marginBottom: '12px', color: isNight ? '#E0AE4B' : '#B45309', display: 'block' }}></i>
+                  <p style={{ fontSize: '0.88rem' }}>
+                    {isTech && !selectedOwnerId
+                      ? 'Select a customer thread to view messages.'
+                      : 'Send a message to start the conversation.'}
+                  </p>
+                </div>
+              )}
+
+              {messages.map((m) => {
+                const mine = isMyMessage(m);
+                const displayName = mine ? 'You' : (m.senderName || m.senderId?.name || 'Support');
+                const roleLabel = m.senderRole === 'center' ? 'Technician' : m.senderRole === 'admin' ? 'System Admin' : 'Owner';
+                return (
+                  <div
+                    key={m._id}
+                    style={{
+                      alignSelf: mine ? 'flex-end' : 'flex-start',
+                      maxWidth: '75%',
+                    }}
+                  >
+                    {!mine && (
+                      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: isNight ? '#E0AE4B' : '#B45309', marginBottom: '3px', marginLeft: '2px' }}>
+                        {displayName} · {roleLabel}
+                      </div>
+                    )}
+                    <div
+                      style={{
+                        background: mine
+                          ? (isNight ? 'rgba(224, 174, 75, 0.18)' : 'rgba(224, 174, 75, 0.22)')
+                          : (isNight ? 'rgba(255, 255, 255, 0.07)' : '#FFFFFF'),
+                        border: mine
+                          ? (isNight ? '1px solid rgba(224, 174, 75, 0.35)' : '1px solid rgba(180, 83, 9, 0.35)')
+                          : (isNight ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #CBD5E1'),
+                        color: isNight ? (mine ? '#FFFFFF' : '#F3F4F6') : '#0F172A',
+                        padding: '11px 15px',
+                        borderRadius: mine
+                          ? '14px 14px 4px 14px'
+                          : '4px 14px 14px 14px',
+                        boxShadow: isNight ? 'none' : '0 2px 6px rgba(15, 23, 42, 0.05)',
+                      }}
+                    >
+                      <div style={{ fontSize: '0.88rem', lineHeight: 1.5 }}>{m.text}</div>
+                      <div style={{ fontSize: '0.65rem', color: isNight ? 'rgba(255, 255, 255, 0.55)' : '#64748B', textAlign: 'right', marginTop: '5px' }}>
+                        {formatTime(m.createdAt)}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Input */}
+            <form
+              onSubmit={handleSend}
+              style={{
+                padding: '14px 24px',
+                borderTop: isNight ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid #E2E8F0',
+                display: 'flex',
+                gap: '12px',
+                background: isNight ? 'rgba(11, 15, 23, 0.72)' : '#FFFFFF',
+                transition: 'background 0.25s ease, border-color 0.25s ease',
+              }}
+            >
+              <input
+                type="text"
+                className="form-control"
+                placeholder={isTech && !selectedOwnerId ? 'Select a customer first...' : 'Type your message...'}
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                disabled={sending || (isTech && !selectedOwnerId)}
+                style={{
+                  flex: 1,
+                  background: isNight ? 'rgba(255, 255, 255, 0.05)' : '#F8FAFC',
+                  color: isNight ? '#FFFFFF' : '#0F172A',
+                  border: isNight ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #CBD5E1',
+                }}
+              />
+              <button
+                type="submit"
+                className="btn btn-primary"
+                style={{ padding: '0 24px', background: '#B57F00', color: '#0B0F17' }}
+                disabled={sending || (isTech && !selectedOwnerId)}
+              >
+                <i className="fa-solid fa-paper-plane" style={{ color: '#0B0F17' }}></i>
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </div>
