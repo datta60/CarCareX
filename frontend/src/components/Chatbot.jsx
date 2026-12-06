@@ -4,6 +4,21 @@ import { useAuth } from '../context/AuthContext';
 
 // Normalize text: lowercase, remove punctuation, collapse whitespace
 const normalize = (raw) => {
+  const renderFormattedText = (text) => {
+    if (!text) return null;
+    const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+    return parts.map((part, idx) => {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return (
+          <strong key={idx} style={{ color: '#FFFFFF', fontWeight: 600 }}>
+            {part.slice(2, -2)}
+          </strong>
+        );
+      }
+      return part;
+    });
+  };
+
   return (raw || '')
     .toLowerCase()
     .trim()
@@ -56,7 +71,22 @@ What would you like to know today?`,
   useEffect(() => {
     const onToggle = () => setIsOpen((prev) => !prev);
     window.addEventListener('carcarex-toggle-chatbot', onToggle);
-    return () => window.removeEventListener('carcarex-toggle-chatbot', onToggle);
+    const renderFormattedText = (text) => {
+    if (!text) return null;
+    const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+    return parts.map((part, idx) => {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return (
+          <strong key={idx} style={{ color: '#FFFFFF', fontWeight: 600 }}>
+            {part.slice(2, -2)}
+          </strong>
+        );
+      }
+      return part;
+    });
+  };
+
+  return () => window.removeEventListener('carcarex-toggle-chatbot', onToggle);
   }, []);
 
   const getResponse = (raw) => {
@@ -339,6 +369,21 @@ You can type **"Speed Auto Care features"**, **"book service"**, or ask about an
     }, 400);
   };
 
+  const renderFormattedText = (text) => {
+    if (!text) return null;
+    const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+    return parts.map((part, idx) => {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return (
+          <strong key={idx} style={{ color: '#FFFFFF', fontWeight: 600 }}>
+            {part.slice(2, -2)}
+          </strong>
+        );
+      }
+      return part;
+    });
+  };
+
   return (
     <div id="chatbot-container" className={isAuthPage ? 'auth-mode' : ''}>
       <div className="chatbot-fab-dock">
@@ -381,10 +426,10 @@ You can type **"Speed Auto Care features"**, **"book service"**, or ask about an
         <div className="chatbot-header">
           <div className="chatbot-header-title" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <Logo size="xs" theme="dark" />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', borderLeft: '1px solid rgba(217, 164, 65, 0.25)', paddingLeft: '10px' }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#F5F7FA', lineHeight: 1.1 }}>Assistant</span>
-              <span style={{ fontSize: '0.68rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: '4px', lineHeight: 1 }}>
-                <i className="fa-solid fa-circle" style={{ fontSize: '0.45rem' }}></i> Live
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', borderLeft: '0.5px solid rgba(255, 255, 255, 0.14)', paddingLeft: '10px' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#FFFFFF', lineHeight: 1.1 }}>Assistant</span>
+              <span style={{ fontSize: '0.68rem', color: '#22C55E', display: 'flex', alignItems: 'center', gap: '4px', lineHeight: 1 }}>
+                <i className="fa-solid fa-circle" style={{ fontSize: '0.45rem', color: '#22C55E' }}></i> Live
               </span>
             </div>
           </div>
@@ -397,7 +442,7 @@ You can type **"Speed Auto Care features"**, **"book service"**, or ask about an
           {messages.map((m) => (
             <div key={m.id}>
               <div className={`chatbot-msg ${m.sender}`} style={{ whiteSpace: 'pre-line' }}>
-                {m.text}
+                {renderFormattedText(m.text)}
               </div>
               {m.action && onNavigate && (
                 <div style={{ textAlign: m.sender === 'assistant' ? 'left' : 'right', margin: '-4px 0 8px 0' }}>

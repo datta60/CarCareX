@@ -5,19 +5,21 @@ import Modal from '../components/Modal';
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
 const FROSTED_MAIN_CARD = {
-  background: 'rgba(11, 15, 23, 0.60)',
-  backdropFilter: 'blur(12px)',
-  WebkitBackdropFilter: 'blur(12px)',
-  border: '1px solid rgba(255, 255, 255, 0.10)',
+  background: 'rgba(13, 18, 28, 0.82)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  border: '1px solid rgba(224, 174, 75, 0.65)',
+  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
   borderRadius: '14px',
   color: '#F8FAFC',
 };
 
 const FROSTED_SUB_CARD = {
-  background: 'rgba(255, 255, 255, 0.03)',
-  backdropFilter: 'blur(6px)',
-  WebkitBackdropFilter: 'blur(6px)',
-  border: '1px solid rgba(255, 255, 255, 0.10)',
+  background: 'rgba(255, 255, 255, 0.035)',
+  backdropFilter: 'none',
+  WebkitBackdropFilter: 'none',
+  border: '0.5px solid rgba(255, 255, 255, 0.14)',
+  boxShadow: 'none',
   borderRadius: '12px',
   color: '#F8FAFC',
 };

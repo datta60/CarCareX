@@ -177,10 +177,11 @@ const PARTS_CATALOGUE = [
 ];
 
 const darkCardStyle = {
-  background: 'rgba(11, 15, 23, 0.60)',
-  backdropFilter: 'blur(12px)',
-  WebkitBackdropFilter: 'blur(12px)',
-  border: '1px solid rgba(255, 255, 255, 0.10)',
+  background: 'rgba(13, 18, 28, 0.82)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  border: '1px solid rgba(224, 174, 75, 0.65)',
+  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
   borderRadius: '16px',
   color: '#FFFFFF',
 };
@@ -328,8 +329,8 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#F2B84B', fontWeight: 700, marginBottom: '6px' }}>
               <i className="fa-solid fa-gears"></i> {t('Notunbazar Workshop Inventory', 'নতুনবাজার ওয়ার্কশপ ইনভেন্টরি')}
             </div>
-            <h1 style={{ margin: 0, color: '#F8FAFC' }}>
-              {t('Genuine &', 'জেনুইন ও')} <span style={{ color: '#F2B84B' }}>{t('Reconditioned Parts', 'রিকন্ডিশন্ড পার্টস')}</span>
+            <h1 style={{ margin: 0, color: '#FFFFFF' }}>
+              {t('Genuine &', 'জেনুইন ও')} <span style={{ color: '#E0AE4B' }}>{t('Reconditioned Parts', 'রিকন্ডিশন্ড পার্টস')}</span>
             </h1>
             <p style={{ color: '#CBD5E1', fontSize: '0.9rem', marginTop: '6px', maxWidth: '640px', marginBottom: 0 }}>
               {t(
@@ -348,19 +349,20 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
               <i className="fa-solid fa-tags"></i> {t('Services & Pricing', 'সার্ভিস ও মূল্য')}
             </button>
             <button className="btn btn-secondary" onClick={() => onNavigate('/')}>
-              <i className="fa-solid fa-gauge-high"></i> {t('Dashboard', 'ড্যাশবোর্ড')}
+              <i className={`fa-solid ${user ? 'fa-gauge-high' : 'fa-house'}`}></i>{' '}
+              {user ? t('Dashboard', 'ড্যাশবোর্ড') : t('Home', 'হোম')}
             </button>
           </div>
         </div>
       </div>
 
       {/* Notice Banner */}
-      <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '20px', padding: '14px 18px', borderColor: 'rgba(217, 164, 65, 0.45)' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.86rem', color: '#E2E8F0', lineHeight: 1.55 }}>
-          <i className="fa-solid fa-circle-info" style={{ color: '#F2B84B', marginTop: '3px' }}></i>
+      <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '20px', padding: '14px 18px' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.86rem', color: '#E5E7EB', lineHeight: 1.55 }}>
+          <i className="fa-solid fa-circle-info" style={{ color: '#E0AE4B', marginTop: '3px' }}></i>
           <div>
             Our full catalogue is maintained in-shop — call{' '}
-            <a href="tel:+8801316992803" style={{ color: '#F2B84B', fontWeight: 700, textDecoration: 'none' }}>+880 1316-992803</a>{' '}
+            <a href="tel:+8801316992803" style={{ color: '#E0AE4B', fontWeight: 700, textDecoration: 'none' }}>+880 1316-992803</a>{' '}
             or message us on{' '}
             <a href="https://wa.me/8801316992803" target="_blank" rel="noreferrer" style={{ color: '#4ade80', fontWeight: 700, textDecoration: 'none' }}>WhatsApp</a>{' '}
             with your vehicle and the part you need, and we&apos;ll confirm availability and price the same day.
@@ -378,17 +380,17 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
             placeholder={t('Search parts (e.g. Hybrid Battery, Brake Booster, Inverter)...', 'পার্টস খুঁজুন (যেমন: Hybrid Battery, Brake Booster)...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ paddingLeft: '36px', background: 'rgba(30, 41, 59, 0.85)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.14)' }}
+            style={{ paddingLeft: '36px', background: 'rgba(255, 255, 255, 0.035)', color: '#FFFFFF', border: '0.5px solid rgba(255, 255, 255, 0.14)' }}
           />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Sort:</span>
+          <span style={{ fontSize: '0.8rem', color: '#9CA3AF' }}>Sort:</span>
           <select
             aria-label="Sort"
             className="form-control"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            style={{ width: 'auto', minWidth: '150px', background: 'rgba(30, 41, 59, 0.85)', color: '#F8FAFC', border: '1px solid rgba(255,255,255,0.14)' }}
+            style={{ width: 'auto', minWidth: '150px', colorScheme: 'dark', background: '#0F172A', color: '#F3F4F6', border: '0.5px solid rgba(255, 255, 255, 0.16)' }}
           >
             <option value="category">Category</option>
             <option value="requested">Most requested</option>
@@ -422,21 +424,21 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = '/posters/parts-card-1.jpg';
                   }}
-                  style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                 />
                 <span className="parts-condition-badge" style={{ position: 'absolute', top: '10px', left: '10px' }}>
                   {part.condition}
                 </span>
               </div>
               <div style={{ padding: '18px' }}>
-                <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F2B84B', fontWeight: 700, marginBottom: '4px' }}>
+                <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#E0AE4B', fontWeight: 700, marginBottom: '4px' }}>
                   {part.category}
                 </div>
-                <h3 style={{ margin: '0 0 8px', fontSize: '1.08rem', color: '#F8FAFC' }}>
+                <h3 style={{ margin: '0 0 8px', fontSize: '1.08rem', color: '#FFFFFF' }}>
                   {lang === 'bn' && part.titleBn ? part.titleBn : part.title}
                 </h3>
                 {part.priceDisplay && (
-                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#FACC15', marginBottom: '6px' }}>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#E0AE4B', marginBottom: '6px' }}>
                     {String(part.priceDisplay).replace(/৳\s*/g, 'Tk ')}
                   </div>
                 )}

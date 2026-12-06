@@ -36,18 +36,20 @@ const WORKSHOP_VIDEOS = [
 ];
 
 const cardStyle = {
-  background: 'rgba(11, 15, 23, 0.60)',
-  backdropFilter: 'blur(12px)',
-  WebkitBackdropFilter: 'blur(12px)',
-  border: '1px solid rgba(255, 255, 255, 0.10)',
+  background: 'rgba(13, 18, 28, 0.82)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  border: '1px solid rgba(224, 174, 75, 0.65)',
+  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
   borderRadius: '16px',
 };
 
 const subCardStyle = {
-  background: 'rgba(255, 255, 255, 0.03)',
-  backdropFilter: 'blur(6px)',
-  WebkitBackdropFilter: 'blur(6px)',
-  border: '1px solid rgba(255, 255, 255, 0.10)',
+  background: 'rgba(255, 255, 255, 0.035)',
+  backdropFilter: 'none',
+  WebkitBackdropFilter: 'none',
+  border: '0.5px solid rgba(255, 255, 255, 0.14)',
+  boxShadow: 'none',
   borderRadius: '12px',
 };
 
@@ -141,7 +143,7 @@ export default function GalleryPage({ onNavigate }) {
                     src={photo.src}
                     alt={photo.caption}
                     loading="lazy"
-                    style={{ width: '100%', height: '190px', objectFit: 'cover', display: 'block' }}
+                    style={{ width: '100%', height: '190px', objectFit: 'cover', objectPosition: 'center 20%', display: 'block' }}
                   />
                   <div style={{ padding: '12px 14px', fontSize: '0.82rem', color: '#e2e8f0', lineHeight: 1.45 }}>
                     {photo.caption}
@@ -189,27 +191,52 @@ export default function GalleryPage({ onNavigate }) {
                       style={{
                         height: '195px',
                         position: 'relative',
-                        background: `linear-gradient(135deg, rgba(9,14,26,0.6), rgba(15,23,42,0.75)), url(https://img.youtube.com/vi/${video.id}/hqdefault.jpg) center/cover`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
+                        overflow: 'hidden',
+                        background: '#090e1a',
                         cursor: 'pointer',
                       }}
                     >
+                      <img
+                        src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
+                        }}
+                        alt={video.title}
+                        loading="lazy"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          transform: 'scale(1.12)',
+                          display: 'block',
+                        }}
+                      />
                       <div
                         style={{
-                          width: '54px',
-                          height: '54px',
-                          borderRadius: '50%',
-                          background: '#E0AE4B',
-                          color: '#0B0F17',
+                          position: 'absolute',
+                          inset: 0,
+                          background: 'rgba(9, 14, 26, 0.35)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          fontSize: '1.2rem',
                         }}
                       >
-                        <i className="fa-solid fa-play" style={{ marginLeft: '3px' }}></i>
+                        <div
+                          style={{
+                            width: '54px',
+                            height: '54px',
+                            borderRadius: '50%',
+                            background: '#E0AE4B',
+                            color: '#0B0F17',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '1.2rem',
+                          }}
+                        >
+                          <i className="fa-solid fa-play" style={{ marginLeft: '3px' }}></i>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -222,7 +249,7 @@ export default function GalleryPage({ onNavigate }) {
                       href={`https://www.youtube.com/watch?v=${video.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ fontSize: '0.8rem', color: '#E0AE4B', textDecoration: 'none', fontWeight: 700 }}
+                      style={{ fontSize: '0.8rem', color: '#E0AE4B', textDecoration: 'none', fontWeight: 700, marginTop: 'auto' }}
                     >
                       <i className="fa-brands fa-youtube" style={{ marginRight: '6px' }}></i>
                       Watch on YouTube

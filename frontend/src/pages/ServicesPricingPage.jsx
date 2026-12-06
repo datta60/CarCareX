@@ -53,10 +53,11 @@ const getServicePhoto = (svc) => {
 };
 
 const darkCardStyle = {
-  background: 'rgba(11, 15, 23, 0.60)',
-  backdropFilter: 'blur(12px)',
-  WebkitBackdropFilter: 'blur(12px)',
-  border: '1px solid rgba(255, 255, 255, 0.10)',
+  background: 'rgba(13, 18, 28, 0.82)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  border: '1px solid rgba(224, 174, 75, 0.65)',
+  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
   borderRadius: '16px',
   color: '#FFFFFF',
 };
@@ -269,7 +270,8 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
               <i className="fa-solid fa-gift"></i> {t('View Offers', 'অফার দেখুন')}
             </button>
             <button className="btn btn-secondary" onClick={() => onNavigate('/')}>
-              <i className="fa-solid fa-gauge-high"></i> {t('Back to Dashboard', 'ড্যাশবোর্ডে ফিরুন')}
+              <i className={`fa-solid ${user ? 'fa-gauge-high' : 'fa-house'}`}></i>{' '}
+              {user ? t('Back to Dashboard', 'ড্যাশবোর্ডে ফিরুন') : t('Back to Home', 'হোমে ফিরুন')}
             </button>
           </div>
         </div>
@@ -279,7 +281,7 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
       <div className="glass-card" style={{ ...darkCardStyle, marginBottom: '22px', padding: '16px 20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#F2B84B', fontWeight: 700 }}>
+            <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#E0AE4B', fontWeight: 700 }}>
               <i className="fa-solid fa-car-side" style={{ marginRight: '6px' }}></i> {t('Vehicle Pricing Tier', 'গাড়ির ধরন অনুযায়ী মূল্য')}
             </div>
             <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#E2E8F0', marginTop: '2px' }}>
@@ -317,7 +319,7 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
             placeholder={t('Search by service name, symptoms, or maintenance item (e.g. Hybrid, Car Wash, Brake, AC, Alignment)...', 'সার্ভিসের নাম বা সমস্যা লিখে খুঁজুন...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ paddingLeft: '42px', height: '46px', fontSize: '0.9rem', borderRadius: 'var(--radius-sm)', background: 'rgba(15, 23, 42, 0.90)', color: '#F8FAFC', border: '1px solid rgba(217, 164, 65, 0.35)' }}
+            style={{ paddingLeft: '42px', height: '46px', fontSize: '0.9rem', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.035)', color: '#FFFFFF', border: '0.5px solid rgba(255, 255, 255, 0.14)' }}
           />
           {searchQuery && (
             <button
@@ -329,7 +331,7 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '6px', scrollbarWidth: 'thin' }}>
+        <div className="dark-tabs-scroll" style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', scrollbarWidth: 'thin', scrollbarColor: 'rgba(224, 174, 75, 0.45) rgba(255, 255, 255, 0.06)' }}>
           <button
             type="button"
             className={`btn btn-sm ${activeCategoryId === 'all' ? 'btn-primary' : 'btn-secondary'}`}
@@ -418,7 +420,7 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
                       src={getServicePhoto(svc)}
                       alt={localizedServiceName}
                       loading="lazy"
-                      style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                     />
                     <span
                       className={`badge ${pricingBadgeClass}`}

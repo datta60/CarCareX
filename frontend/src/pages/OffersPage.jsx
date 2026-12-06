@@ -23,10 +23,11 @@ const OFFER_IMAGES = {
 };
 
 const darkCardStyle = {
-  background: 'rgba(11, 15, 23, 0.60)',
-  backdropFilter: 'blur(12px)',
-  WebkitBackdropFilter: 'blur(12px)',
-  border: '1px solid rgba(255, 255, 255, 0.10)',
+  background: 'rgba(13, 18, 28, 0.82)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  border: '1px solid rgba(224, 174, 75, 0.65)',
+  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
   borderRadius: '16px',
   color: '#FFFFFF',
 };
@@ -157,8 +158,8 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#F2B84B', fontWeight: 700, marginBottom: '6px' }}>
               <i className="fa-solid fa-gift"></i> {t('Special Workshop Packages', 'বিশেষ ওয়ার্কশপ প্যাকেজ')}
             </div>
-            <h1 style={{ margin: 0, color: '#F8FAFC' }}>
-              {t('Current', 'চলমান')} <span style={{ color: '#F2B84B' }}>{t('Offers & Packages', 'অফার ও প্যাকেজ')}</span>
+            <h1 style={{ margin: 0, color: '#FFFFFF' }}>
+              {t('Current', 'চলমান')} <span style={{ color: '#E0AE4B' }}>{t('Offers & Packages', 'অফার ও প্যাকেজ')}</span>
             </h1>
             <p style={{ color: '#CBD5E1', fontSize: '0.9rem', marginTop: '6px', maxWidth: '640px', marginBottom: 0 }}>
               {t(
@@ -177,7 +178,8 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
               <i className="fa-solid fa-tags"></i> {t('View All Services', 'সব সার্ভিস দেখুন')}
             </button>
             <button className="btn btn-secondary" onClick={() => onNavigate('/')}>
-              <i className="fa-solid fa-gauge-high"></i> {t('Dashboard', 'ড্যাশবোর্ড')}
+              <i className={`fa-solid ${user ? 'fa-gauge-high' : 'fa-house'}`}></i>{' '}
+              {user ? t('Dashboard', 'ড্যাশবোর্ড') : t('Home', 'হোম')}
             </button>
           </div>
         </div>
@@ -203,7 +205,7 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
                   src={offer.imageUrl || OFFER_IMAGES[offer.id] || `${BASE_IMG}/lifted_cars_pic_1.jpeg`}
                   alt={offer.title}
                   loading="lazy"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', display: 'block' }}
                 />
                 <span
                   className="badge badge-confirmed"
@@ -219,14 +221,14 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
                 <p style={{ margin: '0 0 10px', fontSize: '0.84rem', color: '#CBD5E1', lineHeight: 1.5 }}>
                   {lang === 'bn' && offer.subtitleBn ? offer.subtitleBn : offer.subtitle}
                 </p>
-                <div style={{ fontSize: '0.8rem', color: '#F2B84B', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.8rem', color: '#E0AE4B', fontWeight: 600 }}>
                   <i className="fa-solid fa-check-circle" style={{ marginRight: '6px' }}></i>
                   {offer.highlight}
                 </div>
               </div>
             </div>
 
-            <div style={{ padding: '0 18px 18px', display: 'flex', gap: '10px' }}>
+            <div style={{ padding: '0 18px 18px', marginTop: 'auto', display: 'flex', gap: '10px' }}>
               <button
                 type="button"
                 className="btn btn-primary btn-block"

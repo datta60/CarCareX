@@ -196,7 +196,7 @@ export const AdminDashboard = ({ showToast }) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `carcarex-users-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `speedautocare-users-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -408,17 +408,6 @@ export const AdminDashboard = ({ showToast }) => {
             </button>
             <button
               type="button"
-              className="admin-rail-btn"
-              onClick={() => {
-                setActiveSection('users');
-                document.getElementById('admin-analytics-section')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              <i className="fa-solid fa-chart-line"></i>
-              <span>Reports &amp; Analytics</span>
-            </button>
-            <button
-              type="button"
               className={`admin-rail-btn ${activeSection === 'email-monitoring' ? 'active' : ''}`}
               onClick={() => setActiveSection('email-monitoring')}
             >
@@ -461,7 +450,7 @@ export const AdminDashboard = ({ showToast }) => {
               </div>
               <div>
                 <h1 className="admin-cmd-title">
-                  Command Center — {user?.name || 'Speed Auto Care System Admin'}
+                  Command Center — {String(user?.name || 'Speed Auto Care System Admin').replace(/CarCareX/gi, 'Speed Auto Care')}
                 </h1>
                 <p className="admin-cmd-sub">
                   Your automotive service platform is running smoothly.
@@ -485,14 +474,13 @@ export const AdminDashboard = ({ showToast }) => {
           </div>
 
           {activeSection === 'users' && (
-            <>
               <div className="grid-stats admin-kpi-grid">
         <StatCard
           className="admin-kpi-card"
           icon="fa-users"
           number={users.length || stats.totalUsers || 0}
           label={t('Total Registered Users', 'মোট নিবন্ধিত ব্যবহারকারী')}
-          accentColor="#318CE7"
+          accentColor="#E0AE4B"
           labelFirst
           trendText={`${onlineUsersCount} ${t('online now', 'অনলাইনে আছেন')}`}
         />
@@ -501,7 +489,7 @@ export const AdminDashboard = ({ showToast }) => {
           icon="fa-car-side"
           number={stats.totalVehicles || 0}
           label={t('Active Fleet Vehicles', 'সক্রিয় ফ্লিট গাড়ি')}
-          accentColor="#F59E0B"
+          accentColor="#E0AE4B"
           labelFirst
           trendText={t('Fleet synced', 'ফ্লিট সিঙ্ক হয়েছে')}
         />
@@ -510,7 +498,7 @@ export const AdminDashboard = ({ showToast }) => {
           icon="fa-wrench"
           number={stats.totalAppointments || 0}
           label={t('Service Requests', 'সার্ভিস অনুরোধ')}
-          accentColor="#10B981"
+          accentColor="#E0AE4B"
           labelFirst
           trendText={`${pendingApptsCount} ${t('active', 'চলমান')}`}
         />
@@ -519,209 +507,11 @@ export const AdminDashboard = ({ showToast }) => {
           icon="fa-circle-check"
           number={stats.completedAppointments || 0}
           label={t('Completed Orders', 'সম্পন্ন অর্ডার')}
-          accentColor="#8B5CF6"
+          accentColor="#E0AE4B"
           labelFirst
           trendText={t('Verified jobs', 'যাচাইকৃত কাজ')}
         />
       </div>
-
-      {/* Auto-Animated Analytics Overview, System Health Ring & Recent Activities Timeline */}
-      <div id="admin-analytics-section" className="admin-analytics-grid" style={{ marginTop: '18px' }}>
-        {/* 1. Analytics Overview */}
-        <div className="glass-card admin-panel-card">
-          <div className="admin-panel-header">
-            <h3 className="admin-panel-title">
-              <i className="fa-solid fa-chart-simple" style={{ color: '#F59E0B' }}></i> Analytics Overview
-            </h3>
-            <div className="admin-chart-legend">
-              <span><i className="legend-dot" style={{ background: '#3B82F6' }}></i> Users</span>
-              <span><i className="legend-dot" style={{ background: '#F59E0B' }}></i> Requests</span>
-              <span><i className="legend-dot" style={{ background: '#10B981' }}></i> Orders</span>
-            </div>
-            <span className="admin-period-pill">Last 6 Months</span>
-          </div>
-          <div className="admin-chart-wrap">
-            <svg viewBox="0 0 500 172" className="admin-analytics-svg" preserveAspectRatio="none" role="img" aria-label="Analytics Overview Chart">
-              <defs>
-                <linearGradient id="areaBlue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.26" />
-                  <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="areaOrange" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="areaGreen" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
-                </linearGradient>
-                <filter id="lineGlow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="2.5" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-
-              {/* Subtle Horizontal Grid Lines + Y-Axis Labels */}
-              {[142, 104, 66, 28].map((gy, idx) => (
-                <g key={gy}>
-                  <line x1="34" y1={gy} x2="488" y2={gy} stroke="rgba(148, 163, 184, 0.10)" strokeDasharray="3 4" />
-                  <text x="24" y={gy + 3} textAnchor="end" fill="#64748b" fontSize="9.5">
-                    {chartMonths.yTicks[idx]}
-                  </text>
-                </g>
-              ))}
-
-              {/* Area Fills */}
-              <path d={`${chartMonths.uPath} L 484 146 L 42 146 Z`} fill="url(#areaBlue)" />
-              <path d={`${chartMonths.sPath} L 484 146 L 42 146 Z`} fill="url(#areaOrange)" />
-              <path d={`${chartMonths.oPath} L 484 146 L 42 146 Z`} fill="url(#areaGreen)" />
-
-              {/* Base Lines */}
-              <path d={chartMonths.uPath} fill="none" stroke="#3B82F6" strokeWidth="2.5" strokeLinecap="round" />
-              <path d={chartMonths.sPath} fill="none" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
-              <path d={chartMonths.oPath} fill="none" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
-
-              {/* Continuous Flowing Light Pulses Along Lines */}
-              <path d={chartMonths.uPath} fill="none" stroke="#93C5FD" strokeWidth="3.2" strokeLinecap="round" filter="url(#lineGlow)" className="chart-line-flow" />
-              <path d={chartMonths.sPath} fill="none" stroke="#FDE68A" strokeWidth="3.2" strokeLinecap="round" filter="url(#lineGlow)" className="chart-line-flow flow-delay-1" />
-              <path d={chartMonths.oPath} fill="none" stroke="#6EE7B7" strokeWidth="3.2" strokeLinecap="round" filter="url(#lineGlow)" className="chart-line-flow flow-delay-2" />
-
-              {/* Glowing Data Nodes */}
-              {chartMonths.uPts.map((pt, i) => (
-                <circle key={`u-${i}`} cx={pt.x} cy={pt.y} r="3.8" fill="#60A5FA" className="chart-node-pulse" style={{ animationDelay: `${i * 0.35}s` }} />
-              ))}
-              {chartMonths.sPts.map((pt, i) => (
-                <circle key={`s-${i}`} cx={pt.x} cy={pt.y} r="3.8" fill="#FBBF24" className="chart-node-pulse" style={{ animationDelay: `${i * 0.35 + 0.2}s` }} />
-              ))}
-              {chartMonths.oPts.map((pt, i) => (
-                <circle key={`o-${i}`} cx={pt.x} cy={pt.y} r="3.8" fill="#34D399" className="chart-node-pulse" style={{ animationDelay: `${i * 0.35 + 0.4}s` }} />
-              ))}
-
-              {/* X-Axis Labels */}
-              {chartMonths.labels.map((lbl, idx) => (
-                <text key={lbl + idx} x={42 + (idx * 442) / 5} y="165" textAnchor="middle" fill="#94A3B8" fontSize="10">
-                  {lbl}
-                </text>
-              ))}
-            </svg>
-          </div>
-        </div>
-
-        {/* 2. System Health Ring */}
-        <div className="glass-card admin-panel-card">
-          <div className="admin-panel-header">
-            <h3 className="admin-panel-title">
-              <i className="fa-solid fa-heart-pulse" style={{ color: '#F59E0B' }}></i> System Health
-            </h3>
-          </div>
-          <div className="admin-health-body">
-            <div className="admin-health-ring-wrap">
-              <svg viewBox="0 0 120 120" className="admin-health-svg">
-                <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(148, 163, 184, 0.14)" strokeWidth="12" />
-                <circle
-                  cx="60"
-                  cy="60"
-                  r="46"
-                  fill="none"
-                  stroke="#F59E0B"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                  strokeDasharray={healthCircumference}
-                  strokeDashoffset={healthDashOffset}
-                  transform="rotate(-90 60 60)"
-                />
-                <circle
-                  cx="60"
-                  cy="60"
-                  r="46"
-                  fill="none"
-                  stroke="#FDE68A"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                  strokeDasharray={`34 ${healthCircumference}`}
-                  className="health-ring-orbit"
-                />
-              </svg>
-              <div className="admin-health-center">
-                <div className="admin-health-pct">{systemHealthPct}%</div>
-                <div className="admin-health-sub">{apiHealthy ? 'Healthy' : 'Degraded'}</div>
-              </div>
-            </div>
-            <div className="admin-health-list">
-              <div className="admin-health-item">
-                <span className="health-check-dot"><i className="fa-solid fa-check"></i></span>
-                <div>
-                  <div className="health-item-title">Database</div>
-                  <div className="health-item-sub">{apiHealthy ? 'Operational' : 'Reconnecting'}</div>
-                </div>
-              </div>
-              <div className="admin-health-item">
-                <span className="health-check-dot"><i className="fa-solid fa-check"></i></span>
-                <div>
-                  <div className="health-item-title">API Services</div>
-                  <div className="health-item-sub">{apiHealthy ? 'Operational' : 'Check Logs'}</div>
-                </div>
-              </div>
-              <div className="admin-health-item">
-                <span className="health-check-dot"><i className="fa-solid fa-check"></i></span>
-                <div>
-                  <div className="health-item-title">Live Presence</div>
-                  <div className="health-item-sub">{onlineUsersCount} Active</div>
-                </div>
-              </div>
-              <div className="admin-health-item">
-                <span className="health-check-dot"><i className="fa-solid fa-check"></i></span>
-                <div>
-                  <div className="health-item-title">Last Sync</div>
-                  <div className="health-item-sub">{lastSyncAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Recent Activities Timeline */}
-        <div className="glass-card admin-panel-card">
-          <div className="admin-panel-header">
-            <h3 className="admin-panel-title">
-              <i className="fa-solid fa-clock-rotate-left" style={{ color: '#F59E0B' }}></i> Recent Activities
-            </h3>
-            <button
-              type="button"
-              className="admin-view-all-link"
-              onClick={() => document.getElementById('admin-user-management-card')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              View All <i className="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-          <div className="admin-timeline">
-            <div className="admin-timeline-line" aria-hidden="true">
-              <span className="admin-timeline-beam" />
-            </div>
-            {recentActivities.map((act, idx) => (
-              <div key={act.id} className="admin-timeline-item">
-                <div
-                  className="admin-timeline-node"
-                  style={{
-                    '--node-color': act.color,
-                    animationDelay: `${idx * 0.6}s`,
-                  }}
-                >
-                  <i className={`fa-solid ${act.icon}`}></i>
-                </div>
-                <div className="admin-timeline-content">
-                  <div className="admin-timeline-title">{act.title}</div>
-                  <div className="admin-timeline-time">{act.time}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-            </>
           )}
 
           {activeSection === 'email-monitoring' ? (
@@ -731,31 +521,31 @@ export const AdminDashboard = ({ showToast }) => {
                   icon="fa-paper-plane"
                   number={emailStats.totalOtpEmailsSent || 0}
                   label={t('Total OTP Emails Sent', 'মোট পাঠানো ওটিপি ইমেইল')}
-                  accentColor="#318CE7"
+                  accentColor="#E0AE4B"
                 />
                 <StatCard
                   icon="fa-envelope-circle-check"
                   number={emailStats.successfullySent || 0}
                   label={t('Successfully Sent', 'সফলভাবে পাঠানো হয়েছে')}
-                  accentColor="var(--color-success)"
+                  accentColor="#22C55E"
                 />
                 <StatCard
                   icon="fa-triangle-exclamation"
                   number={emailStats.failedEmails || 0}
                   label={t('Failed Emails', 'ব্যর্থ ইমেইল')}
-                  accentColor="var(--color-danger)"
+                  accentColor="#EF4444"
                 />
                 <StatCard
                   icon="fa-user-check"
                   number={emailStats.verifiedAccounts || 0}
                   label={t('Verified Accounts', 'যাচাইকৃত অ্যাকাউন্ট')}
-                  accentColor="var(--color-gold)"
+                  accentColor="#E0AE4B"
                 />
                 <StatCard
                   icon="fa-user-clock"
                   number={emailStats.pendingVerification || 0}
                   label={t('Pending Verification', 'যাচাই বাকি')}
-                  accentColor="var(--color-warning)"
+                  accentColor="#E0AE4B"
                 />
               </div>
 
@@ -795,7 +585,7 @@ export const AdminDashboard = ({ showToast }) => {
 
                   <select
                     className="form-control"
-                    style={{ width: 'auto', minWidth: '150px' }}
+                    style={{ width: 'auto', minWidth: '150px', colorScheme: 'dark', background: '#0F172A', color: '#F3F4F6', border: '0.5px solid rgba(255, 255, 255, 0.16)' }}
                     value={emailStatusFilter}
                     onChange={(e) => {
                       setEmailPage(1);
@@ -812,7 +602,7 @@ export const AdminDashboard = ({ showToast }) => {
 
                   <select
                     className="form-control"
-                    style={{ width: 'auto', minWidth: '180px' }}
+                    style={{ width: 'auto', minWidth: '180px', colorScheme: 'dark', background: '#0F172A', color: '#F3F4F6', border: '0.5px solid rgba(255, 255, 255, 0.16)' }}
                     value={emailTypeFilter}
                     onChange={(e) => {
                       setEmailPage(1);
@@ -898,8 +688,8 @@ export const AdminDashboard = ({ showToast }) => {
           ) : (
             <div id="admin-user-management-card" className="glass-card admin-panel-card" style={{ marginTop: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                <h2 className="section-title" style={{ margin: 0, color: '#F8FAFC' }}>
-                  <i className="fa-solid fa-users-gear" style={{ color: '#F59E0B' }}></i> User Management
+                <h2 className="section-title" style={{ margin: 0, color: '#FFFFFF' }}>
+                  <i className="fa-solid fa-users-gear" style={{ color: '#E0AE4B' }}></i> User Management
                 </h2>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                   <input
@@ -915,7 +705,7 @@ export const AdminDashboard = ({ showToast }) => {
                     value={filterRole}
                     onChange={(e) => setFilterRole(e.target.value)}
                     aria-label="Filter by role"
-                    style={{ width: 'auto', padding: '6px 10px', fontSize: '0.8rem' }}
+                    style={{ width: 'auto', padding: '6px 10px', fontSize: '0.8rem', colorScheme: 'dark', background: '#0F172A', color: '#F3F4F6', border: '0.5px solid rgba(255, 255, 255, 0.16)' }}
                   >
                     <option value="all">All Roles ({safeUsers.length})</option>
                     <option value="owner">Owners ({safeUsers.filter((u) => u.role === 'owner').length})</option>
@@ -927,7 +717,7 @@ export const AdminDashboard = ({ showToast }) => {
                     value={filterStatus}
                     onChange={(e) => setFilterStatus(e.target.value)}
                     aria-label="Filter by online status"
-                    style={{ width: 'auto', padding: '6px 10px', fontSize: '0.8rem' }}
+                    style={{ width: 'auto', padding: '6px 10px', fontSize: '0.8rem', colorScheme: 'dark', background: '#0F172A', color: '#F3F4F6', border: '0.5px solid rgba(255, 255, 255, 0.16)' }}
                   >
                     <option value="all">All Status</option>
                     <option value="online">Online</option>
@@ -940,7 +730,7 @@ export const AdminDashboard = ({ showToast }) => {
               </div>
 
         <div style={{ width: '100%', overflowX: 'auto', marginTop: '14px' }}>
-          <table className="data-table admin-users-table admin-ref-table">
+          <table className="data-table admin-users-table">
             <thead>
               <tr>
                 <th>#</th>
@@ -1021,7 +811,7 @@ export const AdminDashboard = ({ showToast }) => {
                           </span>
                         ) : (
                           <button
-                            className="btn btn-sm btn-danger"
+                            className="btn btn-sm btn-danger-flat"
                             style={{ padding: '4px 8px', fontSize: '0.74rem', gap: '4px' }}
                             onClick={() => setUserToDelete(u)}
                             disabled={isSoleAdmin}
