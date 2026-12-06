@@ -25,6 +25,10 @@ export const AdminDashboard = ({ showToast }) => {
   // Admin Sidebar Tab ('users' | 'email-monitoring')
   const [activeSection, setActiveSection] = useState('users');
 
+  // Service Requests / Completed Orders inspection modal
+  const [ordersModalView, setOrdersModalView] = useState(null); // null | 'all-requests' | 'completed-orders'
+  const [ordersSearch, setOrdersSearch] = useState('');
+
   // Email & OTP Monitoring state
   const [emailStats, setEmailStats] = useState({
     totalOtpEmailsSent: 0,
@@ -495,20 +499,30 @@ export const AdminDashboard = ({ showToast }) => {
         <StatCard
           className="admin-kpi-card"
           icon="fa-wrench"
-          number={stats.totalAppointments || 0}
+          number={appointments.length || stats.totalAppointments || 0}
           label={t('Service Requests', 'সার্ভিস অনুরোধ')}
           accentColor="#E0AE4B"
           labelFirst
-          trendText={`${pendingApptsCount} ${t('active', 'চলমান')}`}
+          trendText={`${pendingApptsCount} ${t('active • Click to view', 'চলমান • দেখতে ক্লিক করুন')}`}
+          onClick={() => {
+            setOrdersSearch('');
+            setOrdersModalView('all-requests');
+          }}
+          title="Click to inspect all customer service requests"
         />
         <StatCard
           className="admin-kpi-card"
           icon="fa-circle-check"
-          number={stats.completedAppointments || 0}
+          number={appointments.filter((a) => a.status === 'Completed').length || stats.completedAppointments || 0}
           label={t('Completed Orders', 'সম্পন্ন অর্ডার')}
           accentColor="#E0AE4B"
           labelFirst
-          trendText={t('Verified jobs', 'যাচাইকৃত কাজ')}
+          trendText={t('Verified jobs • Click to view', 'যাচাইকৃত কাজ • দেখতে ক্লিক করুন')}
+          onClick={() => {
+            setOrdersSearch('');
+            setOrdersModalView('completed-orders');
+          }}
+          title="Click to inspect completed customer orders"
         />
       </div>
           )}
@@ -921,6 +935,155 @@ export const AdminDashboard = ({ showToast }) => {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Service Requests & Completed Orders Inspection Modal */}
+      <Modal
+        isOpen={Boolean(ordersModalView)}
+        onClose={() => setOrdersModalView(null)}
+        title={
+          ordersModalView === 'completed-orders'
+            ? t('Completed Customer Orders', 'সম্পন্ন কাস্টমার অর্ডার')
+            : t('All Customer Service Requests', 'সকল কাস্টমার সার্ভিস অনুরোধ')
+        }
+        maxWidth="960px"
+      >
+        {(() => {
+          const allList = Array.isArray(appointments) ? appointments : [];
+          const completedList = allList.filter((a) => a.status === 'Completed');
+          const baseList = ordersModalView === 'completed-orders' ? completedList : allList;
+          const q = ordersSearch.trim().toLowerCase();
+          const filteredOrders = baseList.filter((a) => {
+            if (!q) return true;
+            const ownerName = String(a.owner?.name || '').toLowerCase();
+            const ownerEmail = String(a.owner?.email || '').toLowerCase();
+            const ownerPhone = String(a.owner?.phone || '').toLowerCase();
+            const vehicleStr = `${a.vehicle?.year || ''} ${a.vehicle?.make || ''} ${a.vehicle?.model || ''} ${a.vehicle?.licensePlate || ''}`.toLowerCase();
+            const svcStr = `${a.serviceName || ''} ${a.serviceType || ''} ${a.problemDescription || ''}`.toLowerCase();
+            return (
+              ownerName.includes(q) ||
+              ownerEmail.includes(q) ||
+              ownerPhone.includes(q) ||
+              vehicleStr.includes(q) ||
+              svcStr.includes(q)
+            );
+          });
+
+          const statusBadgeClass = (st) => {
+            if (st === 'Completed') return 'badge-completed';
+            if (st === 'Cancelled') return 'badge-cancelled';
+            if (st === 'In Progress' || st === 'Inspection' || st === 'Ready for Pickup') return 'badge-in-progress';
+            if (st === 'Accepted') return 'badge-accepted';
+            return 'badge-requested';
+          };
+
+          return (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${ordersModalView === 'all-requests' ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => setOrdersModalView('all-requests')}
+                  >
+                    <i className="fa-solid fa-wrench"></i> {t('All Service Requests', 'সকল অনুরোধ')} ({allList.length})
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${ordersModalView === 'completed-orders' ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => setOrdersModalView('completed-orders')}
+                  >
+                    <i className="fa-solid fa-circle-check"></i> {t('Completed Orders', 'সম্পন্ন অর্ডার')} ({completedList.length})
+                  </button>
+                </div>
+
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder={t('Search customer, vehicle, or service...', 'কাস্টমার, গাড়ি বা সার্ভিস খুঁজুন...')}
+                  value={ordersSearch}
+                  onChange={(e) => setOrdersSearch(e.target.value)}
+                  style={{ maxWidth: '280px' }}
+                />
+              </div>
+
+              {filteredOrders.length === 0 ? (
+                <div className="empty-state" style={{ padding: '28px 16px' }}>
+                  <i className="fa-solid fa-clipboard-list"></i>
+                  <p>{t('No matching service orders found.', 'কোনো সার্ভিস অর্ডার পাওয়া যায়নি।')}</p>
+                </div>
+              ) : (
+                <div className="table-wrapper" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>{t('Customer', 'কাস্টমার')}</th>
+                        <th>{t('Vehicle', 'গাড়ি')}</th>
+                        <th>{t('Applied Service', 'আবেদিত সার্ভিস')}</th>
+                        <th>{t('Technician', 'টেকনিশিয়ান')}</th>
+                        <th>{t('Status', 'অবস্থা')}</th>
+                        <th>{t('Date / Total', 'তারিখ / মোট')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredOrders.map((appt, idx) => {
+                        const v = appt.vehicle || {};
+                        const vLabel = [v.year, v.make, v.model].filter(Boolean).join(' ') || 'Vehicle';
+                        return (
+                          <tr key={appt._id}>
+                            <td style={{ color: '#94A3B8', fontWeight: 700 }}>{idx + 1}</td>
+                            <td>
+                              <div style={{ fontWeight: 700, color: '#FFFFFF' }}>{appt.owner?.name || 'Customer'}</div>
+                              <div style={{ fontSize: '0.76rem', color: '#94A3B8' }}>{appt.owner?.email || '—'}</div>
+                              {appt.owner?.phone && (
+                                <div style={{ fontSize: '0.75rem', color: '#CBD5E1' }}>{appt.owner.phone}</div>
+                              )}
+                            </td>
+                            <td>
+                              <div style={{ fontWeight: 600, color: '#E2E8F0' }}>{vLabel}</div>
+                              {v.licensePlate && (
+                                <span style={{ fontSize: '0.74rem', color: '#E0AE4B' }}>{v.licensePlate}</span>
+                              )}
+                            </td>
+                            <td style={{ whiteSpace: 'normal', minWidth: '180px' }}>
+                              <div style={{ fontWeight: 600, color: '#FFFFFF' }}>
+                                {appt.serviceName || appt.serviceType || 'Service'}
+                              </div>
+                              {appt.problemDescription && (
+                                <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '2px' }}>
+                                  {appt.problemDescription}
+                                </div>
+                              )}
+                            </td>
+                            <td style={{ fontSize: '0.82rem', color: '#CBD5E1' }}>
+                              {appt.acceptedByTechnicianName || 'Pending'}
+                            </td>
+                            <td>
+                              <span className={`badge ${statusBadgeClass(appt.status)}`}>
+                                {appt.status || 'Requested'}
+                              </span>
+                            </td>
+                            <td>
+                              <div style={{ fontSize: '0.78rem', color: '#CBD5E1' }}>
+                                {displayDateTime(appt.completedAt || appt.scheduledDate || appt.createdAt)}
+                              </div>
+                              {appt.invoiceTotal > 0 && (
+                                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#E0AE4B' }}>
+                                  BDT {Number(appt.invoiceTotal).toLocaleString()}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </Modal>
     </div>
   );

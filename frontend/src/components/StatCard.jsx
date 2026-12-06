@@ -12,16 +12,33 @@ export const StatCard = ({
   bgImage,
   cardTheme,
   rightMedia,
+  onClick,
+  title,
 }) => {
   const bg = accentColor ? `${accentColor}22` : 'var(--color-gold-bg)';
   const color = accentColor || 'var(--color-gold)';
   const gradId = `spark-${String(label || icon).replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}`;
   const themeClass = cardTheme ? `stat-card-glossy stat-theme-${cardTheme}` : '';
+  const isClickable = typeof onClick === 'function';
 
   return (
     <div
       className={`glass-card stat-card ${themeClass} ${className}`.trim()}
-      style={{ '--stat-accent': color, ...style }}
+      style={{ '--stat-accent': color, ...(isClickable ? { cursor: 'pointer' } : {}), ...style }}
+      onClick={onClick}
+      role={isClickable ? 'button' : undefined}
+      tabIndex={isClickable ? 0 : undefined}
+      title={title}
+      onKeyDown={
+        isClickable
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick(e);
+              }
+            }
+          : undefined
+      }
     >
       {bgImage && (
         <div className="stat-card-bg-wrap" aria-hidden="true">
