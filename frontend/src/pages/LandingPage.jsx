@@ -334,38 +334,37 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
             </h1>
 
             <p className="auth-hero-sub">
-              Dealer-level diagnosis, genuine hybrid battery fitting, denting &amp; painting booth,
-              and a full mechanical workshop — all under one roof in 100 Feet, Notunbazar, Dhaka.
+              Dealer-level diagnosis, genuine hybrid batteries, and full mechanical &amp; paint booth care in Notunbazar, Dhaka.
             </p>
 
-            {/* 2x3 Compact Grid matching requested layout */}
+            {/* 2x3 Compact Grid */}
             <div className="landing-hero-pills-grid">
               <span className="auth-hero-pill">
-                <i className="fa-solid fa-car-battery"></i> Hybrid Battery &amp; Diagnosis
+                <i className="fa-solid fa-car-battery"></i> Hybrid &amp; Diagnosis
               </span>
               <span className="auth-hero-pill">
-                <i className="fa-solid fa-spray-can-sparkles"></i> Brake Booster &amp; Paint Booth
+                <i className="fa-solid fa-spray-can-sparkles"></i> Brake &amp; Paint Booth
               </span>
               <span className="auth-hero-pill">
-                <i className="fa-solid fa-clock"></i> Open Daily: 9:00 AM – 7:00 PM
+                <i className="fa-solid fa-clock"></i> Daily: 9 AM – 7 PM
               </span>
               <a
-                href="tel:+8801316992803"
+                href="tel:01765736"
                 className="auth-hero-pill landing-pill-link"
                 onClick={() => {
                   try {
-                    navigator.clipboard?.writeText('+8801316992803');
+                    navigator.clipboard?.writeText('01765736');
                   } catch (_) {}
-                  showToast?.('Hotline +880 1316-992803 copied!', 'success');
+                  showToast?.('Hotline 01765736 copied!', 'success');
                 }}
               >
-                <i className="fa-solid fa-phone"></i> +880 1316-992803
+                <i className="fa-solid fa-phone"></i> 01765736
               </a>
               <span className="auth-hero-pill">
-                <i className="fa-solid fa-location-dot"></i> #2542, 100 Feet, Notunbazar
+                <i className="fa-solid fa-location-dot"></i> 100 Feet, Notunbazar
               </span>
               <span className="auth-hero-pill landing-pill-glass">
-                <i className="fa-solid fa-bolt"></i> Hybrid &amp; Electric
+                <i className="fa-solid fa-satellite-dish"></i> Live Tracking
               </span>
             </div>
           </div>

@@ -75,7 +75,7 @@ export const ContactPage = ({ showToast }) => {
           zIndex: -1,
           pointerEvents: 'none',
           background:
-            'radial-gradient(circle at 18% 15%, rgba(217, 164, 65, 0.12), transparent 42%), radial-gradient(circle at 82% 22%, rgba(56, 189, 248, 0.1), transparent 45%), linear-gradient(180deg, #070b14 0%, #0b1222 52%, #060911 100%)',
+            'radial-gradient(circle at 18% 15%, rgba(224, 174, 75, 0.06), transparent 42%), linear-gradient(180deg, #03050a 0%, #050810 52%, #020408 100%)',
         }}
       />
 
@@ -85,11 +85,11 @@ export const ContactPage = ({ showToast }) => {
         style={{
           marginBottom: '20px',
           padding: '22px 24px',
-          background: 'rgba(13, 18, 28, 0.82)',
-          backdropFilter: 'blur(10px)',
-          WebkitBackdropFilter: 'blur(10px)',
-          border: '1px solid rgba(224, 174, 75, 0.65)',
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+          background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          border: '0.5px solid rgba(224, 174, 75, 0.42)',
+          boxShadow: '0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
           textAlign: 'center',
         }}
       >
@@ -264,11 +264,11 @@ export const ContactPage = ({ showToast }) => {
           className="glass-card"
           style={{
             padding: '22px',
-            background: 'rgba(13, 18, 28, 0.82)',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
-            border: '1px solid rgba(224, 174, 75, 0.65)',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+            background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            border: '0.5px solid rgba(224, 174, 75, 0.42)',
+            boxShadow: '0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
           }}
         >
           <h2 className="section-title" style={{ marginBottom: '4px' }}>
@@ -387,11 +387,11 @@ export const ContactPage = ({ showToast }) => {
             position: 'relative',
             overflow: 'hidden',
             padding: '22px',
-            background: 'rgba(13, 18, 28, 0.82)',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
-            border: '1px solid rgba(224, 174, 75, 0.65)',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+            background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            border: '0.5px solid rgba(224, 174, 75, 0.42)',
+            boxShadow: '0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
             display: 'flex',
             flexDirection: 'column',
             gap: '14px',

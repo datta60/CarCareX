@@ -21,7 +21,7 @@ export const FullPageAutomotiveBackground = ({ overlayBackground = null }) => {
       style={{
         background:
           overlayBackground ||
-          'radial-gradient(circle at 18% 15%, rgba(217, 164, 65, 0.12), transparent 42%), radial-gradient(circle at 82% 22%, rgba(56, 189, 248, 0.1), transparent 45%), linear-gradient(180deg, #070b14 0%, #0b1222 52%, #060911 100%)',
+          'radial-gradient(circle at 18% 15%, rgba(224, 174, 75, 0.06), transparent 42%), linear-gradient(180deg, #03050a 0%, #050810 52%, #020408 100%)',
       }}
     />
   );

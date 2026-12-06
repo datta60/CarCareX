@@ -13,7 +13,7 @@ const SERVICES_BG_MEDIA = [
   { videoSrc: '/videos/services-bg-3.mp4', posterSrc: '/posters/services-bg-3.jpg' },
 ];
 
-const SERVICES_DARK_OVERLAY = 'linear-gradient(180deg, rgba(5, 8, 16, 0.72) 0%, rgba(7, 11, 22, 0.76) 50%, rgba(4, 7, 14, 0.86) 100%)';
+const SERVICES_DARK_OVERLAY = 'linear-gradient(180deg, rgba(3, 5, 10, 0.90) 0%, rgba(4, 6, 12, 0.92) 50%, rgba(2, 4, 8, 0.96) 100%)';
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
@@ -53,11 +53,11 @@ const getServicePhoto = (svc) => {
 };
 
 const darkCardStyle = {
-  background: 'rgba(13, 18, 28, 0.82)',
-  backdropFilter: 'blur(10px)',
-  WebkitBackdropFilter: 'blur(10px)',
-  border: '1px solid rgba(224, 174, 75, 0.65)',
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+  background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%)',
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+  border: '0.5px solid rgba(224, 174, 75, 0.42)',
+  boxShadow: '0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
   borderRadius: '16px',
   color: '#FFFFFF',
 };
@@ -254,8 +254,8 @@ export const ServicesPricingPage = ({ onNavigate, onBookService }) => {
             </h1>
             <p style={{ color: '#CBD5E1', fontSize: '0.9rem', marginTop: '6px', maxWidth: '640px', marginBottom: 0 }}>
               {t(
-                'Browse verified, research-backed Bangladesh workshop rates. See transparent pricing, inclusions, and exclusions before booking any service.',
-                'যাচাইকৃত বাংলাদেশি ওয়ার্কশপ রেট, অন্তর্ভুক্ত কাজ এবং ওয়ারেন্টি তথ্য দেখে নিশ্চিন্তে সার্ভিস বুক করুন।'
+                'Verified workshop rates with transparent inclusions before you book.',
+                'যাচাইকৃত ওয়ার্কশপ রেট ও স্বচ্ছ মূল্য দেখে সার্ভিস বুক করুন।'
               )}
             </p>
           </div>

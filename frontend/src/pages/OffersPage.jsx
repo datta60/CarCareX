@@ -11,7 +11,7 @@ const OFFERS_BG_MEDIA = [
   { videoSrc: '/videos/offers-bg-1.mp4', posterSrc: '/posters/offers-bg-1.jpg' },
 ];
 
-const OFFERS_DARK_OVERLAY = 'linear-gradient(180deg, rgba(5, 8, 16, 0.72) 0%, rgba(7, 11, 22, 0.76) 50%, rgba(4, 7, 14, 0.86) 100%)';
+const OFFERS_DARK_OVERLAY = 'linear-gradient(180deg, rgba(3, 5, 10, 0.90) 0%, rgba(4, 6, 12, 0.92) 50%, rgba(2, 4, 8, 0.96) 100%)';
 
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
@@ -23,11 +23,11 @@ const OFFER_IMAGES = {
 };
 
 const darkCardStyle = {
-  background: 'rgba(13, 18, 28, 0.82)',
-  backdropFilter: 'blur(10px)',
-  WebkitBackdropFilter: 'blur(10px)',
-  border: '1px solid rgba(224, 174, 75, 0.65)',
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+  background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%)',
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+  border: '0.5px solid rgba(224, 174, 75, 0.42)',
+  boxShadow: '0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
   borderRadius: '16px',
   color: '#FFFFFF',
 };
@@ -163,8 +163,8 @@ export const OffersPage = ({ onNavigate, onBookService }) => {
             </h1>
             <p style={{ color: '#CBD5E1', fontSize: '0.9rem', marginTop: '6px', maxWidth: '640px', marginBottom: 0 }}>
               {t(
-                'Curated hybrid battery, diagnostics, brake booster, and seasonal maintenance packages with transparent pricing and warranty.',
-                'হাইব্রিড ব্যাটারি, ডায়াগনোসিস, ব্রেক বুস্টার ও সিজনাল মেইনটেন্যান্স প্যাকেজ—লিখিত ওয়ারেন্টি ও স্বচ্ছ মূল্যে।'
+                'Hybrid battery, diagnostics, and seasonal packages with transparent pricing.',
+                'হাইব্রিড ব্যাটারি, ডায়াগনোসিস ও সিজনাল প্যাকেজ—স্বচ্ছ মূল্যে।'
               )}
             </p>
           </div>

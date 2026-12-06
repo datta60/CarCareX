@@ -1262,7 +1262,10 @@ body.is-auth-page .main-container.auth-main-container {
   height: 100%;
   object-fit: cover;
   object-position: center center;
-  filter: brightness(1.08) contrast(1.04) saturate(1.12);
+  filter: brightness(0.46) contrast(1.24) saturate(1.06);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
   z-index: 0;
   transition: opacity 0.35s ease;
 }
@@ -1304,18 +1307,14 @@ body.is-auth-page .main-container.auth-main-container {
   position: absolute;
   inset: 0;
   background:
-    /* Localized soft shadow behind left hero text */
-    radial-gradient(ellipse at 15% 50%, rgba(8, 10, 15, 0.65) 0%, rgba(8, 10, 15, 0.22) 55%, transparent 80%),
-    /* Localized soft shadow behind right auth card */
-    radial-gradient(ellipse at 88% 50%, rgba(8, 10, 15, 0.5) 0%, rgba(8, 10, 15, 0.15) 50%, transparent 75%),
-    /* Subtle top bar protection */
-    linear-gradient(180deg, rgba(8, 10, 15, 0.45) 0%, rgba(8, 10, 15, 0.0) 18%),
-    /* Subtle bottom edge protection */
-    linear-gradient(0deg, rgba(8, 10, 15, 0.4) 0%, rgba(8, 10, 15, 0.0) 15%),
-    /* Tasteful warm golden ambient highlight on the vehicle */
-    radial-gradient(circle at 65% 45%, rgba(217, 164, 65, 0.09) 0%, transparent 60%),
-    /* Subtle cool telemetry blue ambient highlight */
-    radial-gradient(circle at 25% 75%, rgba(49, 140, 231, 0.06) 0%, transparent 50%);
+    /* Pure deep obsidian vignette — zero milky veil so 4K/FHD video stays razor-sharp */
+    linear-gradient(180deg, rgba(4, 6, 11, 0.72) 0%, rgba(5, 7, 12, 0.42) 48%, rgba(3, 5, 9, 0.86) 100%),
+    /* Localized deep shadow behind left hero text */
+    radial-gradient(ellipse at 18% 50%, rgba(4, 6, 11, 0.78) 0%, rgba(4, 6, 11, 0.32) 55%, transparent 82%),
+    /* Localized deep shadow behind right card */
+    radial-gradient(ellipse at 85% 50%, rgba(4, 6, 11, 0.68) 0%, rgba(4, 6, 11, 0.22) 52%, transparent 78%),
+    /* Subtle warm gold ambient rim */
+    radial-gradient(circle at 65% 45%, rgba(224, 174, 75, 0.06) 0%, transparent 58%);
   z-index: 1;
   pointer-events: none;
 }
@@ -1457,15 +1456,15 @@ body.is-auth-page .main-container.auth-main-container {
   max-width: 100%;
   box-sizing: border-box;
   overflow-y: visible;
-  background: rgba(15, 20, 32, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(217, 164, 65, 0.32);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42);
   border-radius: 18px;
   padding: 18px 22px 16px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(217, 164, 65, 0.12);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   position: relative;
-  transition: box-shadow 0.3s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .auth-glass-card::before {
@@ -2371,7 +2370,7 @@ body.has-dashboard-video .nav-link:hover {
 }
 
 body.has-dashboard-video {
-  background-color: #0B0F17 !important;
+  background-color: #03050a !important;
   color: #FFFFFF;
 }
 
@@ -2398,9 +2397,9 @@ body.has-dashboard-video .carcarex-brand-logo span:first-child {
   margin-top: 18px;
   margin-bottom: 24px;
   min-height: 240px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(217, 164, 65, 0.38);
-  background: rgba(16, 24, 39, 0.65);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  border: 0.5px solid rgba(224, 174, 75, 0.42);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -2731,31 +2730,31 @@ body.has-dashboard-video .carcarex-brand-logo span:first-child {
 
 /* ── 26. PREMIUM GLASSMORPHIC DASHBOARD CARDS & TABLES ────────────────── */
 body.has-dashboard-video:not(:has(.landing-page)) .glass-card {
-  background: rgba(13, 18, 28, 0.82);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(224, 174, 75, 0.65);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   color: #E5E7EB;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 body.has-dashboard-video:not(:has(.landing-page)) .glass-card:hover {
-  border-color: rgba(224, 174, 75, 0.85);
-  transform: translateY(-1px) translateZ(0);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  border-color: rgba(224, 174, 75, 0.68);
+  transform: translateY(-2px) translateZ(0);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.68), 0 0 20px rgba(224, 174, 75, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 body.has-dashboard-video:not(:has(.landing-page)) .glass-card.stat-card {
-  background: rgba(13, 18, 28, 0.82) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(224, 174, 75, 0.65) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
 }
 
 body.has-dashboard-video .stat-icon {
@@ -3719,11 +3718,11 @@ body.has-dashboard-video .badge-completed {
 .admin-left-rail {
   position: sticky;
   top: 84px;
-  background: rgba(13, 18, 28, 0.82) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(224, 174, 75, 0.65) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
   padding: 14px 12px 54px !important;
   display: flex;
   flex-direction: column;
@@ -3852,11 +3851,11 @@ body.has-dashboard-video .badge-completed {
   gap: 14px;
   padding: 16px 20px !important;
   margin-bottom: 18px;
-  background: rgba(13, 18, 28, 0.82) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(224, 174, 75, 0.65) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(11, 15, 24, 0.84) 45%, rgba(8, 11, 18, 0.94) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(224, 174, 75, 0.52) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52), 0 0 18px rgba(224, 174, 75, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 
 .admin-cmd-left {
@@ -3944,8 +3943,8 @@ body.has-dashboard-video .badge-completed {
 }
 
 .admin-command-banner {
-  border: 1px solid rgba(224, 174, 75, 0.65) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border: 0.5px solid rgba(224, 174, 75, 0.42) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
 .admin-cmd-light-sweep {
@@ -4136,11 +4135,11 @@ body.has-dashboard-video .badge-completed {
 }
 
 .admin-panel-card {
-  background: rgba(13, 18, 28, 0.82) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(224, 174, 75, 0.65) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
   padding: 18px 20px !important;
   display: flex;
   flex-direction: column;
@@ -7082,11 +7081,11 @@ body.is-auth-page .auth-page-shell,
   overflow: hidden;
   padding: 18px;
   border-radius: 16px;
-  background: rgba(13, 18, 28, 0.82) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(224, 174, 75, 0.65) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -7096,25 +7095,25 @@ body.is-auth-page .auth-page-shell,
 }
 
 .contact-gloss-card:hover {
-  transform: translateY(-1px);
-  border-color: rgba(224, 174, 75, 0.88) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+  transform: translateY(-2px);
+  border-color: rgba(224, 174, 75, 0.68) !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.68), 0 0 20px rgba(224, 174, 75, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 
 .contact-gloss-card.is-phone,
 .contact-gloss-card.is-email,
 .contact-gloss-card.is-address,
 .contact-gloss-card.is-hours {
-  border: 1px solid rgba(224, 174, 75, 0.65) !important;
-  background: rgba(13, 18, 28, 0.82) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  border: 0.5px solid rgba(224, 174, 75, 0.42) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
 }
 
 .contact-gloss-card.is-phone:hover,
 .contact-gloss-card.is-email:hover,
 .contact-gloss-card.is-address:hover,
 .contact-gloss-card.is-hours:hover {
-  border-color: rgba(224, 174, 75, 0.88) !important;
+  border-color: rgba(224, 174, 75, 0.68) !important;
 }
 
 .contact-gloss-bg-media {
@@ -7337,7 +7336,7 @@ body.is-auth-page .auth-page-shell,
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: #070b14;
+  background: #03050a;
 }
 
 .landing-page > section,
@@ -7356,24 +7355,35 @@ body.is-auth-page .auth-page-shell,
   position: relative;
   z-index: 2;
   width: 100%;
+  max-width: 1480px;
+  padding: 0 24px;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 96px;
+  gap: 48px;
 }
 
 .landing-hero-left {
   width: 100%;
-  max-width: 576px;
+  max-width: 540px;
 }
 
 .landing-hero-pills-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 18px;
-  max-width: 576px;
+  gap: 8px;
+  margin-top: 14px;
+  max-width: 500px;
+}
+
+.landing-hero-pills-grid .auth-hero-pill {
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .landing-pill-link {
@@ -7700,11 +7710,11 @@ body.is-auth-page .auth-page-shell,
 /* Generic Sections */
 .landing-section {
   padding: 54px 0;
-  background: rgba(7, 11, 20, 0.35);
+  background: rgba(3, 5, 10, 0.62);
 }
 
 .landing-section-alt {
-  background: rgba(9, 14, 26, 0.62);
+  background: rgba(4, 6, 12, 0.84);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-top: 1px solid rgba(255, 255, 255, 0.06);
@@ -7756,14 +7766,22 @@ body.is-auth-page .auth-page-shell,
 }
 
 .landing-media-card {
-  background: rgba(11, 15, 23, 0.60);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   border-radius: 16px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.landing-media-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(224, 174, 75, 0.68);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.68), 0 0 20px rgba(224, 174, 75, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .landing-media-thumb {
@@ -7886,10 +7904,11 @@ body.is-auth-page .auth-page-shell,
 .landing-testimonial-card {
   max-width: 760px;
   margin: 0 auto;
-  background: rgba(11, 15, 23, 0.60);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   border-radius: 16px;
   padding: 30px;
   text-align: center;
@@ -7936,12 +7955,20 @@ body.is-auth-page .auth-page-shell,
 }
 
 .landing-why-card {
-  background: rgba(11, 15, 23, 0.60);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10);
   border-radius: 16px;
   padding: 22px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.landing-why-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(224, 174, 75, 0.68);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.68), 0 0 20px rgba(224, 174, 75, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .landing-why-icon {
@@ -7979,13 +8006,13 @@ body.is-auth-page .auth-page-shell,
 }
 
 .landing-cta-card {
-  background: rgba(11, 15, 23, 0.60);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0.5px solid rgba(224, 174, 75, 0.42);
   border-radius: 16px;
   padding: 24px 32px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
 .landing-cta-inner {
@@ -8218,4 +8245,16 @@ body.is-auth-page .auth-page-shell,
   object-fit: cover !important;
   object-position: center 20%;
   display: block;
+}
+
+/* Ensure all page & dashboard H1 headings never render any border */
+h1,
+.auth-hero-headline,
+.automotive-hero-title,
+.dashboard-header h1,
+.admin-cmd-title,
+.about-editorial-h1 {
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
 }

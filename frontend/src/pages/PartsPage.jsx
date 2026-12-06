@@ -91,7 +91,7 @@ const PARTS_BG_MEDIA = [
   { videoSrc: '/videos/parts-bg-1.mp4', posterSrc: '/posters/parts-bg-1.jpg' },
 ];
 
-const PARTS_DARK_OVERLAY = 'linear-gradient(180deg, rgba(5, 8, 16, 0.72) 0%, rgba(7, 11, 22, 0.76) 50%, rgba(4, 7, 14, 0.86) 100%)';
+const PARTS_DARK_OVERLAY = 'linear-gradient(180deg, rgba(3, 5, 10, 0.90) 0%, rgba(4, 6, 12, 0.92) 50%, rgba(2, 4, 8, 0.96) 100%)';
 
 const LEFT_SIDE_VIDEOS = [
   { videoSrc: '/videos/parts-card-1.mp4', posterSrc: '/posters/parts-card-1.jpg', label: 'Turbocharger' },
@@ -177,11 +177,11 @@ const PARTS_CATALOGUE = [
 ];
 
 const darkCardStyle = {
-  background: 'rgba(13, 18, 28, 0.82)',
-  backdropFilter: 'blur(10px)',
-  WebkitBackdropFilter: 'blur(10px)',
-  border: '1px solid rgba(224, 174, 75, 0.65)',
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+  background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%)',
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+  border: '0.5px solid rgba(224, 174, 75, 0.42)',
+  boxShadow: '0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
   borderRadius: '16px',
   color: '#FFFFFF',
 };
@@ -334,8 +334,8 @@ export const PartsPage = ({ onNavigate, onBookService }) => {
             </h1>
             <p style={{ color: '#CBD5E1', fontSize: '0.9rem', marginTop: '6px', maxWidth: '640px', marginBottom: 0 }}>
               {t(
-                'Hybrid batteries, brake boosters, ECUs and more — in stock at our Notunbazar workshop.',
-                'হাইব্রিড ব্যাটারি, ব্রেক বুস্টার, ইসিইউ এবং আরও অনেক পার্টস আমাদের নতুনবাজার ওয়ার্কশপে স্টকে রয়েছে।'
+                'In-stock hybrid batteries, brake boosters, and ECUs at Notunbazar.',
+                'নতুনবাজার ওয়ার্কশপে স্টকে থাকা হাইব্রিড ব্যাটারি, ব্রেক বুস্টার ও ইসিইউ।'
               )}
             </p>
           </div>

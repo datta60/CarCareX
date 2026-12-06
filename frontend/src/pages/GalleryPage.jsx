@@ -36,11 +36,11 @@ const WORKSHOP_VIDEOS = [
 ];
 
 const cardStyle = {
-  background: 'rgba(13, 18, 28, 0.82)',
-  backdropFilter: 'blur(10px)',
-  WebkitBackdropFilter: 'blur(10px)',
-  border: '1px solid rgba(224, 174, 75, 0.65)',
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+  background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%)',
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+  border: '0.5px solid rgba(224, 174, 75, 0.42)',
+  boxShadow: '0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
   borderRadius: '16px',
 };
 

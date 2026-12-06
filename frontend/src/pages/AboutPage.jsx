@@ -5,11 +5,11 @@ import Modal from '../components/Modal';
 const BASE_IMG = 'https://speedautocarebd.com/assets/images/garage_views';
 
 const FROSTED_MAIN_CARD = {
-  background: 'rgba(13, 18, 28, 0.82)',
-  backdropFilter: 'blur(10px)',
-  WebkitBackdropFilter: 'blur(10px)',
-  border: '1px solid rgba(224, 174, 75, 0.65)',
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+  background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(8, 11, 18, 0.88) 45%, rgba(5, 7, 13, 0.96) 100%)',
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+  border: '0.5px solid rgba(224, 174, 75, 0.42)',
+  boxShadow: '0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(224, 174, 75, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
   borderRadius: '14px',
   color: '#F8FAFC',
 };
@@ -93,7 +93,7 @@ export const AboutPage = ({ onNavigate }) => {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', background: '#070b14', paddingBottom: '70px', paddingTop: '24px' }}>
+    <div style={{ minHeight: '100vh', background: '#03050a', paddingBottom: '70px', paddingTop: '24px' }}>
       <div className="container about-editorial-shell">
         <div className="about-editorial-stack">
           {/* 1. Frosted Glass Hero Showcase */}
@@ -110,8 +110,8 @@ export const AboutPage = ({ onNavigate }) => {
               </h1>
               <p className="about-hero-desc">
                 {t(
-                  'A hybrid and electric vehicle specialist workshop on 100 Feet Road, Notunbazar, Dhaka. Dealer-level diagnosis, genuine hybrid battery fitting, brake booster care, and a full denting & painting booth — since 2017.',
-                  '১০০ ফিট রোড, নতুনবাজার, ঢাকায় হাইব্রিড ও ইলেকট্রিক গাড়ির বিশেষজ্ঞ ওয়ার্কশপ। ২০১৭ সাল থেকে ডিলার-লেভেল ডায়াগনোসিস, জেনুইন হাইব্রিড ব্যাটারি, ব্রেক বুস্টার ও পেইন্টিং বুথ সেবা।'
+                  'Hybrid & EV specialists in Notunbazar, Dhaka — dealer-level diagnosis, battery care, and paint booth since 2017.',
+                  'নতুনবাজার, ঢাকায় হাইব্রিড ও ইভি বিশেষজ্ঞ ওয়ার্কশপ — ২০১৭ সাল থেকে ডায়াগনোসিস, ব্যাটারি কেয়ার ও পেইন্ট বুথ।'
                 )}
               </p>
               <div className="about-hero-ctas">

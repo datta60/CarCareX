@@ -226,7 +226,7 @@ async function sendViaGmailAppsScript({ to, subject, html, text, attachments = [
         subject: String(subject || ''),
         htmlBody: String(html || ''),
         textBody: String(text || ''),
-        senderName: 'CarCareX',
+        senderName: 'Speed Auto Care',
         attachments: encodedAttachments,
       }),
     });
@@ -281,7 +281,7 @@ async function sendViaGmail({ to, subject, html, text, attachments = [], from = 
   });
 
   const info = await transporter.sendMail({
-    from: from || `CarCareX <${gmailUser}>`,
+    from: from || `Speed Auto Care <${gmailUser}>`,
     to,
     subject,
     text,
@@ -623,6 +623,12 @@ async function sendBookingConfirmationViaGmail({
     'Speed Auto Care Team',
   ].join('\n');
 
+  const activeProvider = getActiveEmailProvider();
+  const useGmail = isGmailConfigured() || activeProvider === 'gmail' || activeProvider === 'gmail-smtp';
+  const fallbackProvider = useGmail
+    ? (isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp')
+    : activeProvider;
+
   try {
     let info;
     if (customTestTransport) {
@@ -634,16 +640,18 @@ async function sendBookingConfirmationViaGmail({
         text,
         provider: 'gmail-smtp',
       });
-    } else {
+    } else if (useGmail) {
       info = await sendViaGmail({ to, subject, html, text });
+    } else {
+      info = await sendEmail({ to, toName: safeName, subject, html, text });
     }
 
     const messageId = info?.messageId || info?.id || null;
-    const usedProvider = info?.provider || (isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp');
+    const usedProvider = info?.provider || fallbackProvider;
     await recordEmailLog({
       recipientEmail: to,
       emailType: 'Booking Notification',
-      status: 'Sent',
+      status: usedProvider === 'dev-local' ? 'Unknown' : 'Sent',
       provider: usedProvider,
       providerMessageId: messageId,
     });
@@ -653,7 +661,7 @@ async function sendBookingConfirmationViaGmail({
       recipientEmail: to,
       emailType: 'Booking Notification',
       status: 'Failed',
-      provider: isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp',
+      provider: fallbackProvider,
       errorMessage: err.message,
     });
     throw err;
