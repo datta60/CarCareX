@@ -7304,21 +7304,23 @@ body.is-auth-page .auth-page-shell,
   gap: 8px;
 }
 
-.landing-nav-actions {
-  flex: 1;
-  margin-left: 12px !important;
-  display: flex;
-  align-items: center;
-  justify-content: space-between !important;
-  gap: 8px !important;
-}
+@media (min-width: 1024px) {
+  .landing-nav-actions {
+    flex: 1;
+    margin-left: 12px !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
 
-.landing-nav-actions .nav-links-cluster {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 8px;
+  .landing-nav-actions .nav-links-cluster {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 8px;
+  }
 }
 
 @media (max-width: 767px) {
