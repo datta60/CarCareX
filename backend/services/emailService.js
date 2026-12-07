@@ -885,12 +885,119 @@ async function sendInvoiceEmailViaGmail({
   }
 }
 
+/**
+ * Sends an urgent service alert email to the vehicle owner when a technician issues an alert.
+ */
+async function sendUrgentAlertEmail({
+  to,
+  ownerName,
+  vehicleDetails,
+  bookingRef,
+  title,
+  message,
+  recommendedAction,
+  technicianName,
+  workshopName = 'Speed Auto Care Workshop',
+}) {
+  const safeName = ownerName || 'Valued Customer';
+  const safeTitle = title || 'Urgent Vehicle Service Alert';
+  const subject = `Urgent Service Alert: ${safeTitle}${bookingRef ? ` (Booking #${bookingRef})` : ''}`;
+
+  const bodyHtml = `
+    <div style="display:inline-block;margin:0 0 14px;padding:5px 12px;border-radius:999px;background:rgba(220,38,38,0.16);border:1px solid rgba(239,68,68,0.55);color:#fca5a5;font-size:12px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;">
+      Urgent Vehicle Alert
+    </div>
+    <h2 style="margin:0 0 12px;color:#ffffff;font-size:20px;">${escapeHtml(safeTitle)}</h2>
+    <p style="margin:0 0 16px;color:#cbd5e1;font-size:15px;line-height:1.6;">
+      Hello ${escapeHtml(safeName)},<br /><br />
+      Our service team has issued an urgent alert regarding your vehicle currently under service. Please review the details below:
+    </p>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;background-color:#0f172a;border:1px solid rgba(239,68,68,0.45);border-radius:10px;">
+      ${bookingRef ? `<tr><td style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;width:36%;">Booking ID</td><td style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f2b84b;font-weight:700;font-size:13px;">#${escapeHtml(bookingRef)}</td></tr>` : ''}
+      ${vehicleDetails ? `<tr><td style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Vehicle</td><td style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(vehicleDetails)}</td></tr>` : ''}
+      <tr><td style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Issue Description</td><td style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#f8fafc;font-size:13px;line-height:1.5;">${escapeHtml(message)}</td></tr>
+      <tr><td style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#94a3b8;font-size:13px;">Recommended Action</td><td style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:#fca5a5;font-weight:700;font-size:13px;line-height:1.5;">${escapeHtml(recommendedAction)}</td></tr>
+      <tr><td style="padding:10px 14px;color:#94a3b8;font-size:13px;">Workshop / Technician</td><td style="padding:10px 14px;color:#ffffff;font-weight:600;font-size:13px;">${escapeHtml(technicianName ? `${technicianName} — ${workshopName}` : workshopName)}</td></tr>
+    </table>
+    <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.6;">
+      Please log in to your Speed Auto Care Owner Dashboard or reply via Direct Workshop Chat to confirm next steps with our technician.
+    </p>
+  `;
+
+  const html = wrapBrandedTemplate({
+    title: subject,
+    preheader: `${safeTitle} — ${recommendedAction}`,
+    bodyHtml,
+  });
+
+  const text = [
+    `Hello ${safeName},`,
+    '',
+    'Our service team has issued an urgent alert regarding your vehicle:',
+    `Alert Title: ${safeTitle}`,
+    bookingRef ? `Booking ID: #${bookingRef}` : null,
+    vehicleDetails ? `Vehicle: ${vehicleDetails}` : null,
+    `Issue Description: ${message}`,
+    `Recommended Action: ${recommendedAction}`,
+    `Workshop / Technician: ${technicianName ? `${technicianName} — ${workshopName}` : workshopName}`,
+    '',
+    'Please check your Speed Auto Care Owner Dashboard or message our technician directly.',
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
+
+  const activeProvider = getActiveEmailProvider();
+  const useGmail = activeProvider === 'gmail' || activeProvider === 'gmail-smtp' || isGmailAppsScriptConfigured();
+  const fallbackProvider = useGmail
+    ? (isGmailAppsScriptConfigured() ? 'gmail-apps-script' : 'gmail-smtp')
+    : activeProvider;
+
+  try {
+    let info;
+    if (customTestTransport) {
+      info = await customTestTransport({
+        from: process.env.GMAIL_USER || 'Speed Auto Care <noreply@speedautocare.local>',
+        to,
+        subject,
+        html,
+        text,
+        provider: 'gmail-smtp',
+      });
+    } else if (useGmail) {
+      info = await sendViaGmail({ to, subject, html, text });
+    } else {
+      info = await sendEmail({ to, toName: safeName, subject, html, text });
+    }
+
+    const messageId = info?.messageId || info?.id || null;
+    const usedProvider = info?.provider || fallbackProvider;
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Urgent Alert',
+      status: usedProvider === 'dev-local' ? 'Unknown' : 'Sent',
+      provider: usedProvider,
+      providerMessageId: messageId,
+    });
+    return { id: messageId, provider: usedProvider };
+  } catch (err) {
+    await recordEmailLog({
+      recipientEmail: to,
+      emailType: 'Urgent Alert',
+      status: 'Failed',
+      provider: fallbackProvider,
+      errorMessage: err.message,
+    });
+    throw err;
+  }
+}
+
 module.exports = {
   sendEmail,
   sendVerificationOtpEmail,
   sendBookingAcceptedEmail,
   sendBookingConfirmationViaGmail,
   sendInvoiceEmailViaGmail,
+  sendUrgentAlertEmail,
   sendTechnicianNewBookingEmail,
   setTestEmailTransport,
   isEmailProviderConfigured,

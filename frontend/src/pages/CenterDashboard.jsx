@@ -214,7 +214,11 @@ export const CenterDashboard = ({ onNavigate, showToast }) => {
         recommendedAction: alertAction.trim(),
       });
       setAlerts(prev => [newAlert, ...prev]);
-      showToast?.('Urgent alert sent to vehicle owner!', 'success');
+      if (newAlert?.emailSent === false) {
+        showToast?.('Urgent alert saved on website, but email delivery failed.', 'warning');
+      } else {
+        showToast?.('Urgent alert sent & emailed to vehicle owner!', 'success');
+      }
       setModalType(null);
       setActiveAppt(null);
       setAlertTitle('');

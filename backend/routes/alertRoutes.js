@@ -4,6 +4,7 @@ const UrgentAlert = require('../models/UrgentAlert');
 const Appointment = require('../models/Appointment');
 const Vehicle = require('../models/Vehicle');
 const { protect } = require('../middleware/authMiddleware');
+const { sendUrgentAlertEmail } = require('../services/emailService');
 
 // @desc    Get urgent alerts
 // @route   GET /api/alerts
@@ -89,7 +90,37 @@ router.post('/', protect, async (req, res) => {
       .populate('owner', 'name email phone')
       .populate('technician', 'name email phone');
 
-    res.status(201).json(populated);
+    let emailSent = false;
+    let emailError = null;
+    if (populated?.owner?.email) {
+      const vehicleDetails = populated.vehicle
+        ? `${populated.vehicle.year || ''} ${populated.vehicle.make || ''} ${populated.vehicle.model || ''}${populated.vehicle.licensePlate ? ` (${populated.vehicle.licensePlate})` : ''}`.trim()
+        : '';
+      const bookingRef = String(appointment._id).slice(-6).toUpperCase();
+      try {
+        await sendUrgentAlertEmail({
+          to: populated.owner.email,
+          ownerName: populated.owner.name,
+          vehicleDetails,
+          bookingRef,
+          title: populated.title,
+          message: populated.message,
+          recommendedAction: populated.recommendedAction,
+          technicianName: req.user.name,
+          workshopName: appointment.workshop || 'Speed Auto Care Workshop',
+        });
+        emailSent = true;
+      } catch (mailErr) {
+        emailError = mailErr?.message || 'Failed to send urgent alert email';
+        console.error('Urgent alert email delivery failed:', emailError);
+      }
+    }
+
+    res.status(201).json({
+      ...populated.toObject(),
+      emailSent,
+      emailError,
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
