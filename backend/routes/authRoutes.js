@@ -250,10 +250,10 @@ router.post('/register', async (req, res) => {
 // @desc    Verify 6-digit email OTP and activate user account
 // @route   POST /api/auth/verify-otp
 // @access  Public
-router.post('/verify-otp', async (req, res) => {
+const handleVerifyOtp = async (req, res) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
-    const otp = String(req.body.otp || '').trim();
+    const otp = String(req.body.otp || req.body.code || '').trim();
 
     if (!isValidEmail(email) || !/^\d{6}$/.test(otp)) {
       return res.status(400).json({ message: 'Please enter a valid email and 6-digit numeric OTP.' });
@@ -324,7 +324,10 @@ router.post('/verify-otp', async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
-});
+};
+
+router.post('/verify-otp', handleVerifyOtp);
+router.post('/verify-email', handleVerifyOtp);
 
 // @desc    Resend 6-digit email OTP with cooldown and rate limiting
 // @route   POST /api/auth/resend-otp

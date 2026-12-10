@@ -256,7 +256,7 @@ export default function LandingPage({ onNavigate, onBookService, showToast }) {
     setAuthError('');
     setAuthLoading(true);
     try {
-      const res = await API.post('/auth/verify-email', { email: otpEmail, code: otpCode });
+      const res = await API.post('/auth/verify-otp', { email: otpEmail, otp: otpCode });
       if (res?.token && res?.user) {
         login(res.user, res.token);
         setOtpStep(false);
